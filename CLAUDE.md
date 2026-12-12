@@ -1,5 +1,21 @@
 # Waffr
 
+## Visual identity (mandatory)
+
+- Apply `design/VISUAL_IDENTITY.md` (text copy of
+  `design/waffr_visual_identity_reference.pdf`) to every Waffr task that
+  touches anything visual or brand-facing: app UI, theme, widgets, landing
+  page, icons, store assets, decks, documents, artifacts, images and
+  marketing material. Read it before starting such work.
+- Use its exact palette (light/dark), signature green balance-card gradient,
+  ambient lighting colors, radii (30 / 20 / 14), Tajawal (Arabic) and Outfit
+  (English and figures), Lucide outline icons, motion durations and semantic
+  colors. Arabic layouts are RTL.
+- Respect its visual boundaries: no beige-and-gold, dominant neon, unrelated
+  bright gradients, heavy borders, harsh shadows, dense decoration or
+  excessive glass layering.
+- If a request conflicts with the reference, follow the request but say so.
+
 ## Git commits
 
 - Never add `Co-Authored-By`, `Claude-Session` or any other AI attribution
