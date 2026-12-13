@@ -3,7 +3,7 @@
 export const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const pad2 = (n) => String(n).padStart(2, '0');
+export const ord = (n) => String(n);      // numbering is plain: 1 2 3
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

@@ -21,7 +21,7 @@
    under them a small date ruler gives the day each milestone begins.
    ========================================================= */
 import { rowLayout } from '../stage/thread.js';
-import { esc, rich, kicker, lines, pad2 } from '../lib/util.js';
+import { esc, rich, kicker, lines, ord } from '../lib/util.js';
 import { icon } from '../icons.js';
 
 /* A milestone's day span along the axis, in percent of its length (from the right end). */
@@ -42,7 +42,7 @@ export default {
 
         const markers = t.items.map((item, k) => `
             <li class="timeline-marker${isCampaign(item) ? ' timeline-marker--campaign' : ''}" style="${spanStyle(item, days)}">
-                <button type="button" data-go="${k + 1}" aria-label="${esc(`${item.date}: ${item.title}`)}"><span class="num">${pad2(k + 1)}</span></button>
+                <button type="button" data-go="${k + 1}" aria-label="${esc(`${item.date}: ${item.title}`)}"><span class="num">${ord(k + 1)}</span></button>
             </li>`).join('');
 
         /* A date ruler under the axis: the day of the month each milestone begins on,
@@ -61,7 +61,7 @@ export default {
         const index = t.items.map((item, k) => `
             <li>
                 <button type="button" class="timeline-entry${isCampaign(item) ? ' timeline-entry--campaign' : ''}" data-go="${k + 1}">
-                    <span class="num timeline-entry-n">${pad2(k + 1)}</span>
+                    <span class="num timeline-entry-n">${ord(k + 1)}</span>
                     <span class="timeline-entry-date"><span>${rich(item.date)}</span>${isCampaign(item) ? icon('megaphone') : ''}</span>
                     <b class="timeline-entry-title">${esc(item.title)}</b>
                 </button>
@@ -70,7 +70,7 @@ export default {
         const details = t.items.map((item, k) => `
             <article class="timeline-item${item.final ? ' timeline-item--final' : ''}" data-only="${k + 1}" data-in="none">
                 <div class="timeline-item-meta">
-                    <p class="timeline-item-count" data-in="fade"><span class="num"><b>${pad2(k + 1)}</b> / ${pad2(count)}</span>${trackTag(item)}</p>
+                    <p class="timeline-item-count" data-in="fade"><span class="num"><b>${ord(k + 1)}</b> / ${ord(count)}</span>${trackTag(item)}</p>
                     <p class="timeline-item-date" data-in="rise">${rich(item.date)}</p>
                     <h3 class="timeline-item-title" data-in="rise">${item.final ? icon('circle-check') : ''}<span>${esc(item.title)}</span></h3>
                 </div>

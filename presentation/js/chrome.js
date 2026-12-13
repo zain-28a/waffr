@@ -8,7 +8,7 @@
    surfaces of the presentation.
    ========================================================= */
 import { createLiquidGlass } from './lib/liquid-glass.js';
-import { $, esc, pad2 } from './lib/util.js';
+import { $, esc, ord } from './lib/util.js';
 import { icon } from './icons.js';
 
 export class Chrome {
@@ -17,9 +17,8 @@ export class Chrome {
         this.meta = meta;
         this.el = {
             dock: $('#dock'), ticks: $('#ticks'), prev: $('#nav-prev'), next: $('#nav-next'),
-            title: $('#position-title'), current: $('#position-current'), total: $('#position-total'),
             hint: $('#hint'), index: $('#index'), sheet: $('#index-sheet'), list: $('#index-list'),
-            open: $('#index-open'), close: $('#index-close'), position: $('.position'), keys: $('#index-keys'), announcer: $('#announcer'),
+            open: $('#index-open'), close: $('#index-close'), keys: $('#index-keys'), announcer: $('#announcer'),
         };
         this.glass = [];
         this.#build();
@@ -28,15 +27,14 @@ export class Chrome {
 
     #build() {
         const { el, meta } = this;
-        el.total.textContent = pad2(meta.length);
         el.ticks.innerHTML = meta.map((m, i) => `
             <li class="tick" data-i="${i}">
-                <button type="button" aria-label="${pad2(i + 1)} · ${esc(m.title)}"><i></i></button>
-                <span class="tick-label" aria-hidden="true"><span class="num">${pad2(i + 1)}</span>${esc(m.title)}</span>
+                <button type="button" aria-label="${ord(i + 1)} · ${esc(m.title)}"><i></i></button>
+                <span class="tick-label" aria-hidden="true"><span class="num">${ord(i + 1)}</span>${esc(m.title)}</span>
             </li>`).join('');
         el.list.innerHTML = meta.map((m, i) => `
             <li><button type="button" data-i="${i}">
-                <span class="num">${pad2(i + 1)}</span><b>${esc(m.title)}</b><span class="en">${esc(m.en)}</span>
+                <span class="num">${ord(i + 1)}</span><b>${esc(m.title)}</b><span class="en">${esc(m.en)}</span>
             </button></li>`).join('');
         el.keys.innerHTML = [
             ['↓', 'التالي'], ['↑', 'السابق'], ['Shift + ↓', 'الشريحة التالية'], ['Home', 'البداية'], ['G', 'الفهرس'], ['F', 'ملء الشاشة'],
@@ -73,21 +71,12 @@ export class Chrome {
         });
     }
 
-    /* The liquid-glass material on the floating chrome. Over the WebGL stage
-       Chromium refracts the live backdrop; other engines get the same light
-       layers over a blur (see js/lib/liquid-glass.js). */
+    /* The dock and the brand capsule are solid WAFFR surfaces. Only the index
+       sheet is glass: over the WebGL stage Chromium refracts the live backdrop;
+       other engines get the same light layers over a blur (see js/lib/liquid-glass.js). */
     applyGlass() {
-        const surface = '28 30 29';
-        // The dock: the signature liquid look (clear center, bent rim), icons only.
-        this.glass.push(createLiquidGlass(this.el.dock, {
-            preset: 'liquid', tint: surface, opacity: .26, blur: 2.4, refraction: 34, thickness: 22, specular: .5, saturation: 1.4, chroma: .05, lift: false,
-        }));
-        // Text-bearing glass is frosted, like the app's header and sheets.
-        const header = { preset: 'frosted', tint: surface, opacity: .34, blur: 12, refraction: 26, thickness: 16, specular: .45, saturation: 1.4, chroma: .03 };
-        this.glass.push(createLiquidGlass(this.el.open, header));
-        this.glass.push(createLiquidGlass(this.el.position, { ...header, lift: false, interaction: .3 }));
         this.glass.push(createLiquidGlass(this.el.sheet, {
-            preset: 'frosted', tint: surface, opacity: .8, blur: 22, refraction: 18, thickness: 22, specular: .4, saturation: 1.5, lift: false,
+            preset: 'frosted', tint: '28 30 29', opacity: .8, blur: 22, refraction: 18, thickness: 22, specular: .4, saturation: 1.5, lift: false,
         }));
         return this.glass.map((g) => g.mode);
     }
@@ -108,8 +97,6 @@ export class Chrome {
         const { el, meta } = this;
         const m = meta[index];
         document.documentElement.dataset.sceneCurrent = m.id;
-        el.current.textContent = pad2(index + 1);
-        el.title.textContent = m.title;
         [...el.ticks.children].forEach((li, i) => {
             li.classList.toggle('is-done', i < index);
             li.classList.toggle('is-current', i === index);

@@ -1,15 +1,18 @@
 /* =========================================================
    The wallet
    ---------------------------------------------------------
-   WAFFR's wallet mark built as a real object: body, cream face with
-   raised stitching, the card peeking out behind, the clasp and its
-   snap, and the smile. Every measurement comes from the logo artwork
-   (assets/brand/waffr_logo.png, 720 px canvas), so the object reads as
-   the brand mark from the front and as a small leather wallet from
-   any other angle. No model files: a handful of extruded shapes.
+   WAFFR's wallet mark built as a soft, chunky object: a puffy cream
+   shell, a raised green band round its face, thread stitches, the
+   strap that wraps round the right edge with its snap, the card
+   rising out of the top, and the mouth. Proportions come from the
+   logo artwork (assets/brand/waffr_logo.png, 720 px canvas), so the
+   object reads as the brand mark from the front. No model files: a
+   handful of extruded and lathed shapes.
 
-   The smile is its own part: in the app the wallet mascot's smile
-   reflects the user's financial health, and here it arrives last.
+   The mouth is the app's own: the seven poses of the wallet mascot
+   (lib/widgets/brand/waffr_mouth.dart), from the logo's widest smile
+   down to a clear frown. `mood` picks the pose (1 = the logo's smile,
+   0 = sad) and `smile` is how much of the mouth has arrived.
    ========================================================= */
 import * as THREE from '../../vendor/three.min.js';
 import { clamp } from '../lib/util.js';
@@ -23,6 +26,10 @@ const HEIGHT = 6.81;                   // logo art height (19..700 px) in local 
 export const WALLET_GREEN = '#135239';
 export const WALLET_CREAM = '#F3E9DA';
 
+/* The shell: outer size, corner radius, depth, and how round its edges are. */
+const W = 6.05, H = 5.81, R = 1.04, D = 1.5, PUFF = .34;
+const FRONT = D / 2;
+
 function roundedRect(w, h, r) {
     const s = new THREE.Shape();
     const x = -w / 2, y = -h / 2;
@@ -34,9 +41,23 @@ function roundedRect(w, h, r) {
     return s;
 }
 
-const extrude = (shape, depth, bevel = .04, segments = 3) => new THREE.ExtrudeGeometry(shape, {
-    depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: segments, curveSegments: 20,
+/* A rounded-rectangle band (outer minus inner). */
+function band(w, h, r, width) {
+    const s = roundedRect(w, h, r);
+    s.holes.push(new THREE.Path(roundedRect(w - 2 * width, h - 2 * width, Math.max(r - width, .05)).getPoints(14).reverse()));
+    return s;
+}
+
+const extrude = (shape, depth, bevel = .04, segments = 4, curve = 22) => new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: segments, curveSegments: curve,
 });
+
+/* A slab whose outer size is exactly w x h x d, with edges rounded by `puff`. */
+function slab(w, h, r, d, puff, segments = 8) {
+    const geo = extrude(roundedRect(w - 2 * puff, h - 2 * puff, Math.max(r - puff, .05)), d - 2 * puff, puff, segments, 28);
+    geo.translate(0, 0, -(d / 2 - puff));
+    return geo;
+}
 
 /* Points along a rounded rectangle, clockwise from the top-left of the top edge. */
 function roundedRectPath(w, h, r, count) {
@@ -63,14 +84,46 @@ function roundedRectPath(w, h, r, count) {
     return { points: out, step: perimeter / count };
 }
 
+/* ---------- The mouth: the app's poses, in logo pixels (720 px canvas) ---------- */
+const MOUTH_CX = 325.75;
+// [halfWidth, cornerY, upperDepth, lowerDepth, upperPull, lowerPull], sad -> excellent
+const POSES = [
+    [105, 494, -68, -28, .2, .49],        // sad
+    [107, 475, -31, 9, .26, .44],         // uneasy
+    [111, 458.5, -4, 38, .36, .36],       // neutral
+    [118, 445, 26, 66, .41, .3],          // content
+    [126, 431, 56, 98, .46, .24],         // pleased
+    [136, 418, 84, 135, .49, .2],         // happy
+    [150.75, 403.25, 109, 171.5, .49, .2],// excellent (the logo's own smile)
+];
+
+function mouthPose(mood) {
+    const t = clamp(mood) * (POSES.length - 1), i = Math.min(Math.floor(t), POSES.length - 2), k = t - i;
+    return POSES[i].map((v, j) => v + (POSES[i + 1][j] - v) * k);
+}
+
+/* The mouth as a shape centred on its own middle (so it can grow from there). */
+function mouthGeometry(mood) {
+    const [hw, cy, up, low, upPull, lowPull] = mouthPose(mood);
+    const mid = cy + (up + low) * .375;      // the middle of the two lips, to centre the shape
+    const px = (v) => v * PX, py = (v) => -(v - mid) * PX;
+    const s = new THREE.Shape();
+    s.moveTo(px(-hw), py(cy));
+    s.bezierCurveTo(px(-hw + upPull * hw), py(cy + up), px(hw - upPull * hw), py(cy + up), px(hw), py(cy));
+    s.bezierCurveTo(px(hw - lowPull * hw), py(cy + low), px(-hw + lowPull * hw), py(cy + low), px(-hw), py(cy));
+    const geo = extrude(s, .07, .022, 3, 26);
+    return { geo, x: X(MOUTH_CX), y: Y(mid) };
+}
+
 export class Wallet {
     constructor() {
-        this.rest = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, show: 0, smile: 1, card: 0, stitch: 1, float: 1 };
+        this.rest = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, show: 0, smile: 1, mood: 1, card: 0, stitch: 1, float: 1 };
         this.state = { ...this.rest };
         this.disposables = [];
 
-        const green = new THREE.MeshPhysicalMaterial({ color: WALLET_GREEN, roughness: .6, metalness: 0, clearcoat: .3, clearcoatRoughness: .5, sheen: .12, sheenColor: new THREE.Color('#2C6438'), sheenRoughness: .6 });
-        const cream = new THREE.MeshPhysicalMaterial({ color: WALLET_CREAM, roughness: .86, metalness: 0 });
+        // Soft, slightly glossy surfaces: a moulded toy rather than leather.
+        const green = new THREE.MeshPhysicalMaterial({ color: WALLET_GREEN, roughness: .42, metalness: 0, clearcoat: .5, clearcoatRoughness: .32, sheen: .25, sheenColor: new THREE.Color('#2C6438'), sheenRoughness: .5 });
+        const cream = new THREE.MeshPhysicalMaterial({ color: WALLET_CREAM, roughness: .55, metalness: 0, clearcoat: .28, clearcoatRoughness: .45 });
         this.materials = { green, cream };
         this.disposables.push(green, cream);
         const mesh = (geo, mat) => { this.disposables.push(geo); return new THREE.Mesh(geo, mat); };
@@ -83,69 +136,88 @@ export class Wallet {
         this.model.position.set(-X((42 + 677) / 2) / HEIGHT, -Y((19 + 700) / 2) / HEIGHT, 0);
         this.root.add(this.tilt); this.tilt.add(this.model);
 
-        /* Card peeking out behind the body (rotated about 16 degrees). */
+        /* The card rising out of the top (rotated about 16 degrees), in the same moulded style. */
         this.card = new THREE.Group();
         const cardAngle = THREE.MathUtils.degToRad(16.2);
-        this.card.position.set(X(378), Y(204), -.1);
+        this.card.position.set(X(378), Y(204), -.06);
         this.card.rotation.z = cardAngle;
-        const cardOuter = mesh(extrude(roundedRect(4.0, 3.0, .42), .1, .03), green);
-        const cardInner = mesh(extrude(roundedRect(3.24, 2.24, .22), .02, .012), cream);
-        cardOuter.position.z = -.05; cardInner.position.z = .075;
-        this.card.add(cardOuter, cardInner);
+        const cardBody = mesh(slab(4.0, 3.0, .5, .42, .15, 6), cream);
+        const cardBand = mesh(extrude(band(3.5, 2.5, .34, .12), .03, .05, 4), green);
+        cardBand.position.z = .2;
+        this.card.add(cardBody, cardBand);
         this.cardHome = this.card.position.clone();
         this.cardUp = new THREE.Vector3(-Math.sin(cardAngle), Math.cos(cardAngle), 0);
         this.model.add(this.card);
 
-        /* Body and its cream face. */
-        const body = mesh(extrude(roundedRect(6.05, 5.81, .98), .44, .06, 4), green);
-        body.position.z = -.22;
-        const face = mesh(extrude(roundedRect(5.31, 5.06, .61), .03, .02), cream);
-        face.position.set(0, Y(410), .275);
-        this.model.add(body, face);
+        /* The shell, the raised band round its face, and the soft panel inside it. */
+        const shell = mesh(slab(W, H, R, D, PUFF, 10), cream);
+        const rim = mesh(extrude(band(5.36, 5.12, .72, .15), .05, .075, 5, 28), green);
+        rim.position.z = FRONT - .03;
+        const panel = mesh(extrude(roundedRect(4.62, 4.38, .44), .02, .05, 4), cream);
+        panel.position.z = FRONT - .035;
+        this.model.add(shell, rim, panel);
 
-        /* Stitching: raised thread dashes on the face. */
-        const { points, step } = roundedRectPath(4.71, 4.46, .62, 36);
-        const stitchGeo = new THREE.CapsuleGeometry(.052, step * .58, 4, 10);
+        /* Stitching: thread dashes half sunk into the panel. */
+        const { points, step } = roundedRectPath(4.22, 3.98, .5, 40);
+        const stitchGeo = new THREE.CapsuleGeometry(.07, step * .5, 5, 12);
         stitchGeo.rotateZ(Math.PI / 2);
+        stitchGeo.scale(1, 1, .8);
         this.disposables.push(stitchGeo);
         this.stitches = new THREE.InstancedMesh(stitchGeo, green, points.length);
         this.stitchPoints = points;
-        this.stitches.position.set(0, Y(410), .325);
+        this.stitches.position.set(0, 0, FRONT + .04);
         this.model.add(this.stitches);
 
-        /* Smile. */
-        const smileShape = new THREE.Shape();
-        smileShape.moveTo(X(175), Y(402));
-        smileShape.quadraticCurveTo(X(326), Y(662), X(477), Y(402));
-        smileShape.quadraticCurveTo(X(326), Y(566), X(175), Y(402));
-        const smileGeo = extrude(smileShape, .03, .015);
-        smileGeo.translate(-X(326), -Y(402), 0);    // scale from the middle of the smile's top line
-        this.disposables.push(smileGeo);
-        this.smile = new THREE.Mesh(smileGeo, green);
-        this.smile.position.set(X(326), Y(402), .315);
+        /* The mouth (rebuilt when the mood changes). */
+        this.smile = new THREE.Mesh(new THREE.BufferGeometry(), green);
+        this.smile.position.z = FRONT + .012;
         this.model.add(this.smile);
+        this.#buildMouth(1);
 
-        /* Clasp: a strap that wraps round the right edge, with its snap. */
-        const tab = new THREE.Shape();
-        const tw = 1.78, th = 1.25, tr = th / 2, cr = .24;
-        tab.moveTo(-tw / 2 + tr, -th / 2);
-        tab.lineTo(tw / 2 - cr, -th / 2); tab.absarc(tw / 2 - cr, -th / 2 + cr, cr, -Math.PI / 2, 0, false);
-        tab.lineTo(tw / 2, th / 2 - cr); tab.absarc(tw / 2 - cr, th / 2 - cr, cr, 0, Math.PI / 2, false);
-        tab.lineTo(-tw / 2 + tr, th / 2); tab.absarc(-tw / 2 + tr, 0, tr, Math.PI / 2, Math.PI * 1.5, false);
-        const clasp = mesh(extrude(tab, .1, .035), green);
-        clasp.position.set(X(588), Y(403.5), .31);
-        const strap = mesh(new THREE.BoxGeometry(.3, th - .16, .66), green);
-        strap.position.set(X(661), Y(403.5), .08);
-        const snapGeo = new THREE.SphereGeometry(.25, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
-        snapGeo.rotateX(Math.PI / 2); snapGeo.scale(1, 1, .32);
-        const snap = mesh(snapGeo, cream);
-        snap.position.set(X(560), Y(403.5), .44);
-        this.model.add(clasp, strap, snap);
+        /* The strap: a soft band from the face, round the right edge, to the back; its end is round and carries the snap. */
+        const th = 1.16, tt = .2;                        // strap height and thickness
+        const sy = Y(403.5), sx = 2.1;                   // the round end's centre (the snap sits here)
+        const xr = W / 2 - PUFF, rho = PUFF + tt / 2 - .03;
+        const path = [];
+        for (let x = sx; x < xr; x += .1) path.push(new THREE.Vector3(x, 0, FRONT + tt / 2 - .03));
+        for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; path.push(new THREE.Vector3(xr + Math.sin(a) * rho, 0, FRONT - PUFF + Math.cos(a) * rho)); }
+        for (let i = 1; i <= 14; i++) { const a = Math.PI / 2 + i / 14 * Math.PI / 2; path.push(new THREE.Vector3(xr + Math.sin(a) * rho, 0, -(FRONT - PUFF) + Math.cos(a) * rho)); }
+        path.push(new THREE.Vector3(xr - .7, 0, -(FRONT + tt / 2 - .03)));
+        const section = roundedRect(tt, th, tt / 2 - .005);
+        const strapGeo = new THREE.ExtrudeGeometry(section, { steps: 90, bevelEnabled: false, extrudePath: new THREE.CatmullRomCurve3(path, false, 'centripetal'), curveSegments: 8 });
+        const strap = mesh(strapGeo, green);
+        strap.position.y = sy;
+        // The round end: a half disc with the same rounded edge as the band.
+        const edge = tt / 2, rr = th / 2, profile = [new THREE.Vector2(0, tt / 2)];
+        for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 - i / 10 * Math.PI; profile.push(new THREE.Vector2(rr - edge + Math.cos(a) * edge, Math.sin(a) * edge)); }
+        profile.push(new THREE.Vector2(0, -tt / 2));
+        const endGeo = new THREE.LatheGeometry(profile.reverse(), 40, 0, Math.PI);
+        endGeo.rotateX(Math.PI / 2);                     // lathe axis -> z
+        endGeo.rotateZ(Math.PI / 2);                     // the half that points left
+        const end = mesh(endGeo, green);
+        end.position.set(sx, sy, FRONT + tt / 2 - .03);
+        // The snap: a low dome on a shallow seat.
+        const dome = [new THREE.Vector2(0, .16)];
+        for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; dome.push(new THREE.Vector2(Math.sin(a) * .25, .05 + Math.cos(a) * .11)); }
+        dome.push(new THREE.Vector2(.3, .05), new THREE.Vector2(.33, .02), new THREE.Vector2(.33, 0));
+        const snapGeo = new THREE.LatheGeometry(dome.reverse(), 40);
+        snapGeo.rotateX(Math.PI / 2);
+        const snap = mesh(snapGeo, green);
+        snap.position.set(sx, sy, FRONT + tt - .04);
+        this.model.add(strap, end, snap);
 
         this.root.visible = false;
         this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler();
         this._v = new THREE.Vector3(); this._s = new THREE.Vector3();
         this.#updateStitches(1);
+    }
+
+    #buildMouth(mood) {
+        const { geo, x, y } = mouthGeometry(mood);
+        this.smile.geometry.dispose();
+        this.smile.geometry = geo;
+        this.smile.position.x = x; this.smile.position.y = y;
+        this._mood = mood;
     }
 
     #updateStitches(amount) {
@@ -178,12 +250,14 @@ export class Wallet {
         this.tilt.rotation.y = (Math.sin(time * .4 + 1.3) * .07 + pointer.x * .16) * f;
         this.tilt.position.y = Math.sin(time * .7) * .012 * f;
 
+        const mood = clamp(s.mood ?? 1);
+        if (Math.abs(mood - this._mood) > .004) this.#buildMouth(mood);
         const smile = Math.max(s.smile, 0);
         this.smile.visible = smile > .01;
-        this.smile.scale.set(Math.max(smile, .001), Math.max(Math.min(smile, 1) * (.6 + .4 * Math.min(smile, 1)), .001), 1);
+        this.smile.scale.set(Math.max(smile, .001), Math.max(smile, .001), 1);
         this.card.position.copy(this.cardHome).addScaledVector(this.cardUp, s.card * .9);
         if (Math.abs(s.stitch - this._stitch) > .0005) this.#updateStitches(s.stitch);
     }
 
-    dispose() { this.disposables.forEach((d) => d.dispose()); }
+    dispose() { this.smile.geometry.dispose(); this.disposables.forEach((d) => d.dispose()); }
 }

@@ -229,7 +229,7 @@ export default {
                 </div>
                 <section class="identity-ux">
                     <div ${IN('fade')}>${label(id.uxLabel)}</div>
-                    <ol>${id.ux.map((text, i) => `<li ${IN('rise')}><span class="num">${String(i + 1).padStart(2, '0')}</span><span>${rich(text)}</span></li>`).join('')}</ol>
+                    <ol>${id.ux.map((text, i) => `<li ${IN('rise')}><span class="num">${i + 1}</span><span>${rich(text)}</span></li>`).join('')}</ol>
                 </section>
             </article>
         </div>`;

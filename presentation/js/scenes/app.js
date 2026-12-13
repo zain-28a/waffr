@@ -17,7 +17,7 @@
    Steps 0-5: the six main screens.  Step 6: dark mode.
    ========================================================= */
 import * as THREE from '../../vendor/three.min.js';
-import { esc, kicker, pad2 } from '../lib/util.js';
+import { esc, kicker, ord } from '../lib/util.js';
 import { icon } from '../icons.js';
 
 const DARK_STEP = 6;
@@ -187,7 +187,7 @@ export default {
             <div class="app-titles">
                 ${s.map((x, i) => `
                 <div class="app-title" data-only="${i}" data-in="none">
-                    <p class="app-count num" data-in="fade"><b>${pad2(i + 1)}</b><span>/ ${pad2(s.length)}</span></p>
+                    <p class="app-count num" data-in="fade"><b>${ord(i + 1)}</b><span>/ ${ord(s.length)}</span></p>
                     <h2 class="h1" data-in="lines" data-delay=".08"><span class="line"><span>${esc(x.title)}</span></span></h2>
                     <p class="lead" data-in="rise" data-delay=".08">${esc(x.caption)}</p>
                 </div>`).join('')}
@@ -198,7 +198,7 @@ export default {
                 </div>
             </div>
             <ol class="app-list" data-in="fade" aria-label="${esc(c.app.kicker.ar)}">
-                ${s.map((x, i) => `<li><button type="button" data-go="${i}" aria-label="${esc(x.title)}"><span class="num">${pad2(i + 1)}</span><span class="app-list-name">${esc(x.title)}</span></button></li>`).join('')}
+                ${s.map((x, i) => `<li><button type="button" data-go="${i}" aria-label="${esc(x.title)}"><span class="num">${ord(i + 1)}</span><span class="app-list-name">${esc(x.title)}</span></button></li>`).join('')}
                 <li class="app-list-dark"><button type="button" data-go="${DARK_STEP}" aria-label="${esc(c.app.dark.title)}">${icon('moon')}<span class="app-list-name">${esc(c.app.dark.title)}</span></button></li>
             </ol>
             <p class="tag tag--ghost app-note" data-in="fade">${icon('smartphone')}<span>${esc(c.app.note)}</span></p>
