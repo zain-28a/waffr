@@ -1,8 +1,9 @@
 /* =========================================================
    The wallet
    ---------------------------------------------------------
-   WAFFR's wallet mark built as a soft, chunky object: a puffy cream
-   shell, a raised green band round its face, thread stitches, the
+   WAFFR's wallet mark built as a soft, chunky object: a puffy green
+   shell whose edge is the mark's outline, the cream face set into it,
+   thread stitches, the
    strap that wraps round the right edge with its snap, the card
    rising out of the top, and the mouth. Proportions come from the
    logo artwork (assets/brand/waffr_logo.png, 720 px canvas), so the
@@ -38,13 +39,6 @@ function roundedRect(w, h, r) {
     s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
     s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
     s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
-    return s;
-}
-
-/* A rounded-rectangle band (outer minus inner). */
-function band(w, h, r, width) {
-    const s = roundedRect(w, h, r);
-    s.holes.push(new THREE.Path(roundedRect(w - 2 * width, h - 2 * width, Math.max(r - width, .05)).getPoints(14).reverse()));
     return s;
 }
 
@@ -141,36 +135,34 @@ export class Wallet {
         const cardAngle = THREE.MathUtils.degToRad(16.2);
         this.card.position.set(X(378), Y(204), -.06);
         this.card.rotation.z = cardAngle;
-        const cardBody = mesh(slab(4.0, 3.0, .5, .42, .15, 6), cream);
-        const cardBand = mesh(extrude(band(3.5, 2.5, .34, .12), .03, .05, 4), green);
-        cardBand.position.z = .2;
-        this.card.add(cardBody, cardBand);
+        const cardBody = mesh(slab(4.0, 3.0, .5, .42, .15, 6), green);
+        const cardFace = mesh(extrude(roundedRect(3.16, 2.16, .24), .02, .045, 4), cream);
+        cardFace.position.z = .2;
+        this.card.add(cardBody, cardFace);
         this.cardHome = this.card.position.clone();
         this.cardUp = new THREE.Vector3(-Math.sin(cardAngle), Math.cos(cardAngle), 0);
         this.model.add(this.card);
 
-        /* The shell, the raised band round its face, and the soft panel inside it. */
-        const shell = mesh(slab(W, H, R, D, PUFF, 10), cream);
-        const rim = mesh(extrude(band(5.36, 5.12, .72, .15), .05, .075, 5, 28), green);
-        rim.position.z = FRONT - .03;
-        const panel = mesh(extrude(roundedRect(4.62, 4.38, .44), .02, .05, 4), cream);
-        panel.position.z = FRONT - .035;
-        this.model.add(shell, rim, panel);
+        /* The green shell (its soft edge is the mark's outline) and the cream face set into it. */
+        const shell = mesh(slab(W, H, R, D, PUFF, 10), green);
+        const panel = mesh(extrude(roundedRect(4.94, 4.7, .5), .03, .07, 5, 28), cream);
+        panel.position.z = FRONT - .03;
+        this.model.add(shell, panel);
 
         /* Stitching: thread dashes half sunk into the panel. */
-        const { points, step } = roundedRectPath(4.22, 3.98, .5, 40);
+        const { points, step } = roundedRectPath(4.44, 4.2, .5, 40);
         const stitchGeo = new THREE.CapsuleGeometry(.07, step * .5, 5, 12);
         stitchGeo.rotateZ(Math.PI / 2);
         stitchGeo.scale(1, 1, .8);
         this.disposables.push(stitchGeo);
         this.stitches = new THREE.InstancedMesh(stitchGeo, green, points.length);
         this.stitchPoints = points;
-        this.stitches.position.set(0, 0, FRONT + .04);
+        this.stitches.position.set(0, 0, FRONT + .075);
         this.model.add(this.stitches);
 
         /* The mouth (rebuilt when the mood changes). */
         this.smile = new THREE.Mesh(new THREE.BufferGeometry(), green);
-        this.smile.position.z = FRONT + .012;
+        this.smile.position.z = FRONT + .05;
         this.model.add(this.smile);
         this.#buildMouth(1);
 
@@ -202,7 +194,7 @@ export class Wallet {
         dome.push(new THREE.Vector2(.3, .05), new THREE.Vector2(.33, .02), new THREE.Vector2(.33, 0));
         const snapGeo = new THREE.LatheGeometry(dome.reverse(), 40);
         snapGeo.rotateX(Math.PI / 2);
-        const snap = mesh(snapGeo, green);
+        const snap = mesh(snapGeo, cream);
         snap.position.set(sx, sy, FRONT + tt - .04);
         this.model.add(strap, end, snap);
 
