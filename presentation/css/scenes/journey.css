@@ -1,1 +1,90 @@
-/* Scene: journey */
+/* Scene 03 · The journey: one figure, two dates, and the row of 84 days.
+   The week cells below share rowLayout's proportions (js/scenes/journey.js),
+   so the 3D stitches land exactly in their slots. */
+.scene--journey {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+        "head  head  head"
+        "start total end"
+        "track track track";
+    align-content: center; align-items: end;
+    column-gap: clamp(16px, 3vw, 56px);
+    row-gap: clamp(20px, 4.6vh, 52px);
+}
+.journey-head { grid-area: head; justify-self: center; }
+
+/* ---------- The figure ---------- */
+.journey-total { grid-area: total; display: grid; justify-items: center; gap: clamp(4px, 1vh, 12px); text-align: center; }
+.journey-figure { font-size: calc(var(--fs-figure) * 1.2); line-height: .92; display: flex; align-items: baseline; gap: .1em; }
+.journey-figure .figure { font-size: 1em; color: var(--text); min-width: 1.22em; text-align: center; }
+.journey-figure .unit { color: var(--accent); }
+.journey-sub { display: flex; align-items: baseline; gap: .8em; line-height: 1.4; }
+.journey-sub-weeks { font-family: var(--font-ar); font-size: var(--fs-h2); font-weight: 700; color: var(--text); }
+.journey-sub-weeks .num { font-weight: 600; }
+.journey-sub-label { font-size: var(--fs-small); color: var(--muted); }
+
+/* ---------- Start and end dates, above the two ends of the row ---------- */
+.journey-date { display: grid; gap: .15em; padding-bottom: .2em; }
+.journey-date--start { grid-area: start; justify-self: start; text-align: start; }
+.journey-date--end { grid-area: end; justify-self: end; text-align: end; }
+.journey-date-label { font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
+.journey-date-day { font-family: var(--font-ar); font-size: calc(var(--fs-h2) * 1.18); font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.journey-date-day .num { font-weight: 600; }
+.journey-date-note { font-size: var(--fs-small); font-weight: 500; color: var(--accent); line-height: 1.5; }
+
+/* ---------- The row: twelve weeks of seven days ---------- */
+.journey-track { grid-area: track; display: grid; row-gap: clamp(8px, 1.4vh, 14px); }
+.journey-rows { position: relative; display: grid; row-gap: clamp(8px, 1.4vh, 14px); }
+.journey-weeks { display: grid; grid-template-columns: repeat(var(--journey-weeks), minmax(0, 1fr)); column-gap: var(--journey-gap); }
+.journey-week { display: grid; justify-items: center; row-gap: clamp(2px, .6vh, 8px); }
+.journey-slot { display: block; width: 100%; height: clamp(20px, 3.6vh, 34px); }
+.journey-week .num { font-size: var(--fs-micro); font-weight: 500; color: var(--muted); line-height: 1.2; }
+.journey-week.is-last .num { font-weight: 700; color: var(--mint); }
+
+.journey-months { position: relative; height: 2.5em; font-size: var(--fs-small); }
+.journey-month {
+    position: absolute; top: 0; inset-inline-start: var(--from); width: calc(var(--span) - 8px);
+    padding-top: .55em; border-top: 1px solid var(--line-strong);
+    font-family: var(--font-ar); font-weight: 500; color: var(--muted); line-height: 1.5; text-align: start; white-space: nowrap;
+}
+.journey-key { justify-self: center; display: inline-flex; align-items: center; gap: .7em; font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
+.journey-key i { width: 14px; height: 5px; border-radius: 5px; background: var(--mint); flex: none; }
+
+/* Without WebGL the slots draw their own seven stitches. */
+.no-webgl .journey-slot {
+    background: repeating-linear-gradient(to left, transparent 0 2.2%, var(--mint) 2.2% 12.1%, transparent 12.1% 14.2857%) center / 100% 5px no-repeat;
+}
+
+/* ---------- Narrow screens: the row folds into a calendar, a row a week ---------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .scene--journey {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "head" "total" "start" "track" "end";
+        row-gap: clamp(8px, 1.6vh, 16px);
+    }
+    .journey-head { justify-self: start; }
+    .journey-total { justify-items: start; text-align: start; }
+    .journey-date { grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: .8em; }
+    .journey-date-label { grid-column: 1 / -1; }
+    .journey-date--end { justify-content: end; }
+    .journey-figure { font-size: var(--fs-figure); }
+    .journey-date-day { font-size: var(--fs-h3); }
+
+    .journey-rows { padding-inline-end: 6.4em; }
+    .journey-weeks { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+    .journey-week { grid-template-columns: 1.7em minmax(0, 1fr); align-items: center; justify-items: start; height: clamp(13px, 2.35vh, 22px); row-gap: 0; }
+    .journey-week .num { grid-column: 1; grid-row: 1; }
+    .journey-slot { grid-column: 2; grid-row: 1; height: 100%; }
+
+    /* Month names sit beside the week in which each month begins. */
+    .journey-months { position: absolute; inset-block: 0; inset-inline-end: 0; width: 5.6em; height: auto; }
+    .journey-month {
+        inset-inline-start: 0; width: auto; top: calc(var(--week) / var(--journey-weeks) * 100%);
+        height: calc(100% / var(--journey-weeks)); display: flex; align-items: center; gap: .5em;
+        padding: 0; border: 0;
+    }
+    .journey-month::before { content: ''; width: .7em; height: 1px; background: var(--line-strong); flex: none; }
+    .journey-key { justify-self: start; margin-top: .2em; }
+
+    .no-webgl .journey-slot { background-size: 100% 4px; }
+}
