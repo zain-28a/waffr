@@ -107,10 +107,12 @@ export class Stage {
 
     /* ---------- Assets ---------- */
 
-    /* Load an image as a texture (cached). Sampled as display values. */
+    /* Load an image as a texture (cached). Sampled as display values. A failed
+       request is tried again (a phone on a weak connection), and a final failure
+       is not cached, so the next pose that asks for the image starts afresh. */
     texture(url) {
         if (!this.textures.has(url)) {
-            this.textures.set(url, new Promise((resolve, reject) => {
+            const load = (attempt) => new Promise((resolve, reject) => {
                 new THREE.TextureLoader().load(url, (t) => {
                     t.colorSpace = THREE.NoColorSpace;
                     t.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
@@ -119,8 +121,12 @@ export class Stage {
                     this.renderer.initTexture(t);
                     this.invalidate();
                     resolve(t);
-                }, undefined, () => reject(new Error(`Could not load ${url}`)));
-            }));
+                }, undefined, () => {
+                    if (attempt >= 3) { this.textures.delete(url); reject(new Error(`Could not load ${url}`)); return; }
+                    setTimeout(() => load(attempt + 1).then(resolve, reject), 600 * attempt);
+                });
+            });
+            this.textures.set(url, load(1));
         }
         return this.textures.get(url);
     }
@@ -202,7 +208,7 @@ export class Stage {
             phone.state.mix = 0;
             gsap.to(phone.state, { mix: 1, duration: wipe ? .9 : .5, ease: 'power2.inOut', onComplete: () => phone.settle() });
             this.invalidate(1.5);
-        }).catch(() => {});
+        }).catch(() => { if (phone.wanted === url) phone.wanted = null; });
     }
 
     /* ---------- Loop ---------- */

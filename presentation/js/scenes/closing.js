@@ -10,7 +10,7 @@
    every one of the 84 days filled, in the fullest light of the deck. The slogan now leads
    and the name signs it.
 
-   Below, a quiet credits row: the partners' plate, the author and the
+   Below, a quiet credits row: the partners' lockup, the author and the
    rights line.
    ========================================================= */
 import { ringLayout } from '../stage/thread.js';
@@ -36,7 +36,7 @@ export default {
             </p>
         </div>
         <footer class="closing-credits" data-in="fade">
-            <img class="closing-partners" data-in="fade" src="${esc(c.team.partnersStrip)}" alt="GuidePlus × Youth Guide دليل الشباب" width="1232" height="346" decoding="async">
+            <img class="closing-partners" data-in="fade" src="${esc(c.team.partnersStrip)}" alt="GuidePlus × Youth Guide دليل الشباب" width="900" height="174" decoding="async">
             <p class="en closing-credit" data-in="fade">${esc(c.team.credit)}</p>
             <p class="en closing-rights" data-in="fade">${esc(c.brand.rights)}</p>
         </footer>`,

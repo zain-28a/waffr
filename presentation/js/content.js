@@ -142,10 +142,10 @@ export const app = {
     screens: [
         { key: 'home', title: 'الرئيسية', caption: 'بطاقة الرصيد والإجراءات السريعة والمصروف بنظرة', light: 'assets/screens/light-home.jpg', dark: 'assets/screens/dark-home.jpg' },
         { key: 'reports', title: 'التقارير', caption: 'مخطط تفاعلي ومقارنة بين الفترات', light: 'assets/screens/light-reports.jpg', dark: 'assets/screens/dark-reports.jpg' },
-        { key: 'savings', title: 'التوفير', caption: 'الأهداف والخطط وقائمة المشتريات', light: 'assets/screens/light-savings.jpg' },
+        { key: 'savings', title: 'التوفير', caption: 'الأهداف والخطط وقائمة المشتريات', light: 'assets/screens/light-savings.jpg', dark: 'assets/screens/dark-savings.jpg' },
         { key: 'add', title: 'إضافة مصروف', caption: 'نافذة زجاجية مع لوحة أرقام مدمجة', light: 'assets/screens/light-add-expense.jpg' },
         { key: 'analysis', title: 'التحليل الذكي', caption: 'ملاحظات على الجهاز بلغة عربية واضحة', light: 'assets/screens/light-analysis.jpg', dark: 'assets/screens/dark-analysis.jpg' },
-        { key: 'profile', title: 'الملف الشخصي', caption: 'السلسلة والاستخدام وتميمة المحفظة', light: 'assets/screens/light-profile.jpg' },
+        { key: 'profile', title: 'الملف الشخصي', caption: 'السلسلة والاستخدام وتميمة المحفظة', light: 'assets/screens/light-profile.jpg', dark: 'assets/screens/dark-profile.jpg' },
     ],
     dark: {
         title: 'الوضع الداكن',
@@ -377,5 +377,5 @@ export const team = {
         ],
     },
     credit: 'zain alloush',
-    partnersStrip: 'assets/brand/partners.jpg',
+    partnersStrip: 'assets/brand/partners-lockup.webp',
 };
