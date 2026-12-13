@@ -16,12 +16,12 @@
 .project-lead { color: var(--text); }
 .project-detail { max-width: 64ch; font-size: clamp(.8rem, min(1vw, 1.9vh), 1rem); line-height: 1.9; }
 
-/* Beats 1 and 3: one large statement. */
+/* Beats 1 and 2: one large statement. */
 .project-statement { font-family: var(--font-ar); font-weight: 800; font-size: clamp(1.3rem, min(5.45cqi, 5.6vh), 3.3rem); line-height: 1.4; }
 .project-statement .line > span { text-wrap: balance; }
 .project-value { color: var(--mint); }
 
-/* Beat 2: the age range as the figure. */
+/* Beat 3: the age range as the figure. */
 .project-age { display: flex; align-items: flex-end; gap: clamp(12px, 1.4vw, 22px); }
 .project-age-figure { font-size: clamp(3.6rem, min(9.6vw, 17vh), 9.4rem); color: var(--text); }
 .project-age-text { display: grid; gap: 2px; padding-bottom: .5em; font-family: var(--font-ar); line-height: 1.4; }

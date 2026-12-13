@@ -4,22 +4,20 @@
    One idea: the development phase lasted 84 days, which is exactly
    twelve full weeks (Sunday 6 Sep 2026 to Saturday 28 Nov 2026).
 
-   The thread is sewn into one row of 84 stitches, a stitch a day,
-   parted into twelve groups of seven, running right to left like the
-   calendar it stands for. All of them are filled: these days are done.
-   On narrow screens the same 84 stitches fold into a calendar, a row
-   for each week.
+   The period is laid out as it is spoken: three named months, each
+   holding its weeks, each week a small tile labelled in words
+   ("الأسبوع 1" … "الأسبوع 12"). Side by side on wide screens (the first
+   month on the right, like the calendar it stands for), stacked on
+   narrow ones. A week is listed under the month in which it begins.
 
-   The week cells in the DOM are laid out by CSS with the proportions
-   of rowLayout (seven units per week, GROUP_GAP units between weeks),
-   and the pose reads their rectangle back, so the numbers, months and
-   dates always sit under the stitches they name.
+   The thread is the days: its 84 stitches are sewn seven to a tile,
+   right to left, all of them filled because these days are done.
+   The tiles are laid out by CSS; the pose reads each tile's slot back,
+   so the stitches always sit in the week they belong to.
    ========================================================= */
-import { rowLayout } from '../stage/thread.js';
 import { esc, kicker } from '../lib/util.js';
 
 const WEEK = 7;
-const GROUP_GAP = 1.6;   // space between two weeks, in stitch steps
 
 const dateBlock = (d, side) => `
     <div class="journey-date journey-date--${side}" data-in="${side}">
@@ -36,22 +34,22 @@ export default {
     render(c) {
         const j = c.journey;
         const { days, weeks } = j.duration;
-        const units = days + (weeks - 1) * GROUP_GAP;
-        /* Where day `d` begins along the row, in percent from the right end. */
-        const along = (d) => (d + Math.floor(d / WEEK) * GROUP_GAP) / units * 100;
+        /* The month a day falls in (index into j.months). */
+        const monthOf = (day) => j.months.reduce((found, m, i) => (m.from <= day ? i : found), 0);
+        const groups = j.months.map(() => []);
+        for (let w = 0; w < weeks; w++) groups[monthOf(w * WEEK)].push(w);
 
-        const weekCells = Array.from({ length: weeks }, (_, w) => `
-            <li class="journey-week${w === weeks - 1 ? ' is-last' : ''}" data-in="fade">
+        const weekTile = (w) => `
+            <li class="journey-week${w === weeks - 1 ? ' is-last' : ''}">
                 <i class="journey-slot"></i>
-                <span class="num">${w + 1}</span>
-            </li>`).join('');
+                <span class="journey-week-label">الأسبوع <span class="num">${w + 1}</span></span>
+            </li>`;
 
-        const months = j.months.map((m, i) => {
-            const last = (j.months[i + 1]?.from ?? days) - 1;
-            const from = along(m.from), to = along(last) + 100 / units;
-            const firstWeek = Math.floor(m.from / WEEK), lastWeek = Math.floor(last / WEEK);
-            return `<span class="journey-month" data-in="fade" style="--from:${from.toFixed(3)}%;--span:${(to - from).toFixed(3)}%;--week:${firstWeek};--weeks:${lastWeek - firstWeek + 1}">${esc(m.name)}</span>`;
-        }).join('');
+        const months = j.months.map((m, i) => `
+            <li class="journey-month" data-in="fade" style="--weeks:${groups[i].length}">
+                <h3 class="journey-month-name">${esc(m.name)}</h3>
+                <ol class="journey-weeks">${groups[i].map(weekTile).join('')}</ol>
+            </li>`).join('');
 
         return `
         <header class="journey-head">${kicker(j.kicker)}</header>
@@ -66,56 +64,33 @@ export default {
             </p>
         </div>
         ${dateBlock(j.end, 'end')}
-        <div class="journey-track" style="--journey-gap:${(GROUP_GAP / units * 100).toFixed(4)}%;--journey-weeks:${weeks}">
-            <div class="journey-rows">
-                <ol class="journey-weeks" aria-label="${weeks} ${esc(j.duration.weeksUnit)}">${weekCells}</ol>
-                <div class="journey-months">${months}</div>
-            </div>
-            <p class="journey-key" data-in="fade"><i></i>غرزة واحدة = يوم واحد</p>
-        </div>`;
+        <ol class="journey-track">${months}</ol>`;
     },
 
     setup(ctx) {
         ctx.slots = ctx.$$('.journey-slot');
     },
 
-    /* The rectangle the stitches fill: from the first week's slot to the last one's. */
-    field(ctx) {
-        const a = ctx.slots[0].getBoundingClientRect(), b = ctx.slots[ctx.slots.length - 1].getBoundingClientRect();
-        const left = Math.min(a.left, b.left), top = Math.min(a.top, b.top);
-        return ctx.fit({ left, top, width: Math.max(a.right, b.right) - left, height: Math.max(a.bottom, b.bottom) - top });
-    },
-
+    /* Seven stitches in every week's slot, right to left. (The tiles only
+       fade in, so their rectangles are final when the pose is read.) */
     pose(ctx) {
-        const rect = this.field(ctx);
-        const weeks = ctx.slots.length;
+        const rects = ctx.slots.map((slot) => ctx.fit(slot));
         const figure = ctx.$('.journey-figure').getBoundingClientRect();
-        const backdrop = {
-            spotX: (figure.left + figure.width / 2) / window.innerWidth,
-            spotY: (figure.top + figure.height / 2) / window.innerHeight,
-            spotR: .46, spotA: .34, vignette: .55,
+        const layout = (i) => {
+            const r = rects[Math.floor(i / WEEK)];
+            const col = r.w / WEEK;
+            return {
+                x: r.x + r.w / 2 - (i % WEEK + .5) * col, y: r.y,
+                len: col * .64, thick: Math.min(r.h * .62, col * .34), tone: 'mint', alpha: 1,
+            };
         };
-        const sew = { duration: 2.3, spread: .78, order: 'start' };
-
-        if (ctx.compact) {
-            /* A calendar: one row per week, seven stitches a row, right to left. */
-            const col = rect.w / WEEK, row = rect.h / weeks;
-            const layout = (i) => ({
-                x: rect.x + rect.w / 2 - (i % WEEK + .5) * col,
-                y: rect.y + rect.h / 2 - (Math.floor(i / WEEK) + .5) * row,
-                len: col * .7, thick: Math.min(row * .4, col * .2), tone: 'mint', alpha: 1,
-            });
-            return { backdrop, thread: { key: 'journey-calendar', layout, sew }, cam: { parallax: .2 } };
-        }
-
-        const step = rect.w / (weeks * WEEK + (weeks - 1) * GROUP_GAP);
         return {
-            backdrop,
-            thread: {
-                key: 'journey-row',
-                layout: rowLayout(rect, { groups: WEEK, groupGap: GROUP_GAP, gap: .22, thick: step * .44, tone: 'mint' }),
-                sew,
+            backdrop: {
+                spotX: (figure.left + figure.width / 2) / window.innerWidth,
+                spotY: (figure.top + figure.height / 2) / window.innerHeight,
+                spotR: .46, spotA: .34, vignette: .55,
             },
+            thread: { key: ctx.compact ? 'journey-months-stacked' : 'journey-months', layout, sew: { duration: 2.3, spread: .78, order: 'start' } },
             cam: { parallax: .2 },
         };
     },

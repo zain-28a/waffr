@@ -7,25 +7,46 @@
    an arc. The phone in focus stands face-on, so its interface is sharp
    and undistorted; its neighbours recede, turn towards it and dim. The
    row runs right to left: each step brings the next screen in from the
-   left. The last step answers with dark mode: three of the same
-   screens wipe to their dark captures and line up, home in front.
+   left.
+
+   The showcase is dark first. Screenshots are never made up, so the
+   screens that have a genuine dark capture lead the row (in the report's
+   order) and the others follow in light; each title says which mode it
+   shows. The last step answers with light mode: the screens that were
+   shown dark wipe to their light captures and line up, home in front.
 
    The thread is the floor. Its 84 stitches split into six equal
    lengths, one under each screen, and travel with the phones; the
    length under the screen in focus is the bright one.
 
-   Steps 0-5: the six main screens.  Step 6: dark mode.
+   Steps 0-5: the six main screens.  Step 6: light mode.
    ========================================================= */
 import * as THREE from '../../vendor/three.min.js';
 import { esc, kicker, ord } from '../lib/util.js';
 import { icon } from '../icons.js';
 
-const DARK_STEP = 6;
-const DARK_TRIO = [4, 0, 1];            // analysis, home, reports: left to right, home in front
+const LIGHT_STEP = 6;
+const TRIO_KEYS = ['home', 'reports', 'analysis'];   // the three that answer in light when every screen has a dark capture
+const MIN_SPREAD = .7;                  // below this the neighbours crowd the phone in focus
 const PHONE_ASPECT = .478;              // a phone body's width / height
 const RAIL_WIDTH = .4;                  // the stitched length under a phone, in phone heights
 const POOL_DEPTH = .62;                 // the light pool lies this far behind the row, in phone heights
 const POOL_ALPHA = .2;
+
+/* The line-up, from the data alone. `order`: the screen each phone carries: those
+   with a dark capture first, the report's order kept inside each group (so six
+   dark captures give the report's order, all dark). `trio`: the phones of the
+   light step, left to right with the first in front: the screens shown dark. */
+let lineupMemo = null;
+function lineup(app) {
+    if (lineupMemo?.app === app) return lineupMemo;
+    const order = [...app.screens.filter((s) => s.dark), ...app.screens.filter((s) => !s.dark)];
+    const dark = order.filter((s) => s.dark);
+    const picked = dark.length > 3 ? TRIO_KEYS.map((key) => dark.find((s) => s.key === key)).filter(Boolean) : dark;
+    const three = [...new Set([...picked, ...order])].slice(0, 3).map((s) => order.indexOf(s));
+    return (lineupMemo = { app, order, trio: [three[2], three[0], three[1]] });
+}
+const shown = (screen) => screen.dark || screen.light;
 
 /* Where a screen stands on the arc. d = its distance from the screen in
    focus, counted in screens (positive = later = to the left). Offsets are
@@ -57,13 +78,13 @@ function compose(ctx, step) {
     const W = H * PHONE_ASPECT;
     const cy = slot.y + H * .02;                            // leaves the floor stitches their room
     const put = (dx, z, size, dy = 0) => { const k = depth(z); return { x: (slot.x + dx) * k, y: (cy + dy) * k, z, s: size * k }; };
-    const screens = ctx.content.app.screens;
+    const { order: screens, trio: TRIO } = lineup(ctx.content.app);
 
     /* The room the row may use: the slot, a little of the gap before the text,
-       and most of the page margin on the far side (on a phone, both margins). */
+       and most of the page margin on the far side (on a phone, the screen's width). */
     const edge = view.w / 2;
     const room = compact
-        ? { left: -edge - W * .12, right: edge + W * .12 }
+        ? { left: -edge * .965, right: edge * .965 }
         : { left: slot.x - slot.w / 2 - (slot.x - slot.w / 2 + edge) * .8, right: slot.x + slot.w / 2 + Math.max(0, copy.x - copy.w / 2 - slot.x - slot.w / 2) * .12 };
 
     /* What the viewer sees of a set of placed phones: their left and right edges. */
@@ -77,41 +98,49 @@ function compose(ctx, step) {
         return acc;
     }, { left: Infinity, right: -Infinity });
 
-    if (step === DARK_STEP) {
+    if (step === LIGHT_STEP) {
         const trio = (gap) => screens.map((sc, i) => {
-            const place = DARK_TRIO.indexOf(i);
-            if (place < 0) return { ...put(0, -H * .7, H * .5, -H * .12), ry: 0, show: 0, dim: .6, tex: sc.light, wipe: 1 };   // steps back and out
+            const place = TRIO.indexOf(i);
+            if (place < 0) return { ...put(0, -H * .7, H * .5, -H * .12), ry: 0, show: 0, dim: .6, tex: shown(sc), wipe: 1 };   // steps back and out
             const side = place - 1;                           // -1 left, 0 centre, 1 right
             return {
                 ...put(side * gap, side ? -H * .13 : 0, H * (side ? .84 : .98)),
-                ry: -side * .34, show: 1, dim: side ? .12 : 0, tex: sc.dark, wipe: 1,
+                ry: -side * .34, show: 1, dim: side ? .12 : 0, tex: sc.light, wipe: 1,
             };
         });
         let gap = W * .96;
         for (let n = 0; n < 3; n++) {
             const s = span(trio(gap));
-            gap *= Math.min(1, (compact ? view.w * .98 : Math.min(room.right - slot.x, slot.x - room.left) * 2) / (s.right - s.left));
+            gap *= Math.min(1, (compact ? room.right - room.left : Math.min(room.right - slot.x, slot.x - room.left) * 2) / (s.right - s.left));
         }
-        return { view, H, depth, phones: trio(gap), focus: DARK_TRIO[1], focusX: slot.x, cy, lit: DARK_TRIO };
+        return { view, H, depth, phones: trio(gap), focus: TRIO[1], focusX: slot.x, cy, lit: TRIO };
     }
 
-    const row = (ds, spread, shift) => ds.map((d) => {
+    const row = (ds, spread, shift, reach) => ds.map((d) => {
         const p = arc(d);
-        return { ...put(shift + p.dx * W * spread, p.z * H, H * p.scale), ry: p.ry, dim: p.dim, show: Math.abs(d) <= 2 ? 1 : 0 };
+        return { ...put(shift + p.dx * W * spread, p.z * H, H * p.scale), ry: p.ry, dim: p.dim, show: Math.abs(d) <= reach ? 1 : 0 };
     });
-    // One spacing for every step: the widest row (two neighbours on each side) must fit the room.
-    let spread = 1.05;
-    for (let n = 0; n < 3; n++) {
-        const full = span(row([-2, -1, 0, 1, 2], spread, 0));
-        spread = Math.max(.7, spread * Math.min(1, (room.right - room.left) / (full.right - full.left)));
-    }
+    /* One spacing for every step: the widest row must fit the room. Two neighbours
+       stand on each side where there is room for them; where there is not (a phone,
+       a tablet, a narrow window) the far pair stays out instead of being cut by the edge. */
+    const fitted = (reach) => {
+        const ds = []; for (let d = -reach; d <= reach; d++) ds.push(d);
+        let spread = 1.05;
+        for (let n = 0; n < 4; n++) {
+            const full = span(row(ds, spread, 0, reach));
+            spread *= Math.min(1, (room.right - room.left) / (full.right - full.left));
+        }
+        return spread;
+    };
+    let reach = 2, spread = fitted(2);
+    if (spread < MIN_SPREAD) { reach = 1; spread = Math.max(MIN_SPREAD, fitted(1)); }
     // Keep the visible group near the middle of the slot, and always clear of the text.
     const ds = screens.map((sc, i) => i - step);
-    const seen = span(row(ds, spread, 0));
+    const seen = span(row(ds, spread, 0, reach));
     let shift = (slot.x - (seen.left + seen.right) / 2) * .7;
     shift = Math.max(shift, room.left - seen.left);
     shift = Math.min(shift, room.right - seen.right);
-    const phones = row(ds, spread, shift).map((p, i) => ({ ...p, tex: screens[i].light, wipe: 1 }));
+    const phones = row(ds, spread, shift, reach).map((p, i) => ({ ...p, tex: shown(screens[i]), wipe: 1 }));
     return { view, H, depth, phones, focus: step, focusX: slot.x + shift, cy, lit: [step] };
 }
 
@@ -179,7 +208,8 @@ export default {
     poseDuration: 1.5,
 
     render(c) {
-        const s = c.app.screens;
+        const { order: s, trio } = lineup(c.app);
+        const mode = (dark) => `<span class="app-mode">${icon(dark ? 'moon' : 'sun')}<span>${esc((dark ? c.app.dark : c.app.light).title)}</span></span>`;
         const shot = (src, alt) => `<img class="app-shot" src="${src}" alt="${esc(alt)}" width="${c.app.screenSize.w}" height="${c.app.screenSize.h}" loading="lazy">`;
         return `
         <div class="copy app-copy">
@@ -187,29 +217,29 @@ export default {
             <div class="app-titles">
                 ${s.map((x, i) => `
                 <div class="app-title" data-only="${i}" data-in="none">
-                    <p class="app-count num" data-in="fade"><b>${ord(i + 1)}</b><span>/ ${ord(s.length)}</span></p>
+                    <p class="app-count" data-in="fade"><span class="num"><b>${ord(i + 1)}</b><span>/ ${ord(s.length)}</span></span>${mode(!!x.dark)}</p>
                     <h2 class="h1" data-in="lines" data-delay=".08"><span class="line"><span>${esc(x.title)}</span></span></h2>
                     <p class="lead" data-in="rise" data-delay=".08">${esc(x.caption)}</p>
                 </div>`).join('')}
-                <div class="app-title app-title--dark" data-only="${DARK_STEP}" data-in="none">
-                    <p class="app-count" data-in="fade">${icon('moon')}<span class="en caps">${esc(c.app.dark.en)}</span></p>
-                    <h2 class="h1" data-in="lines" data-delay=".08"><span class="line"><span>${esc(c.app.dark.title)}</span></span></h2>
-                    <p class="lead" data-in="rise" data-delay=".08">${esc(c.app.dark.caption)}</p>
+                <div class="app-title app-title--light" data-only="${LIGHT_STEP}" data-in="none">
+                    <p class="app-count app-count--mode" data-in="fade">${icon('sun')}<span class="en caps">${esc(c.app.light.en)}</span></p>
+                    <h2 class="h1" data-in="lines" data-delay=".08"><span class="line"><span>${esc(c.app.light.title)}</span></span></h2>
+                    <p class="lead" data-in="rise" data-delay=".08">${esc(c.app.light.caption)}</p>
                 </div>
             </div>
             <ol class="app-list" data-in="fade" aria-label="${esc(c.app.kicker.ar)}">
                 ${s.map((x, i) => `<li><button type="button" data-go="${i}" aria-label="${esc(x.title)}"><span class="num">${ord(i + 1)}</span><span class="app-list-name">${esc(x.title)}</span></button></li>`).join('')}
-                <li class="app-list-dark"><button type="button" data-go="${DARK_STEP}" aria-label="${esc(c.app.dark.title)}">${icon('moon')}<span class="app-list-name">${esc(c.app.dark.title)}</span></button></li>
+                <li class="app-list-mode"><button type="button" data-go="${LIGHT_STEP}" aria-label="${esc(c.app.light.title)}">${icon('sun')}<span class="app-list-name">${esc(c.app.light.title)}</span></button></li>
             </ol>
             <p class="tag tag--ghost app-note" data-in="fade">${icon('smartphone')}<span>${esc(c.app.note)}</span></p>
         </div>
         <div class="stage-slot app-stage" data-slot>
-            ${s.map((x, i) => `<div class="no-webgl-only app-standin" data-only="${i}" data-in="fade">${shot(x.light, x.title)}</div>`).join('')}
-            <div class="no-webgl-only app-standin app-standin--trio" data-only="${DARK_STEP}" data-in="fade">
-                ${DARK_TRIO.map((i) => shot(s[i].dark, `${s[i].title} · ${c.app.dark.title}`)).join('')}
+            ${s.map((x, i) => `<div class="no-webgl-only app-standin" data-only="${i}" data-in="fade">${shot(shown(x), `${x.title} · ${(x.dark ? c.app.dark : c.app.light).title}`)}</div>`).join('')}
+            <div class="no-webgl-only app-standin app-standin--trio" data-only="${LIGHT_STEP}" data-in="fade">
+                ${trio.map((i) => shot(s[i].light, `${s[i].title} · ${c.app.light.title}`)).join('')}
             </div>
-            <button type="button" class="app-turn app-turn--next" data-turn="1" data-until="${DARK_STEP - 1}" data-in="none" aria-label="الشاشة التالية"></button>
-            <button type="button" class="app-turn app-turn--prev" data-turn="-1" data-until="${DARK_STEP - 1}" data-in="none" aria-label="الشاشة السابقة"></button>
+            <button type="button" class="app-turn app-turn--next" data-turn="1" data-until="${LIGHT_STEP - 1}" data-in="none" aria-label="الشاشة التالية"></button>
+            <button type="button" class="app-turn app-turn--prev" data-turn="-1" data-until="${LIGHT_STEP - 1}" data-in="none" aria-label="الشاشة السابقة"></button>
         </div>`;
     },
 
@@ -238,13 +268,13 @@ export default {
 
     pose(ctx, step) {
         const c = compose(ctx, step);
-        const dark = step === DARK_STEP;
+        const trio = step === LIGHT_STEP;
         const short = Math.min(c.view.w, c.view.h);
         return {
             backdrop: {
                 spotX: .5 + c.focusX / c.view.w, spotY: .5 - c.cy / c.view.h,
-                spotR: (dark ? .95 : .74) * c.H / short, spotA: dark ? .5 : .62,
-                vignette: dark ? .7 : .55,
+                spotR: (trio ? .95 : .74) * c.H / short, spotA: trio ? .5 : .62,
+                vignette: trio ? .7 : .55,
                 ...ctx.quiet('.app-copy', .6),
             },
             phones: c.phones,
@@ -295,7 +325,41 @@ export default {
         stage.invalidate(4);
     },
 
-    onStep(ctx, { step }) { this.mark(ctx, step); },
+    onStep(ctx, { step, immediate }) {
+        this.mark(ctx, step);
+        if (step === LIGHT_STEP && !immediate) this.turn(ctx);
+    },
+
+    /* Light mode is an answer, so it must be seen to happen. A phone of the trio
+       that was off stage would arrive already light (the stage swaps a hidden
+       screen at once): it arrives as it was shown, dark, and wipes on the way in. */
+    turn(ctx) {
+        const stage = ctx.stage;
+        if (!stage || ctx.reduced) return;
+        const { order, trio } = lineup(ctx.content.app);
+        trio.forEach((i) => {
+            const phone = stage.phones[i], { dark, light } = order[i];
+            if (!dark || phone.state.show > .05) return;        // on stage already: the stage wipes it
+            Promise.all([stage.texture(dark), stage.texture(light)]).then(([from, to]) => {
+                if (this.at !== LIGHT_STEP || phone.wanted !== light) return;
+                ctx.gsap.killTweensOf(phone.state, 'mix');
+                phone.settle();
+                phone.set(from);
+                phone.prepare(to, 1);
+                ctx.gsap.to(phone.state, { mix: 1, duration: .9, delay: .5, ease: 'power2.inOut', onComplete: () => phone.settle() });
+                stage.invalidate(2.5);
+            }).catch(() => {});
+        });
+    },
+
+    /* A resize re-poses the stage at once, which stops a wipe half way: finish it. */
+    resize(ctx) {
+        ctx.stage?.phones.forEach((phone) => {
+            if (phone.next === undefined) return;
+            ctx.gsap.killTweensOf(phone.state, 'mix');
+            phone.settle();
+        });
+    },
 
     /* The scene's own light goes out with it (the stage only rests its own cast). */
     leave(ctx, { immediate }) {
@@ -311,12 +375,12 @@ export default {
        little and the one in focus leans towards the pointer. */
     tick(ctx, time) {
         const stage = ctx.stage;
-        const focus = this.at === DARK_STEP ? DARK_TRIO[1] : this.at;
+        const focus = this.at === LIGHT_STEP ? lineup(ctx.content.app).trio[1] : this.at;
         const f = stage.phones[focus].state;
         const perUnit = stage.view(-1).h / stage.view().h - 1;
         const deep = f.z - f.s * POOL_DEPTH;
         const k = (1 - deep * perUnit) / (1 - f.z * perUnit);
-        const wide = this.at === DARK_STEP ? 3.4 : 2.5;
+        const wide = this.at === LIGHT_STEP ? 3.4 : 2.5;
         this.pool.visible = f.show > .02 && this.light.on > .002;
         this.pool.position.set(f.x * k, (f.y - f.s * .53) * k, deep);
         this.pool.scale.set(f.s * PHONE_ASPECT * wide * k, f.s * .2 * k, 1);

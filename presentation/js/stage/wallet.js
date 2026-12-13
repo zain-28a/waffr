@@ -1,9 +1,9 @@
 /* =========================================================
    The wallet
    ---------------------------------------------------------
-   WAFFR's wallet mark built as a soft, chunky object: a puffy green
-   shell whose edge is the mark's outline, the cream face set into it,
-   thread stitches, the
+   WAFFR's wallet mark built as a soft, chunky object: a puffy cream
+   shell whose rounded front edge is the mark's green outline, the
+   cream face set into it, thread stitches, the
    strap that wraps round the right edge with its snap, the card
    rising out of the top, and the mouth. Proportions come from the
    logo artwork (assets/brand/waffr_logo.png, 720 px canvas), so the
@@ -118,8 +118,10 @@ export class Wallet {
         // Soft, slightly glossy surfaces: a moulded toy rather than leather.
         const green = new THREE.MeshPhysicalMaterial({ color: WALLET_GREEN, roughness: .42, metalness: 0, clearcoat: .5, clearcoatRoughness: .32, sheen: .25, sheenColor: new THREE.Color('#2C6438'), sheenRoughness: .5 });
         const cream = new THREE.MeshPhysicalMaterial({ color: WALLET_CREAM, roughness: .55, metalness: 0, clearcoat: .28, clearcoatRoughness: .45 });
-        this.materials = { green, cream };
-        this.disposables.push(green, cream);
+        // The snap catches a little more light than the strap it sits on.
+        const button = new THREE.MeshPhysicalMaterial({ color: '#1C6A49', roughness: .3, metalness: 0, clearcoat: .7, clearcoatRoughness: .22 });
+        this.materials = { green, cream, button };
+        this.disposables.push(green, cream, button);
         const mesh = (geo, mat) => { this.disposables.push(geo); return new THREE.Mesh(geo, mat); };
 
         this.root = new THREE.Group();     // placed by the scene pose
@@ -135,16 +137,26 @@ export class Wallet {
         const cardAngle = THREE.MathUtils.degToRad(16.2);
         this.card.position.set(X(378), Y(204), -.06);
         this.card.rotation.z = cardAngle;
-        const cardBody = mesh(slab(4.0, 3.0, .5, .42, .15, 6), green);
+        const cardBody = mesh(slab(4.0, 3.0, .5, .34, .15, 6), cream);
+        cardBody.position.z = -.04;
+        const cardEdge = mesh(slab(4.0, 3.0, .5, .36, .15, 6), green);     // only the front edge is green
+        cardEdge.position.z = .03;
         const cardFace = mesh(extrude(roundedRect(3.16, 2.16, .24), .02, .045, 4), cream);
         cardFace.position.z = .2;
-        this.card.add(cardBody, cardFace);
+        this.card.add(cardBody, cardEdge, cardFace);
         this.cardHome = this.card.position.clone();
         this.cardUp = new THREE.Vector3(-Math.sin(cardAngle), Math.cos(cardAngle), 0);
         this.model.add(this.card);
 
-        /* The green shell (its soft edge is the mark's outline) and the cream face set into it. */
-        const shell = mesh(slab(W, H, R, D, PUFF, 10), green);
+        /* The cream shell; its rounded front edge is the green outline of the mark (the sides stay cream);
+           the cream face is set into that edge. The two slabs overlap inside each other, so no faces coincide. */
+        const EDGE = 2 * PUFF + .1, BACK = .25;
+        const shell = new THREE.Group();
+        const body = mesh(slab(W, H, R, D - BACK, PUFF, 10), cream);
+        body.position.z = -BACK / 2;
+        const rim = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
+        rim.position.z = FRONT - EDGE / 2;
+        shell.add(body, rim);
         const panel = mesh(extrude(roundedRect(4.94, 4.7, .5), .03, .07, 5, 28), cream);
         panel.position.z = FRONT - .03;
         this.model.add(shell, panel);
@@ -188,13 +200,17 @@ export class Wallet {
         endGeo.rotateZ(Math.PI / 2);                     // the half that points left
         const end = mesh(endGeo, green);
         end.position.set(sx, sy, FRONT + tt / 2 - .03);
-        // The snap: a low dome on a shallow seat.
-        const dome = [new THREE.Vector2(0, .16)];
-        for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; dome.push(new THREE.Vector2(Math.sin(a) * .25, .05 + Math.cos(a) * .11)); }
-        dome.push(new THREE.Vector2(.3, .05), new THREE.Vector2(.33, .02), new THREE.Vector2(.33, 0));
-        const snapGeo = new THREE.LatheGeometry(dome.reverse(), 40);
-        snapGeo.rotateX(Math.PI / 2);
-        const snap = mesh(snapGeo, cream);
+        // The snap: a moulded button, a domed cap on a round seat.
+        const seat = [new THREE.Vector2(0, .05)];
+        for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; seat.push(new THREE.Vector2(.34 + Math.sin(a) * .05, Math.cos(a) * .05)); }
+        const seatGeo = new THREE.LatheGeometry(seat.reverse(), 44);
+        const cap = [new THREE.Vector2(0, .2)];
+        for (let k = 1; k <= 10; k++) { const a = k / 10 * Math.PI / 2; cap.push(new THREE.Vector2(Math.sin(a) * .27, .06 + Math.cos(a) * .14)); }
+        cap.push(new THREE.Vector2(.27, .03));
+        const capGeo = new THREE.LatheGeometry(cap.reverse(), 44);
+        seatGeo.rotateX(Math.PI / 2); capGeo.rotateX(Math.PI / 2);
+        const snap = new THREE.Group();
+        snap.add(mesh(seatGeo, green), mesh(capGeo, button));
         snap.position.set(sx, sy, FRONT + tt - .04);
         this.model.add(strap, end, snap);
 
