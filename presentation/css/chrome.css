@@ -68,6 +68,8 @@
 .dock-btn--next { background: rgb(159 216 166 / .16); color: var(--mint); }
 .dock-btn--next:hover { background: rgb(159 216 166 / .26); }
 [data-theme='light'] .dock { color: #F3F5F4; }
+/* On the light page the floating chrome stays dark glass: a denser tint keeps it legible. */
+[data-theme='light'] .dock, [data-theme='light'] .brand, [data-theme='light'] .position { --lg-opacity: .8 !important; }
 
 /* Thirteen stitches: filled = seen, hollow = still ahead. The current
    stitch is longer and fills with the scene's own steps. */

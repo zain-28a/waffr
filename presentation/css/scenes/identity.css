@@ -1,1 +1,199 @@
-/* Scene: identity */
+/* Scene 08 · Visual identity: a specimen sheet in four plates.
+   The kicker stays; the plates share one grid cell and each lays out its
+   own step around a slot for the signature card. Text, lines and surfaces
+   use the theme tokens, because step 1 turns the page to the light theme;
+   only the palette's own values and the green card are fixed colours. */
+.scene--identity {
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: clamp(8px, 1.5vh, 16px);
+    --identity-gap: clamp(24px, 5vw, 96px);
+    --identity-row: clamp(10px, 2.2vh, 26px);
+}
+.identity-head { display: flex; align-items: center; }
+.identity-plates { display: grid; }
+.identity-plate { grid-area: 1 / 1; display: grid; }
+.identity-plates, .identity-plate, .identity-plate > * { min-width: 0; min-height: 0; }
+
+.identity-copy { display: grid; align-content: start; justify-items: start; gap: clamp(10px, 2vh, 22px); }
+.identity-lead { font-size: clamp(.95rem, min(1.3vw, 2.35vh), 1.32rem); line-height: 1.8; color: var(--muted); text-wrap: pretty; max-width: 36em; }
+.identity-text { font-size: var(--fs-lead); font-weight: 500; line-height: 1.75; color: var(--text); text-wrap: pretty; max-width: 30em; }
+
+/* A wall label: Arabic name, English name. */
+.identity-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8em; line-height: 1.4; }
+.identity-label b { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; color: var(--text); }
+.identity-label .en { font-size: var(--fs-small); color: var(--muted); }
+
+.identity-slot { display: grid; place-items: center; container-type: size; }
+/* Without WebGL the card is drawn in CSS, with the stage card's proportions. */
+.identity-standin, .identity-standin-fill, .identity-standin-modes .signature { border-radius: 8.8% / 14.7%; }
+.identity-standin::after, .identity-standin-fill::after, .identity-standin-modes .signature::after { inset: 4.6% 2.8%; border-radius: 6.4% / 11%; }
+.identity-standin { width: min(72%, 100cqh); aspect-ratio: 5 / 3; }
+.identity-standin-fill { position: absolute; inset: 0; z-index: -1; }
+
+/* ---------- Plate 0: colour ---------- */
+.identity-colour {
+    grid-template-columns: minmax(0, var(--col)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    column-gap: var(--identity-gap); row-gap: var(--identity-row);
+}
+.identity-palette, .identity-signature { grid-column: 1 / -1; }
+.identity-palette { display: grid; gap: clamp(6px, 1.2vh, 14px); container-type: inline-size; }
+
+/* The colour chart: three strips (light, dark, semantic) on one line. */
+.identity-chart { display: flex; gap: clamp(12px, 1.5vw, 24px); }
+.identity-group { flex: var(--n) 1 0; min-width: 0; }
+.identity-group > ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.identity-swatch { display: grid; justify-items: start; align-content: start; min-width: 0; }
+.identity-swatch i {
+    justify-self: stretch; height: clamp(26px, 6.2vh, 68px); margin-bottom: clamp(5px, .9vh, 10px);
+    background: var(--c); box-shadow: inset 0 0 0 1px var(--line);
+}
+.identity-swatch:first-child i { border-start-start-radius: var(--r-chip); border-end-start-radius: var(--r-chip); }
+.identity-swatch:last-child i { border-start-end-radius: var(--r-chip); border-end-end-radius: var(--r-chip); }
+.identity-swatch b { font-size: clamp(.68rem, min(.82vw, 1.55vh), .9rem); font-weight: 500; line-height: 1.35; color: var(--text); white-space: nowrap; }
+.identity-swatch .num { font-size: var(--fs-micro); line-height: 1.35; color: var(--muted); letter-spacing: .02em; }
+
+/* Too narrow for twelve named chips on one line: light above, dark and semantic below. */
+@container (max-width: 1099px) {
+    .identity-chart { flex-wrap: wrap; row-gap: clamp(6px, 1.2vh, 12px); }
+    .identity-group--light { flex-basis: 100%; }
+    .identity-swatch i { height: clamp(20px, 4vh, 40px); margin-bottom: 4px; }
+}
+
+/* The signature surface: its three stops, each named on its own colour. */
+.identity-signature { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(14px, 1.8vw, 28px); }
+.identity-gradient {
+    position: relative; direction: ltr; display: flex; align-items: center; justify-content: space-between;
+    height: clamp(34px, 5.6vh, 54px); padding-inline: clamp(16px, 1.8vw, 28px); border-radius: var(--r-chip);
+    color: var(--on-green); font-size: var(--fs-small); letter-spacing: .03em;
+}
+.identity-gradient::after { content: ''; position: absolute; inset: 5px; border-radius: 9px; border: 1px dashed rgb(242 247 241 / .2); pointer-events: none; }
+
+/* ---------- Plate 1: the light moment ---------- */
+.identity-modes { grid-template-columns: minmax(0, var(--col)) minmax(0, 1fr); column-gap: var(--identity-gap); }
+.identity-modes .identity-copy { grid-template-rows: auto auto minmax(0, 1fr); }
+
+/* What flips between the modes, and the one surface that does not. */
+.identity-pairs { align-self: end; width: min(100%, 27em); display: grid; gap: clamp(8px, 1.4vh, 14px); }
+.identity-pairs li { display: grid; grid-template-columns: minmax(0, 1fr) 7.6em 7.6em; align-items: center; column-gap: 1em; padding-block: clamp(4px, .8vh, 8px); border-top: 1px solid var(--line); }
+.identity-pairs .identity-pairs-head { border-top: 0; padding-block: 0 2px; color: var(--muted); }
+.identity-pairs-head .icon { width: 1.15em; height: 1.15em; justify-self: end; }
+.identity-pairs b { font-size: var(--fs-small); font-weight: 500; color: var(--text); justify-self: start; }
+.identity-pair { display: flex; align-items: center; gap: .6em; direction: ltr; }
+.identity-pair i { width: 1.15em; height: 1.15em; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px var(--line-strong); flex: none; }
+.identity-pair .num { font-size: var(--fs-small); color: var(--muted); letter-spacing: .02em; }
+.identity-shared { display: grid; grid-template-columns: minmax(0, 1fr) calc(15.2em + 1em); align-items: center; column-gap: 1em; padding-top: clamp(6px, 1vh, 10px); border-top: 1px solid var(--line); }
+.identity-shared b { font-family: var(--font-ar); font-size: var(--fs-small); font-weight: 700; color: var(--accent); }
+.identity-shared i { height: clamp(12px, 1.8vh, 18px); border-radius: var(--r-pill); }
+
+.identity-standin-modes { position: absolute; inset: 0; }
+.identity-standin-modes > div { --h: min(96cqh, 78cqw); position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: calc(var(--h) * .32); }
+.identity-standin-modes img { height: var(--h); width: auto; max-width: none; border-radius: clamp(14px, 3vh, 30px); box-shadow: 0 30px 60px -34px rgb(17 20 18 / .5); }
+.identity-standin-modes .signature { position: absolute; left: 50%; top: calc(50% - var(--h) * .255); translate: -50% -50%; height: calc(var(--h) * .26); aspect-ratio: 5 / 3; }
+
+/* ---------- Plate 2: typography ---------- */
+.identity-type { grid-template-rows: auto minmax(0, 1fr); row-gap: var(--identity-row); }
+.identity-title .en { font-size: .3em; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-right: 1.4em; }
+.identity-specimens {
+    --identity-card: min(100%, 60vh);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto;
+    column-gap: var(--identity-gap); row-gap: clamp(8px, 1.6vh, 18px); align-content: center;
+}
+.identity-specimen { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: start; }
+.identity-specimen figcaption {
+    justify-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+    padding-top: clamp(8px, 1.4vh, 14px); border-top: 1px solid var(--line-strong); line-height: 1.4;
+}
+.identity-specimen figcaption b { font-family: var(--font-ar); font-size: var(--fs-body); font-weight: 700; color: var(--text); }
+.identity-specimen figcaption .en { font-size: var(--fs-body); font-weight: 600; color: var(--accent); }
+.identity-sample { align-self: center; justify-self: center; }
+.identity-sample--arabic { font-family: var(--font-ar); font-weight: 800; font-size: clamp(5.4rem, min(17vw, 31vh), 19rem); line-height: 1.22; color: var(--text); padding-top: .08em; }
+/* The card under the figure; its block margin keeps the stitched frame (7.5% of the card) clear of the labels. */
+.identity-balance { position: relative; width: var(--identity-card); margin-block: 5vh; aspect-ratio: 5 / 3; container-type: inline-size; display: grid; place-items: center; }
+.identity-balance .num { font-size: 15.6cqi; font-weight: 700; line-height: 1; letter-spacing: -.015em; color: var(--on-green); }
+.identity-note { font-size: var(--fs-body); line-height: 1.7; color: var(--muted); }
+
+/* ---------- Plate 3: materials, shapes and UX ---------- */
+.identity-materials {
+    grid-template-columns: minmax(0, min(var(--col), 40%)) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--identity-gap);
+}
+.identity-materials .identity-copy { grid-area: 1 / 1; }
+.identity-materials .identity-text { font-size: clamp(.95rem, min(1.3vw, 2.35vh), 1.32rem); font-weight: 400; line-height: 1.8; color: var(--muted); max-width: 36em; }
+.identity-nowrap { white-space: nowrap; }
+.identity-reading { display: inline-flex; align-items: center; gap: .7em; font-size: var(--fs-body); font-weight: 700; line-height: 1.5; color: var(--accent); }
+.identity-reading .icon { width: 1.3em; height: 1.3em; }
+
+.identity-samples { grid-area: 1 / 2; align-self: center; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; column-gap: clamp(28px, 4.4vw, 72px); }
+.identity-solid { position: relative; justify-self: center; width: min(100%, 46vh); aspect-ratio: 5 / 3; container-type: inline-size; }
+/* The floating bar, half over the card's edge so its rim bends the green. */
+.identity-chip { position: absolute; left: 50%; bottom: 0; translate: -50% 46%; }
+.identity-glass { --h: clamp(30px, 14cqi, 58px); display: flex; align-items: center; gap: calc(var(--h) * .34); height: var(--h); padding: 0 calc(var(--h) * .42); border-radius: calc(var(--h) / 2); color: var(--text); direction: rtl; }
+.identity-glass .icon { width: calc(var(--h) * .43); height: calc(var(--h) * .43); }
+.identity-glass .icon:first-child { color: var(--mint); }
+
+/* The three radii in proportion: 30 around 20 around 14. */
+.identity-radii { container-type: inline-size; display: grid; justify-content: center; }
+.identity-radii > .identity-radius { --u: min(clamp(.7px, .135vh, 1.6px), 100cqi / 172); }
+.identity-radius { position: relative; border: 1.5px solid color-mix(in srgb, var(--accent) 42%, transparent); border-radius: calc(var(--r) * var(--u)); padding: calc(26 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u)); }
+.identity-radius > .num { position: absolute; top: calc(4 * var(--u)); inset-inline-start: calc(20 * var(--u)); font-size: var(--fs-small); font-weight: 600; line-height: 1.4; color: var(--accent); }
+.identity-radius .identity-radius .identity-radius { width: calc(100 * var(--u)); height: calc(58 * var(--u)); padding: 0; }
+
+.identity-ux { grid-area: 3 / 1 / auto / -1; display: grid; gap: clamp(6px, 1.2vh, 12px); }
+.identity-ux ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: var(--identity-gap); }
+.identity-ux li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); align-items: baseline; padding-block: clamp(5px, 1.35vh, 16px); border-top: 1px solid var(--line); font-size: var(--fs-body); line-height: 1.6; color: var(--text); }
+.identity-ux li > .num { justify-self: start; font-size: var(--fs-small); font-weight: 600; color: var(--accent); }
+
+/* ---------- Short windows: the dense plates tighten ---------- */
+@media (max-height: 660px) {
+    .identity-specimens { --identity-card: min(100%, 50vh); }
+    .identity-balance { margin-block: 4.2vh; }
+    .identity-materials .identity-text { line-height: 1.6; }
+    .identity-ux li { padding-block: 2px; line-height: 1.5; }
+}
+
+/* ---------- Small screens: title, stage, then detail ---------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .scene--identity { --identity-row: clamp(8px, 1.5vh, 14px); }
+    .identity-copy { gap: clamp(6px, 1.2vh, 12px); }
+
+    .identity-colour { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+    .identity-colour .identity-copy { display: contents; }
+    .identity-colour .h1 { grid-row: 1; }
+    .identity-colour .identity-slot { grid-row: 2; }
+    .identity-lead { font-size: clamp(.8rem, min(3.4vw, 1.95vh), .98rem); line-height: 1.65; }
+    /* The chart becomes a two-column list: light roles, then dark and semantic. */
+    .identity-chart { display: grid; grid-template-rows: repeat(6, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 18px; row-gap: 3px; }
+    .identity-group, .identity-group > ul { display: contents; }
+    .identity-swatch { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+    .identity-swatch i { width: 15px; height: 15px; margin: 0; border-radius: 5px; }
+    .identity-swatch:first-child i, .identity-swatch:last-child i { border-radius: 5px; }
+    .identity-swatch b { font-size: var(--fs-micro); }
+    .identity-signature { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+    .identity-gradient { height: 32px; font-size: var(--fs-micro); padding-inline: 14px; }
+
+    .identity-modes { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; row-gap: var(--identity-row); }
+    .identity-modes .identity-copy { display: contents; }
+    .identity-modes .h1 { grid-row: 1; }
+    .identity-modes .identity-slot { grid-row: 2; }
+    .identity-text { font-size: var(--fs-body); line-height: 1.7; }
+    .identity-pairs { width: 100%; gap: 4px; }
+    .identity-pairs li { padding-block: 3px; grid-template-columns: minmax(0, 1fr) 6.6em 6.6em; }
+    .identity-shared { grid-template-columns: minmax(0, 1fr) calc(13.2em + 1em); }
+
+    .identity-specimens { --identity-card: min(92%, 28vh); grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: clamp(4px, 1vh, 10px); }
+    .identity-specimen { grid-row: auto; grid-template-rows: auto auto auto; row-gap: clamp(4px, 1vh, 10px); }
+    .identity-specimen + .identity-specimen { margin-top: clamp(2px, 1.2vh, 16px); }
+    .identity-sample--arabic { font-size: clamp(3.2rem, min(30vw, 13vh), 8rem); line-height: 1.1; padding-top: .2em; }
+    .identity-balance { margin-block: 2.6vh; }
+    .identity-note { font-size: var(--fs-small); }
+
+    .identity-materials { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; row-gap: var(--identity-row); }
+    .identity-materials .identity-text { font-size: var(--fs-small); line-height: 1.7; }
+    .identity-solid { width: min(100%, 22vh); }
+    .identity-samples { grid-area: 2 / 1; column-gap: 18px; padding-bottom: 18px; }
+    .identity-ux ol { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+    .identity-ux li { font-size: var(--fs-small); line-height: 1.5; padding-block: clamp(1px, .4vh, 4px); }
+    .identity-ux .identity-label b { font-size: var(--fs-body); }
+}

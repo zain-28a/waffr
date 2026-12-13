@@ -37,13 +37,18 @@ function condition(el, step) {
 
 const lineSpans = (el) => el.querySelectorAll('.line > span');
 
+/* The target is read once: an interrupted count leaves a partial number in the element. */
+const countTargets = new WeakMap(), countTweens = new WeakMap();
+
 function countUp(el, delay) {
-    const raw = el.dataset.count || el.textContent;
-    const target = parseFloat(String(raw).replace(/[^\d.]/g, ''));
+    if (!countTargets.has(el)) countTargets.set(el, parseFloat(String(el.dataset.count || el.textContent).replace(/[^\d.]/g, '')));
+    const target = countTargets.get(el);
     if (!Number.isFinite(target)) return;
+    const final = Math.round(target).toLocaleString('en-US');
+    countTweens.get(el)?.kill();
     const o = { v: 0 };
     el.textContent = '0';
-    gsap.to(o, { v: target, duration: .65, delay, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-US')), onComplete: () => (el.textContent = Math.round(target).toLocaleString('en-US')) });
+    countTweens.set(el, gsap.to(o, { v: target, duration: .65, delay, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-US')), onComplete: () => (el.textContent = final) }));
 }
 
 export class Revealer {

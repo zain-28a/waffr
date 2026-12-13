@@ -113,7 +113,7 @@ export default {
             backdrop,
             thread: {
                 key: 'journey-row',
-                layout: rowLayout(rect, { groups: WEEK, groupGap: GROUP_GAP, gap: .2, thick: step * .36, tone: 'mint' }),
+                layout: rowLayout(rect, { groups: WEEK, groupGap: GROUP_GAP, gap: .22, thick: step * .44, tone: 'mint' }),
                 sew,
             },
             cam: { parallax: .2 },

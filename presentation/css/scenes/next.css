@@ -48,15 +48,16 @@
 .next-stop-body { font-size: calc(var(--fs-body) * .94); line-height: 1.7; color: var(--muted); text-wrap: pretty; }
 .next-stop--launch .next-stop-text { width: calc(var(--label-w) * 1.2); }
 .next-stop--launch .next-stop-title { font-size: calc(var(--fs-h3) * 1.22); font-weight: 800; }
-.next-stop--launch .next-phase { display: none; }      /* its phase is the large 2027 above the ring */
 
-/* The destination: an outline, dim until the plan reaches it. */
+/* The destination, which is also the last stage's phase label: an outline
+   (js/scenes/next.js draws it with a filter), dim until the plan reaches it. */
+.next-defs { position: absolute; }
 .next-year {
     position: absolute; left: 0; bottom: calc(var(--ring) / 2 + clamp(8px, 1.8vh, 20px)); translate: -50% 0;
-    font-size: calc(var(--fs-figure) * .86); -webkit-text-stroke-color: rgb(140 184 139 / .32);
-    transition: -webkit-text-stroke-color var(--t-emph) var(--ease-standard);
+    font-size: calc(var(--fs-figure) * .86); color: #445D46; filter: url(#next-outline);      /* opaque on purpose: the filter subtracts by alpha */
+    transition: color var(--t-emph) var(--ease-standard);
 }
-.scene--next[data-at='2'] .next-year { -webkit-text-stroke-color: var(--mint); }
+.scene--next[data-at='2'] .next-year { color: var(--mint); }
 
 /* ---------- Without WebGL: the same route as an SVG ---------- */
 .next-fallback { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -71,20 +72,21 @@
     .next-lead { font-size: var(--fs-body); line-height: 1.7; }
     .next-badge { font-size: var(--fs-micro); }
 
-    .next-field { grid-area: 2 / 1; --ring: 34px; --rail: 46px; display: grid; align-content: start; row-gap: clamp(8px, 1.5vh, 14px); }
+    .next-field { grid-area: 2 / 1; --ring: 34px; --rail: 46px; display: grid; align-content: start; row-gap: clamp(8px, 2.4vh, 24px); }
     .next-past { position: static; width: auto; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: center; }
     .next-past-line { justify-self: center; width: 9px; height: clamp(22px, 3.6vh, 34px); translate: none; }
     .next-past-label { margin: 0; grid-template-columns: auto auto; justify-content: start; column-gap: .7em; }
 
-    .next-stops { display: grid; row-gap: clamp(8px, 1.6vh, 16px); }
+    .next-stops { display: grid; row-gap: clamp(8px, 2.4vh, 24px); }
     .next-stop { position: static; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
     .next-stop--launch { --ring: 42px; }
-    .next-anchor { position: static; translate: none; justify-self: center; }
-    .next-stop-text, .next-stop--launch .next-stop-text { position: static; width: auto; gap: .1em; }
+    .next-anchor { position: static; translate: none; justify-self: center; grid-column: 1; grid-row: 1 / span 2; }
+    .next-stop-text, .next-stop--launch .next-stop-text { position: static; width: auto; gap: .1em; grid-column: 2; }
     .next-stop-title { font-size: var(--fs-h3); }
     .next-stop-body { font-size: var(--fs-body); line-height: 1.6; }
-    .next-year { display: none; }
-    .next-stop--launch .next-phase { display: inline-block; font-family: 'Outfit', sans-serif; font-size: calc(var(--fs-h1) * 1.1); line-height: 1.1; color: transparent; -webkit-text-stroke: 1.2px var(--mint); }
+    /* The outlined 2027 sits beside the last ring, there from the first step. */
+    .next-year { position: static; translate: none; grid-column: 2; justify-self: start; font-size: calc(var(--fs-h1) * 1.1); line-height: 1.1; filter: url(#next-outline-small); }
+    .scene--next:not([data-at='2']) .next-year { color: #5C7B5D; }      /* thin strokes: a little more light keeps the outline open */
 }
 
 /* Short phones: tighter type, same content. */
@@ -94,5 +96,5 @@
     .next-stops { row-gap: 6px; }
     .next-stop--launch { --ring: 36px; }
     .next-stop-body { font-size: var(--fs-small); line-height: 1.5; }
-    .next-stop--launch .next-phase { font-size: var(--fs-h1); }
+    .next-year { font-size: var(--fs-h1); }
 }
