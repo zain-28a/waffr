@@ -20,7 +20,7 @@
 .timeline-chart {
     --badge: clamp(20px, 1.8vw, 24px);         /* a milestone's number */
     --lane-c: clamp(20px, 3.2vh, 28px);        /* campaign lane */
-    --lane-p: clamp(34px, 5.6vh, 50px);        /* product lane: the axis itself */
+    --lane-p: clamp(36px, 7vh, 68px);          /* product lane: the axis itself */
     --marks: calc(var(--badge) + 24px);        /* brackets and numbers under the axis */
     --month-fs: var(--fs-small);
     --thick: .4;                               /* a day's mark, as a share of a day's width (as the stitches) */
@@ -86,7 +86,7 @@
 .timeline-marker--end button { left: 0; translate: none; }
 .timeline-marker--start button { left: auto; right: 0; translate: none; }
 .timeline-marker--campaign { bottom: auto; top: 0; height: calc(var(--badge) + 8px); }
-.timeline-marker--campaign button { top: 2px; }
+.timeline-marker.timeline-marker--campaign button { top: 2px; }
 .timeline-marker button:hover { color: var(--text); }
 .scene--timeline[data-at='0'] .timeline-marker, .timeline-marker.is-passed { color: rgb(140 184 139 / .62); }
 .scene--timeline[data-at='0'] .timeline-marker button, .timeline-marker.is-passed button { color: var(--accent); background: rgb(140 184 139 / .14); }
@@ -107,7 +107,8 @@
 .scene--timeline[data-at='0'] .timeline-month span { color: rgb(243 245 244 / .86); font-weight: 700; }
 
 /* ---------- The detail block: one milestone per step ---------- */
-.timeline-detail { grid-column: 1; grid-row: 3; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* Centred in the room under the chart; where that room is too small it starts under the chart instead of running over it. */
+.timeline-detail { grid-column: 1; grid-row: 3; align-self: start; align-self: safe center; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .timeline-detail > * { grid-area: 1 / 1; }
 
 .timeline-item { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 5vw, 96px); align-items: start; }
@@ -150,6 +151,20 @@
     50% { box-shadow: 0 0 20px rgb(159 216 166 / .7); background-color: #C4E8C8; }
 }
 
+/* ---------- Very low, wide windows (a phone on its side): everything slimmer ---------- */
+@media (max-height: 520px) and (min-width: 821px) {
+    .scene--timeline { row-gap: 8px; }
+    .timeline-head { gap: 2px; }
+    .timeline-title { font-size: calc(var(--fs-h1) * .62); }
+    .timeline-chart { --badge: 18px; --lane-c: 12px; --lane-p: 26px; --marks: calc(var(--badge) + 20px); --month-fs: var(--fs-micro); }
+    .scene--timeline[data-at='0'] .timeline-chart { --badge: 22px; --lane-c: 22px; --lane-p: 60px; --marks: calc(var(--badge) + 28px); --month-fs: var(--fs-small); }
+    .scene--timeline[data-at='0'] .timeline-marker:not(.timeline-marker--campaign) button { top: 20px; }
+    .timeline-item-meta { gap: 0; }
+    .timeline-item-date { font-size: var(--fs-h3); }
+    .timeline-item-title { font-size: var(--fs-h3); }
+    .timeline-item-body { font-size: var(--fs-small); line-height: 1.6; padding-top: 0; }
+}
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
     .scene--timeline { row-gap: clamp(10px, 1.8vh, 18px); }
@@ -176,4 +191,15 @@
 /* Short phones: the longest milestone still ends above the dock. */
 @media (max-width: 820px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
     .timeline-item-body { font-size: var(--fs-small); }
+}
+/* The smallest phones: a slimmer chart and tighter text. */
+@media (max-width: 820px) and (max-height: 600px) {
+    .scene--timeline { row-gap: 8px; }
+    .timeline-title { font-size: calc(var(--fs-h1) * .7); }
+    .timeline-chart { --badge: 20px; --lane-c: 14px; --lane-p: 26px; --marks: calc(2 * var(--badge) + 20px); }
+    .timeline-item { row-gap: 6px; }
+    .timeline-item-meta { gap: 2px; }
+    .timeline-item-date { font-size: var(--fs-h3); }
+    .timeline-item-title { font-size: var(--fs-h3); }
+    .timeline-item-body { line-height: 1.6; }
 }

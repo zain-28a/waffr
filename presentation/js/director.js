@@ -218,7 +218,8 @@ export class Director extends Emitter {
         if (e.ctrlKey) return;                       // pinch-zoom / browser zoom
         if (this.#blocked(e.target)) return;
         e.preventDefault();
-        const w = this.wheel, now = performance.now();
+        // The event's own timestamp, not the time the handler ran: a busy frame must not split one gesture in two.
+        const w = this.wheel, now = e.timeStamp || performance.now();
         const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         const size = Math.abs(delta) * (e.deltaMode === 1 ? 32 : 1);
         const fresh = now - w.last > WHEEL_GAP;       // a new gesture
