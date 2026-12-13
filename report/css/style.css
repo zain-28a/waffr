@@ -630,3 +630,11 @@ body .fact-accent, body .ach-main, body .vision, body .aud-age, body .signature,
 @media (max-width: 360px) {
     .kpis, .team { grid-template-columns: 1fr; }
 }
+
+/* Team: roles listed in order, one under the other */
+.team, .team:is(*) { grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 760px; }
+.team .role { grid-column: auto; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 18px; padding: 20px 24px; }
+.team .role > strong { font-size: 36px; min-width: 44px; }
+.team .role-social { flex-direction: column; align-items: stretch; gap: 14px; }
+.team .partners { flex-direction: row; }
+@media (max-width: 640px) { .team .partners { flex-direction: column; } .team .role { padding: 16px 18px; } }
