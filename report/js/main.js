@@ -26,12 +26,12 @@ function mountGlass() {
     const dark = '28 30 29';
     const nav = $('.nav');
     // Liquid preset: refraction carries the effect; a thin dark tint keeps the links readable
-    if (nav) glass.push(createLiquidGlass(nav, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.32, blur: 2, refraction: 40, thickness: 20, lift: false }));
+    if (nav) glass.push(createLiquidGlass(nav, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.24, blur: 1.2, refraction: 64, thickness: 24, specular: 1, chroma: 0.08, saturation: 1.6, lift: false }));
     const top = $('.to-top');
-    if (top) glass.push(createLiquidGlass(top, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.16, refraction: 30, thickness: 16 }));
+    if (top) glass.push(createLiquidGlass(top, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.12, refraction: 52, thickness: 22, specular: 1, chroma: 0.08, saturation: 1.6 }));
     const chip = $('.hero-chip');
-    if (chip) glass.push(createLiquidGlass(chip, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.2, refraction: 34, thickness: 16, lift: false }));
-    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { ...domOpts, preset: 'liquid', tint: '255 255 255', opacity: 0.04, refraction: 30, thickness: 14, lift: false })));
+    if (chip) glass.push(createLiquidGlass(chip, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.16, refraction: 58, thickness: 21, specular: 1, chroma: 0.08, saturation: 1.6, lift: false }));
+    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { ...domOpts, preset: 'liquid', tint: '255 255 255', opacity: 0.03, refraction: 50, thickness: 19, specular: 1, chroma: 0.08, saturation: 1.6, lift: false })));
 }
 try { mountGlass(); } catch (err) { console.warn('[report] glass unavailable, CSS fallback kept', err); }
 

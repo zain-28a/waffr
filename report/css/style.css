@@ -553,3 +553,81 @@ body .fact-accent, body .ach-main, body .vision, body .aud-age, body .signature,
 }
 .show-copy, .show-stage, .overview > *, .tech-grid > * { min-width: 0; }
 .fgroup h3 .fg-title { font-size: 1em; font-weight: 700; color: var(--text); }
+
+/* ---------- Phone layout refinements ---------- */
+@media (max-width: 640px) {
+    .sec { padding-block: 44px; }
+    .sh { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .sh h2 { font-size: 24px; gap: 0 10px; }
+    .sh h2 .en { font-size: 12.5px; }
+    .display { font-size: 28px; margin-bottom: 12px; }
+    .lead { font-size: 16px; margin-bottom: 24px; }
+    .sub-label { margin: 36px 0 14px; font-size: 18px; }
+    .hero { min-height: auto; padding: 96px 0 40px; }
+    .hero-logo { width: 72px; margin-bottom: 12px; }
+    .hero-title { font-size: 84px; }
+    .hero-slogan { font-size: 26px; }
+    .hero-doc { margin-top: 10px; font-size: 17px; }
+    .hero-chip { font-size: 13.5px; padding: 9px 16px; margin-top: 18px; }
+    .hero-stage { height: 400px; margin-top: 10px; }
+    .scroll-cue { display: none; }
+    .overview { gap: 24px; }
+    .facts { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fact { padding: 16px; }
+    .fact-accent { grid-column: 1 / -1; }
+    .fact-value { font-size: 19px; }
+    .ach-card { padding: 22px 20px; }
+    .ach-num { font-size: 48px; }
+    .ach-icon { margin-bottom: 14px; }
+    .vision { padding: 26px 22px; }
+    .vision blockquote { font-size: 24px; }
+    .mission { padding: 16px; gap: 14px; }
+    .mission p { font-size: 16px; }
+    .audience { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .aud { padding: 18px; gap: 10px; }
+    .aud strong { font-size: 16px; }
+    .aud-age { grid-column: 1 / -1; }
+    .aud-age strong { font-size: 34px; }
+    .fgroup { gap: 10px; }
+    .fgroup header { padding: 16px 18px; gap: 8px 12px; border-radius: var(--r-m); }
+    .fgroup header .i { width: 38px; height: 38px; padding: 8px; }
+    .fgroup h3 { font-size: 18px; }
+    .fgroup ul { gap: 10px; }
+    .fgroup li { padding: 16px 18px; }
+    .fgroup h4 { font-size: 16px; }
+    .fgroup p { font-size: 14.5px; line-height: 1.75; }
+    .swatches { gap: 8px; }
+    .sw i { height: 40px; }
+    .dcard, .type, .tcard { padding: 20px; }
+    .type-sample { font-size: 44px; }
+    .phone-show { width: min(280px, 72vw); }
+    .ux { gap: 10px; }
+    .ux li { padding: 16px 18px; }
+    .node { padding: 20px; }
+    .link { height: 40px; }
+    .security { gap: 10px; }
+    .security li { padding: 16px 18px; }
+    .security .i { margin-bottom: 2px; }
+    .aud:last-child { grid-column: 1 / -1; }
+    .partners { flex-direction: column; }
+    .partner { justify-content: flex-start; }
+    .time-head { margin-bottom: 24px; }
+    .tl h3 { font-size: 17px; }
+    .tl p { font-size: 14.5px; }
+    .steps { gap: 10px; }
+    .step { padding: 18px; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { min-height: 170px; padding: 18px 16px; }
+    .kpi-v { font-size: 38px; }
+    .kpi-l { font-size: 14px; line-height: 1.6; }
+    .team { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .role { min-height: 130px; padding: 18px; }
+    .role > strong { font-size: 36px; }
+    .role > .en, .role-title { font-size: 15px; }
+    .partners { gap: 10px; }
+    .partner { min-width: 0; padding: 12px; }
+    .pmark { height: 38px; }
+}
+@media (max-width: 360px) {
+    .kpis, .team { grid-template-columns: 1fr; }
+}
