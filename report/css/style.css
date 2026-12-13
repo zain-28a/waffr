@@ -683,3 +683,8 @@ html[lang="en"] .tl::before { right: auto; left: -38px; }
     html[lang="en"] .tl::before { left: -32px; }
     html[lang="en"] .hero-title { font-size: 64px; }
 }
+
+/* Phone frames: the screen area keeps the screenshots' exact 560:1212 ratio, so nothing is cropped */
+.phone { box-sizing: content-box; overflow: hidden; }
+.phone img { display: block; position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); object-fit: fill; border-radius: 35px; }
+.phone-show .shot { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
