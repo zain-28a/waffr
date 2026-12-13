@@ -1,5 +1,5 @@
 /* =========================================================
-   Scene 08 · Visual identity
+   Scene 8 · Visual identity
    ---------------------------------------------------------
    One idea: WAFFR looks calm and close to the user, and it stays
    itself while everything around it changes.

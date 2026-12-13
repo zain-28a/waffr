@@ -1,4 +1,4 @@
-/* Scene 08 · Visual identity: a specimen sheet in four plates.
+/* Scene 8 · Visual identity: a specimen sheet in four plates.
    The kicker stays; the plates share one grid cell and each lays out its
    own step around a slot for the signature card. Every plate reads the
    same way: title, one quiet paragraph, the specimen, then its detail.
@@ -86,8 +86,9 @@
     --pair: 1.293;
     --h: min((100cqh - var(--cap)) * .98, 98cqw / var(--pair));
 }
+/* (Placed without `translate`: the revealer's reduced-motion path would apply it twice.) */
 .identity-mode-names {
-    position: absolute; left: 50%; top: calc(50% - var(--cap) / 2 + var(--h) / 2); translate: -50% 0;
+    position: absolute; left: calc(50% - var(--h) * var(--pair) / 2); top: calc(50% - var(--cap) / 2 + var(--h) / 2);
     width: calc(var(--h) * var(--pair)); height: var(--cap);
     display: flex; justify-content: space-between; align-items: end;
 }
@@ -136,9 +137,10 @@
 /* The two specimens side by side: the solid card with its glass pill, and the radii. */
 .identity-samples { grid-area: 1 / 2; align-self: center; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; column-gap: clamp(28px, 4.4vw, 72px); }
 .identity-solid { position: relative; justify-self: center; width: min(100%, 42vh); aspect-ratio: 5 / 3; container-type: inline-size; }
-/* The floating pill, half over the card's edge so its rim bends the green. */
-.identity-chip { position: absolute; left: 50%; bottom: 0; translate: -50% 46%; }
-.identity-glass { --h: clamp(28px, 13cqi, 54px); width: calc(var(--h) * 3.5); height: var(--h); border-radius: calc(var(--h) / 2); }
+/* The floating pill, half over the card's edge so its rim bends the green
+   (placed without `translate`, for the same reason as the mode names). */
+.identity-chip { --h: clamp(28px, 13cqi, 54px); position: absolute; inset-inline: 0; bottom: calc(var(--h) * -.46); display: flex; justify-content: center; }
+.identity-glass { width: calc(var(--h) * 3.5); height: var(--h); border-radius: calc(var(--h) / 2); }
 
 /* The three radii in proportion: 30 around 20 around 14. */
 .identity-radii { container-type: inline-size; display: grid; justify-content: center; }

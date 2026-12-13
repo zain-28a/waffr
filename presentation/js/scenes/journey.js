@@ -81,7 +81,7 @@ export default {
             const col = r.w / WEEK;
             return {
                 x: r.x + r.w / 2 - (i % WEEK + .5) * col, y: r.y,
-                len: col * .64, thick: Math.min(r.h * .62, col * .34), tone: 'mint', alpha: 1,
+                len: col * .68, thick: Math.min(r.h * .7, col * .42), tone: 'mint', alpha: 1,
             };
         };
         return {

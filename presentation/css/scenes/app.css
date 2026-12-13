@@ -1,4 +1,4 @@
-/* Scene 06 · The application: the copy at the inline start, the phones on the stage. */
+/* Scene 6 · The application: the copy at the inline start, the phones on the stage. */
 .scene--app { --col: min(32vw, 540px); }
 .scene--app .app-copy { gap: clamp(12px, 2.3vh, 26px); container: app-copy / inline-size; }
 
@@ -89,7 +89,7 @@
     /* The counter over its mode marker, beside the headline. */
     .scene--app .app-count { grid-area: 1 / 2; flex-direction: column; align-items: flex-end; gap: 5px; }
     .scene--app .app-count--mode { flex-direction: row; align-items: center; gap: .55em; }
-    .scene--app .app-mode { align-self: auto; padding-inline-start: 0; border-inline-start: 0; font-size: var(--fs-micro); line-height: 1.2; }
+    .scene--app .app-mode { align-self: auto; padding-inline-start: 0; border-inline-start: 0; font-size: max(var(--fs-micro), .72rem); line-height: 1.2; }
     .scene--app .app-title .lead { grid-area: 2 / 1 / 3 / -1; line-height: 1.6; }
     .scene--app .app-list { grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: var(--r-pill); }
     .scene--app .app-list-mode { grid-column: auto; padding-top: 0; border-top: 0; }

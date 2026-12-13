@@ -1,5 +1,5 @@
 /* =========================================================
-   Scene 06 · The application
+   Scene 6 · The application
    ---------------------------------------------------------
    One idea: the application is real, and these are its screens.
 
