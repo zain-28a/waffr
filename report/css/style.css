@@ -638,3 +638,8 @@ body .fact-accent, body .ach-main, body .vision, body .aud-age, body .signature,
 .team .role-social { flex-direction: column; align-items: stretch; gap: 14px; }
 .team .partners { flex-direction: row; }
 @media (max-width: 640px) { .team .partners { flex-direction: column; } .team .role { padding: 16px 18px; } }
+
+/* Hero: clear room for the shadda above the title */
+.hero-kicker { margin-bottom: 18px; }
+.hero-title { margin-block: .08em 0; line-height: 1.25; padding-top: .12em; }
+.team .partners, .team .partners:is(*) { flex-direction: column; }
