@@ -144,6 +144,11 @@ Helpers in `js/lib/util.js`: `rich(text)` (escapes, and wraps Latin words and
 numbers so they render in Outfit and keep left-to-right order), `lines(arr)`,
 `kicker({ar, en})`, `esc`. `icon(name)` from `js/icons.js`.
 
+Liquid glass is for floating chrome only (dock, top-bar capsules, index
+sheet). A scene may mark ONE small floating control with
+`data-glass="frosted"` (text-bearing) or `data-glass="liquid"` (icons only);
+content never sits on glass and glass never overlaps glass.
+
 Text rules: Arabic in Tajawal, Latin and all figures in Outfit (`.num` /
 `.en`, or run copy through `rich()`); never letter-space Arabic; never split
 Arabic into characters; all facts are DOM text, never drawn into WebGL.
