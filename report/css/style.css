@@ -684,7 +684,32 @@ html[lang="en"] .tl::before { right: auto; left: -38px; }
     html[lang="en"] .hero-title { font-size: 64px; }
 }
 
-/* Phone frames: the screen area keeps the screenshots' exact 560:1212 ratio, so nothing is cropped */
-.phone { box-sizing: content-box; overflow: hidden; }
-.phone img { display: block; position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); object-fit: fill; border-radius: 35px; }
-.phone-show .shot { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
+/* Phone frames: a slim flat-sided flagship shape (thin even bezel, punch-hole camera,
+   tight corners). Every size derives from --pw so screenshots sit exactly in the screen. */
+.phone {
+    --pw: 300px; --b: calc(var(--pw) * .022); --sb-h: calc(var(--pw) * .075); --sr: calc(var(--pw) * .06);
+    --sb: #0f1c15;
+    box-sizing: border-box; width: var(--pw); height: auto; aspect-ratio: 1000 / 2188; padding: 0; overflow: visible;
+    border-radius: calc(var(--pw) * .08);
+    background: linear-gradient(90deg, #5a5e5b, #2b2e2c 3%, #161817 12%, #161817 88%, #2b2e2c 97%, #5a5e5b);
+    box-shadow: 0 34px 70px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 0 0 2px rgb(0 0 0 / .6);
+}
+.phone::before { content: ""; position: absolute; inset: var(--b); border-radius: var(--sr); background: var(--sb); transition: background-color var(--t-slow) var(--ease); }
+.phone::after { content: ""; position: absolute; z-index: 2; top: calc(var(--b) + var(--sb-h) / 2); left: 50%; width: calc(var(--pw) * .034); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b3a44, #050606 60%); box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
+.phone img, .phone-show .shot { display: block; position: absolute; inset: auto; top: calc(var(--b) + var(--sb-h)); left: var(--b); width: calc(100% - var(--b) * 2); height: auto; object-fit: fill; border-radius: 0 0 var(--sr) var(--sr); z-index: 1; }
+.phone-back { --sb: #e0ece0; }
+.showcase.is-light .phone-show { --sb: #e0ece0; }
+.phone-front { --pw: calc(min(76svh, 700px) * .36); height: auto; }
+.phone-back { --pw: calc(min(76svh, 700px) * .30); height: auto; }
+.phone-show { --pw: min(290px, 70vw); width: var(--pw); }
+@media (max-width: 920px) {
+    .hero-stage { height: 450px; }
+    .phone-front { --pw: 186px; left: 14%; }
+    .phone-back { --pw: 154px; left: 51%; }
+}
+@media (max-width: 640px) {
+    .hero-stage { height: 360px; }
+    .phone-front { --pw: 150px; left: 15%; }
+    .phone-back { --pw: 124px; left: 52%; }
+    .phone-show { --pw: min(250px, 66vw); }
+}
