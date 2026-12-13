@@ -54,3 +54,21 @@ export class Emitter {
     on(type, fn) { (this.#l.get(type) ?? this.#l.set(type, new Set()).get(type)).add(fn); return () => this.#l.get(type)?.delete(fn); }
     emit(type, detail) { this.#l.get(type)?.forEach((fn) => fn(detail)); }
 }
+
+/* Shrink `el` until it ends inside `bound` (its track), by lowering the CSS variable
+   `name` on it from 1 toward `min`. The element's own rules multiply their type by
+   that variable. Layouts are tuned for common screens; this catches the ones between. */
+export function fitInside(el, bound, name, { min = .68, pad = 2 } = {}) {
+    if (!el || !bound) return 1;
+    el.style.removeProperty(name);
+    const over = () => el.getBoundingClientRect().bottom - (bound.getBoundingClientRect().bottom - pad);
+    if (over() <= 0) return 1;
+    let lo = min, hi = 1;
+    for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        el.style.setProperty(name, mid.toFixed(3));
+        if (over() <= 0) lo = mid; else hi = mid;
+    }
+    el.style.setProperty(name, lo.toFixed(3));
+    return lo;
+}
