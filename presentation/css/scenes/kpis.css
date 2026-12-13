@@ -78,7 +78,7 @@
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
     .scene--kpis { --kpis-figure: clamp(2rem, min(10.4vw, 7vh), 6rem); --kpis-gap: clamp(10px, 1.6vh, 16px); }
-    .kpis-targets { max-height: calc(var(--kpis-figure) * 9.4); }
+    .kpis-targets { max-height: calc(var(--kpis-figure) * 10.6); }
     .kpis-target, .kpis-card { border-radius: var(--r-glass); }
     .kpis-target { padding: 12px 10px; }
     .kpis-figure { filter: url(#kpis-outline-small); }

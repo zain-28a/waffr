@@ -28,7 +28,7 @@ export const WALLET_GREEN = '#135239';
 export const WALLET_CREAM = '#F3E9DA';
 
 /* The shell: outer size, corner radius, depth, and how round its edges are. */
-const W = 6.05, H = 5.81, R = 1.04, D = 1.5, PUFF = .24;
+const W = 6.06, H = 5.82, R = .98, D = 1.4, PUFF = .27;
 const FRONT = D / 2;
 
 function roundedRect(w, h, r) {
@@ -115,13 +115,11 @@ export class Wallet {
         this.state = { ...this.rest };
         this.disposables = [];
 
-        // Soft, slightly glossy surfaces: a moulded toy rather than leather.
-        const green = new THREE.MeshPhysicalMaterial({ color: WALLET_GREEN, roughness: .42, metalness: 0, clearcoat: .5, clearcoatRoughness: .32, sheen: .25, sheenColor: new THREE.Color('#2C6438'), sheenRoughness: .5 });
+        // Soft, slightly glossy surfaces in the logo's own two colours: a moulded toy rather than leather.
+        const green = new THREE.MeshPhysicalMaterial({ color: WALLET_GREEN, roughness: .46, metalness: 0, clearcoat: .42, clearcoatRoughness: .34, sheen: .1, sheenColor: new THREE.Color('#2C6438'), sheenRoughness: .6 });
         const cream = new THREE.MeshPhysicalMaterial({ color: WALLET_CREAM, roughness: .55, metalness: 0, clearcoat: .28, clearcoatRoughness: .45 });
-        // The snap catches a little more light than the strap it sits on.
-        const button = new THREE.MeshPhysicalMaterial({ color: '#1C6A49', roughness: .3, metalness: 0, clearcoat: .7, clearcoatRoughness: .22 });
-        this.materials = { green, cream, button };
-        this.disposables.push(green, cream, button);
+        this.materials = { green, cream };
+        this.disposables.push(green, cream);
         const mesh = (geo, mat) => { this.disposables.push(geo); return new THREE.Mesh(geo, mat); };
 
         this.root = new THREE.Group();     // placed by the scene pose
@@ -132,49 +130,51 @@ export class Wallet {
         this.model.position.set(-X((42 + 677) / 2) / HEIGHT, -Y((19 + 700) / 2) / HEIGHT, 0);
         this.root.add(this.tilt); this.tilt.add(this.model);
 
-        /* The card rising out of the top (rotated about 16 degrees), in the same moulded style. */
+        /* The card rising out of the top (rotated about 16 degrees), in the same moulded style:
+           4.0 x 3.0 with a 0.38 green edge, as drawn in the logo. */
         this.card = new THREE.Group();
         const cardAngle = THREE.MathUtils.degToRad(16.2);
         this.card.position.set(X(378), Y(204), -.06);
         this.card.rotation.z = cardAngle;
-        const cardBody = mesh(slab(4.0, 3.0, .5, .28, .1, 6), cream);
-        const cardFront = mesh(slab(4.0, 3.0, .5, .22, .1, 6), green);      // thin green edges, front and back
-        const cardBack = mesh(slab(4.0, 3.0, .5, .22, .1, 6), green);
+        const cardBody = mesh(slab(4.0, 3.0, .42, .28, .1, 6), cream);
+        const cardFront = mesh(slab(4.0, 3.0, .42, .22, .1, 6), green);     // thin green edges, front and back
+        const cardBack = mesh(slab(4.0, 3.0, .42, .22, .1, 6), green);
         cardFront.position.z = .1; cardBack.position.z = -.1;
-        const cardFace = mesh(extrude(roundedRect(3.56, 2.56, .3), .02, .045, 4), cream);
+        const cardFace = mesh(extrude(roundedRect(3.15, 2.15, .18), .02, .045, 4), cream);
         cardFace.position.z = .2;
-        const cardRear = mesh(extrude(roundedRect(3.56, 2.56, .3), .02, .045, 4), cream);
+        const cardRear = mesh(extrude(roundedRect(3.15, 2.15, .18), .02, .045, 4), cream);
         cardRear.rotation.y = Math.PI; cardRear.position.z = -.2;
         this.card.add(cardBody, cardFront, cardBack, cardFace, cardRear);
         this.cardHome = this.card.position.clone();
         this.cardUp = new THREE.Vector3(-Math.sin(cardAngle), Math.cos(cardAngle), 0);
         this.model.add(this.card);
 
-        /* The cream shell. Its rounded edges, front and back, are the thin green outline of the mark;
-           the sides between them stay cream, and a cream face is set into each edge. The slabs
-           overlap inside each other, so no faces coincide. */
+        /* The cream shell. Its rounded edges, front and back, are the green outline of the mark
+           (0.37 wide from the front, as in the logo); the sides between them stay cream, and a
+           cream face is set into each edge. The slabs overlap inside each other, so no faces coincide. */
         const EDGE = 2 * PUFF + .03, INSET = .2;
         const shell = new THREE.Group();
         const body = mesh(slab(W, H, R, D - 2 * INSET, PUFF, 10), cream);
         const rimFront = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
         const rimBack = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
         rimFront.position.z = FRONT - EDGE / 2; rimBack.position.z = -(FRONT - EDGE / 2);
-        const panel = mesh(extrude(roundedRect(5.42, 5.18, .74), .03, .07, 5, 28), cream);
+        const faceShape = () => extrude(roundedRect(5.32 - .12, 5.07 - .12, .55), .03, .06, 5, 28);   // 5.32 x 5.07 once bevelled
+        const panel = mesh(faceShape(), cream);
         panel.position.z = FRONT - .03;
-        const rear = mesh(extrude(roundedRect(5.42, 5.18, .74), .03, .07, 5, 28), cream);
+        const rear = mesh(faceShape(), cream);
         rear.rotation.y = Math.PI; rear.position.z = -(FRONT - .03);
         shell.add(body, rimFront, rimBack);
         this.model.add(shell, panel, rear);
 
-        /* Stitching: thread dashes half sunk into the panel. */
-        const { points, step } = roundedRectPath(4.58, 4.34, .56, 40);
-        const stitchGeo = new THREE.CapsuleGeometry(.07, step * .5, 5, 12);
+        /* Stitching: thin thread dashes on the logo's own path, half sunk into the face. */
+        const { points } = roundedRectPath(4.75, 4.49, .5, 34);
+        const stitchGeo = new THREE.CapsuleGeometry(.052, .22, 5, 12);
         stitchGeo.rotateZ(Math.PI / 2);
         stitchGeo.scale(1, 1, .8);
         this.disposables.push(stitchGeo);
         this.stitches = new THREE.InstancedMesh(stitchGeo, green, points.length);
         this.stitchPoints = points;
-        this.stitches.position.set(0, 0, FRONT + .075);
+        this.stitches.position.set(0, 0, FRONT + .065);
         this.model.add(this.stitches);
 
         /* The mouth (rebuilt when the mood changes). */
@@ -183,41 +183,30 @@ export class Wallet {
         this.model.add(this.smile);
         this.#buildMouth(1);
 
-        /* The strap: a soft band from the face, round the right edge, to the back; its end is round and carries the snap. */
-        const th = 1.16, tt = .2;                        // strap height and thickness
-        const sy = Y(403.5), sx = 2.1;                   // the round end's centre (the snap sits here)
-        const xr = W / 2 - PUFF, rho = PUFF + tt / 2 - .03;
-        const path = [];
-        for (let x = sx; x < xr; x += .1) path.push(new THREE.Vector3(x, 0, FRONT + tt / 2 - .03));
-        for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; path.push(new THREE.Vector3(xr + Math.sin(a) * rho, 0, FRONT - PUFF + Math.cos(a) * rho)); }
-        for (let i = 1; i <= 14; i++) { const a = Math.PI / 2 + i / 14 * Math.PI / 2; path.push(new THREE.Vector3(xr + Math.sin(a) * rho, 0, -(FRONT - PUFF) + Math.cos(a) * rho)); }
-        path.push(new THREE.Vector3(xr - .7, 0, -(FRONT + tt / 2 - .03)));
-        const section = roundedRect(tt, th, tt / 2 - .005);
-        const strapGeo = new THREE.ExtrudeGeometry(section, { steps: 90, bevelEnabled: false, extrudePath: new THREE.CatmullRomCurve3(path, false, 'centripetal'), curveSegments: 8 });
-        const strap = mesh(strapGeo, green);
-        strap.position.y = sy;
-        // The round end: a half disc with the same rounded edge as the band.
-        const edge = tt / 2, rr = th / 2, profile = [new THREE.Vector2(0, tt / 2)];
-        for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 - i / 10 * Math.PI; profile.push(new THREE.Vector2(rr - edge + Math.cos(a) * edge, Math.sin(a) * edge)); }
-        profile.push(new THREE.Vector2(0, -tt / 2));
-        const endGeo = new THREE.LatheGeometry(profile.reverse(), 40, 0, Math.PI);
-        endGeo.rotateX(Math.PI / 2);                     // lathe axis -> z
-        endGeo.rotateZ(Math.PI / 2);                     // the half that points left
-        const end = mesh(endGeo, green);
-        end.position.set(sx, sy, FRONT + tt / 2 - .03);
-        // The snap: a moulded button, a domed cap on a round seat.
-        const seat = [new THREE.Vector2(0, .05)];
-        for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; seat.push(new THREE.Vector2(.34 + Math.sin(a) * .05, Math.cos(a) * .05)); }
-        const seatGeo = new THREE.LatheGeometry(seat.reverse(), 44);
-        const cap = [new THREE.Vector2(0, .2)];
-        for (let k = 1; k <= 10; k++) { const a = k / 10 * Math.PI / 2; cap.push(new THREE.Vector2(Math.sin(a) * .27, .06 + Math.cos(a) * .14)); }
-        cap.push(new THREE.Vector2(.27, .03));
-        const capGeo = new THREE.LatheGeometry(cap.reverse(), 44);
-        seatGeo.rotateX(Math.PI / 2); capGeo.rotateX(Math.PI / 2);
-        const snap = new THREE.Group();
-        snap.add(mesh(seatGeo, green), mesh(capGeo, button));
-        snap.position.set(sx, sy, FRONT + tt - .04);
-        this.model.add(strap, end, snap);
+        /* The clasp, to the logo's outline: a tab with a round left end that reaches past the right
+           edge (499..678 px wide, 1.26 high), the strap behind it that wraps the side to the back,
+           and the cream snap in the middle of the round end. */
+        const ty = Y(404), hh = .63, xc = X(562), xr = X(678), b = .07, cr = .24;
+        const tab = new THREE.Shape();
+        tab.moveTo(xc, -(hh - b));
+        tab.lineTo(xr - cr, -(hh - b)); tab.absarc(xr - cr, -(hh - cr), cr - b, -Math.PI / 2, 0, false);
+        tab.lineTo(xr - b, hh - cr); tab.absarc(xr - cr, hh - cr, cr - b, 0, Math.PI / 2, false);
+        tab.lineTo(xc, hh - b); tab.absarc(xc, 0, hh - b, Math.PI / 2, Math.PI * 1.5, false);
+        const tabMesh = mesh(extrude(tab, .1, b, 5, 32), green);              // 0.24 thick once bevelled
+        tabMesh.position.set(0, ty, FRONT - .02 + b);
+        const sideW = xr - .01 - (W / 2 - .14);
+        const side = mesh(slab(sideW, 2 * hh, .2, D + .3, b, 5), green);
+        side.position.set(W / 2 - .14 + sideW / 2, ty, -.05);
+        const flap = mesh(slab(1.1, 2 * hh, .24, .22, b, 5), green);          // where the strap is fixed on the back
+        flap.position.set(xr - .01 - .55, ty, -(FRONT + .08));
+        const dome = [new THREE.Vector2(0, .1)];
+        for (let k = 1; k <= 10; k++) { const a = k / 10 * Math.PI / 2; dome.push(new THREE.Vector2(Math.sin(a) * .245, Math.cos(a) * .1)); }
+        dome.push(new THREE.Vector2(.245, -.03));
+        const snapGeo = new THREE.LatheGeometry(dome.reverse(), 44);
+        snapGeo.rotateX(Math.PI / 2);
+        const snap = mesh(snapGeo, cream);
+        snap.position.set(X(560.5), ty, FRONT + .22);
+        this.model.add(tabMesh, side, flap, snap);
 
         this.root.visible = false;
         this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler();

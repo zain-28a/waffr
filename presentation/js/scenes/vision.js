@@ -31,7 +31,13 @@ const withName = (text) => esc(text).replace(NAME, (name) => `<b class="vision-n
    one a box that can travel on its own. The spaces stay ordinary text. */
 const wordsOf = (line) => line.split(' ').map((word) => `<span class="vision-word">${withName(word)}</span>`).join(' ');
 
-const FLIGHT = { duration: .9, ease: 'power3.inOut', each: .012 };
+/* The flight: all the words leave together and take `duration`. Its three
+   parts overlap rather than coincide, each lasting `part` of the time: going
+   small, a word shrinks and slides along its own line first and changes line
+   last; going large it changes line first, then slides and grows. Lines are
+   far apart only in the large layout, and words of one line keep their
+   spacing in step with their size, so nothing piles up on the way. */
+const FLIGHT = { duration: .92, ease: 'power3.inOut', part: .76 };
 
 const label = (l) => `<span>${esc(l.ar)}</span><span class="en">${esc(l.en)}</span>`;
 
@@ -98,12 +104,14 @@ function fly(ctx) {
     if (!from) return;
     const to = snapshot(ctx);
     const flight = ctx.gsap.timeline({ onComplete: () => { if (ctx.flight === flight) rest(ctx); } });
+    const length = FLIGHT.duration * FLIGHT.part, late = FLIGHT.duration - length;
     ctx.movers.forEach((el, i) => {
         const a = from[i], b = to[i];
         if (!a.w || !b.w) return;
-        flight.fromTo(el,
-            { x: a.x - b.x, y: a.y - b.y, scale: a.w / b.w },
-            { x: 0, y: 0, scale: 1, duration: FLIGHT.duration, ease: FLIGHT.ease, force3D: false }, i * FLIGHT.each);
+        const leg = (prop, from, at) => flight.fromTo(el, { [prop]: from }, { [prop]: prop === 'scale' ? 1 : 0, duration: length, ease: FLIGHT.ease, force3D: false, immediateRender: true }, at);
+        leg('x', a.x - b.x, ctx.small ? 0 : late);
+        leg('y', a.y - b.y, ctx.small ? late : 0);
+        if (Math.abs(a.w / b.w - 1) > .01) leg('scale', a.w / b.w, ctx.small ? 0 : late);
     });
     ctx.flight = flight;
 }
