@@ -15,7 +15,7 @@
    The vision and the mission statements are official wording: they are
    laid out here, never edited.
    ========================================================= */
-import { esc, pad2, rich } from '../lib/util.js';
+import { esc, ord, rich } from '../lib/util.js';
 
 /* The brand name inside the official sentence, with whatever marks it carries. */
 const NAME = /و[ً-ْ]*ف[ً-ْ]*ر/;
@@ -94,7 +94,7 @@ export default {
             <ol class="vision-list">
                 ${v.mission.map((statement, i) => `
                 <li data-in="rise" data-step="1" data-delay=".5">
-                    <span class="num">${pad2(i + 1)}</span>
+                    <span class="num">${ord(i + 1)}</span>
                     <p>${rich(statement)}</p>
                 </li>`).join('')}
             </ol>

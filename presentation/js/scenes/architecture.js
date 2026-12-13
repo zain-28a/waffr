@@ -113,10 +113,6 @@ export default {
                     <p class="kicker" data-in="fade" data-delay="${AFTER_PHONE}"><span>${esc(a.offline.title)}</span><span class="en">${esc(a.offline.en)}</span></p>
                     <h2 class="architecture-offline-headline" data-in="lines" data-delay="${AFTER_PHONE}">${lines(headline)}</h2>
                     ${rest.length ? `<p class="architecture-offline-body" data-in="rise" data-delay="${AFTER_PHONE}">${rich(rest.join('. '))}</p>` : ''}
-                    <div class="architecture-external" data-in="rise" data-delay="${AFTER_PHONE}">
-                        <h3>${esc(a.external.title)}<span class="en">${esc(a.external.en)}</span></h3>
-                        <p>${rich(a.external.body)}</p>
-                    </div>
                 </div>
                 <div class="architecture-hole"></div>
                 <ol class="architecture-rules">

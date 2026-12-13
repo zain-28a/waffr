@@ -1,8 +1,8 @@
 /* =========================================================
-   Chrome: brand, position, dock, index, hint, loader
+   Chrome: brand, dock, index, hint, loader
    ---------------------------------------------------------
-   Floating controls are the only liquid-glass surfaces (the dock and
-   the index sheet). The glass layers are added by js/lib/liquid-glass.js;
+   The dock and the brand capsule are solid WAFFR surfaces; the index
+   sheet is the only glass. Its layers are added by js/lib/liquid-glass.js;
    the rules here are the layout plus a plain fallback look until the
    script has run. Text never sits on clear glass: the dock holds only
    icons and stitches, the index is frosted.
@@ -16,13 +16,11 @@
     pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.brand, .position {
-    /* Floating capsules in the app header's glass (frosted: they carry text).
-       Fallback look until liquid-glass.js adds refraction, tint and rim. */
+.brand {
+    /* A solid capsule in the signature green of the balance card. */
     min-height: 46px; border-radius: 23px;
-    background: rgb(28 30 29 / .5);
-    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+    background: var(--signature);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 8px 22px rgb(0 0 0 / .32);
     transition: translate var(--t-emph) var(--ease-standard), visibility 0s linear 0s;
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; padding: 0 16px 0 14px; }
@@ -33,15 +31,7 @@
    capsule slides out of view (moved, not faded, so the glass stays intact). */
 [data-scene-current='opening'] .brand, [data-scene-current='closing'] .brand { translate: 0 -220%; visibility: hidden; transition: translate var(--t-emph) var(--ease-standard), visibility 0s linear var(--t-emph); }
 
-.position { display: inline-flex; align-items: center; gap: 12px; padding: 0 18px; font-size: var(--fs-small); color: var(--muted); }
-.position-title { font-weight: 700; color: var(--text); }
-.position-count { font-weight: 500; letter-spacing: .04em; color: var(--muted); }
-.position-count b { font-weight: 700; color: var(--accent); }
-.position-count i { font-style: normal; margin-inline: .35em; opacity: .5; }
-[data-scene-current='opening'] .position-title { display: none; }
-[data-theme='light'] .brand .wordmark, [data-theme='light'] .position-count b { color: var(--mint); }
-[data-theme='light'] .position-title { color: #F3F5F4; }
-[data-theme='light'] .position, [data-theme='light'] .position-count { color: #9EA3A0; }
+[data-theme='light'] .brand .wordmark { color: var(--mint); }
 
 /* ---------- Dock ---------- */
 .dock {
@@ -49,10 +39,9 @@
     bottom: calc(clamp(14px, 3vh, 30px) + env(safe-area-inset-bottom, 0px));
     display: flex; align-items: center; gap: clamp(6px, 1vw, 14px);
     height: 60px; padding: 0 8px; border-radius: 30px;
-    /* Fallback look; liquid-glass.js clears it and adds refraction, tint and rim. */
-    background: rgb(28 30 29 / .55);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 10px 26px rgb(0 0 0 / .45);
+    /* A solid WAFFR surface: the signature green of the balance card. */
+    background: var(--signature);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 10px 26px rgb(0 0 0 / .4);
     color: var(--text);
     direction: rtl;
 }
@@ -68,8 +57,6 @@
 .dock-btn--next { background: rgb(159 216 166 / .16); color: var(--mint); }
 .dock-btn--next:hover { background: rgb(159 216 166 / .26); }
 [data-theme='light'] .dock { color: #F3F5F4; }
-/* On the light page the floating chrome stays dark glass: a denser tint keeps it legible. */
-[data-theme='light'] .dock, [data-theme='light'] .brand, [data-theme='light'] .position { --lg-opacity: .8 !important; }
 
 /* Thirteen stitches: filled = seen, hollow = still ahead. The current
    stitch is longer and fills with the scene's own steps. */
@@ -173,7 +160,6 @@
 
 /* ---------- Small screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
-    .position-title { display: none; }
     .dock { height: 56px; gap: 4px; padding: 0 6px; max-width: calc(100vw - 20px); }
     .tick { padding: 0 1px; }
     .tick button { min-width: 10px; }

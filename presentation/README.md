@@ -61,13 +61,14 @@ js/main.js            boot
 js/content.js         every fact shown, transcribed from the report
 js/director.js        scenes, steps, input (wheel, keys, touch, hash)
 js/reveal.js          how DOM appears / steps / leaves (data-in, data-step)
-js/chrome.js          dock, index, hint; applies liquid glass
+js/chrome.js          dock, brand capsule, index, hint
 js/icons.js           Lucide outline icons + the WAFFR wallet glyph
-js/lib/liquid-glass.js  the liquid-glass primitive (dock, index sheet)
+js/lib/liquid-glass.js  the liquid-glass primitive (index sheet)
 js/stage/stage.js     the 3D world: renderer, lights, poses, layout bridge
 js/stage/backdrop.js  the app's aurora as a shader
 js/stage/thread.js    the 84 stitches + layout helpers
-js/stage/wallet.js    the wallet as an object, built from the logo's measures
+js/stage/wallet.js    the wallet as a soft moulded object, built from the logo's measures;
+                      `mood` 0..1 is the app mascot's mouth (0 sad, 1 the logo's smile)
 js/stage/slabs.js     phones (real screenshots) and signature cards
 js/scenes/<id>.js     one module per scene
 vendor/               three.js r187 and GSAP 3.15 as single ES modules
@@ -144,8 +145,8 @@ Helpers in `js/lib/util.js`: `rich(text)` (escapes, and wraps Latin words and
 numbers so they render in Outfit and keep left-to-right order), `lines(arr)`,
 `kicker({ar, en})`, `esc`. `icon(name)` from `js/icons.js`.
 
-Liquid glass is for floating chrome only (dock, top-bar capsules, index
-sheet). A scene may mark ONE small floating control with
+The dock and the brand capsule are solid signature-green surfaces; the
+index sheet is the only glass in the chrome. A scene may mark ONE small floating control with
 `data-glass="frosted"` (text-bearing) or `data-glass="liquid"` (icons only);
 content never sits on glass and glass never overlaps glass.
 
@@ -167,7 +168,7 @@ pose(ctx, step) {
         backdrop: { spotX, spotY, spotR, spotA,    // one soft light (0..1 screen coords, y down)
                     ...ctx.quiet('.copy'),         // calm the light behind the text
                     theme: 0, intensity: 1, vignette: .5 },
-        wallet:  { x, y, z, rx, ry, rz, s, show: 1, smile: 1, stitch: 1, card: 0 },
+        wallet:  { x, y, z, rx, ry, rz, s, show: 1, smile: 1, mood: 1, stitch: 1, card: 0 },
         phones:  [{ x, y, z, rx, ry, rz, s, show: 1, dim: 0, tex: 'assets/screens/light-home.jpg', wipe: 0 }],
         cards:   [{ x, y, z, rx, ry, rz, s, show: 1, dim: 0, face: 0, tex, aspect, stitch: 1, glow: 0 }],
         thread:  { key: 'journey-weeks', layout: (i, n) => ({ x, y, z, rot, len, thick, tone, alpha, hollow }),
