@@ -552,3 +552,4 @@ body .fact-accent, body .ach-main, body .vision, body .aud-age, body .signature,
     .nav, .seg, .hero-chip, .to-top { background: rgb(28 30 29 / .96) !important; }
 }
 .show-copy, .show-stage, .overview > *, .tech-grid > * { min-width: 0; }
+.fgroup h3 .fg-title { font-size: 1em; font-weight: 700; color: var(--text); }
