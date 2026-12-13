@@ -4,28 +4,49 @@
    One idea: nine dated milestones took the product from its first
    prototype to completion, on a true time scale.
 
-   The 84 stitches lie on one straight axis, a stitch a day, right to
-   left, evenly spaced: the scale never changes. Two lanes share that
-   axis: product development on the line itself, and the advertising
-   campaign one lane above it (its single day is lifted there).
+   The 84 stitches stand on one straight axis, a stitch a day, right to
+   left: the scale never changes. Every day of the product track belongs
+   to a milestone: a milestone's span runs from the day after the previous
+   product milestone ends up to its own last day (the first starts on day
+   0), so no day is left unassigned. Neighbouring spans are told apart by
+   a small gap, an alternating strength, a bracket and a number each.
+   The advertising campaign keeps its own day on its own lane, drawn in
+   the page (the thread stays whole on the product axis).
 
-   Step 0 is the overview: every milestone's days are marked.
-   Steps 1 to 9 walk the milestones in order: the days of the one in
-   focus grow and turn mint, the ones already passed stay sage, the
-   rest recede. On the last milestone the whole thread is lit: the
-   phase is complete. Days without a milestone are left as they are,
-   unlabelled, exactly as the report leaves them.
+   Step 0 is the timeline alone, drawn large. Steps 1 to 9 walk the
+   milestones in order: the same timeline shrinks to its compact form at
+   the top and the milestone in focus is described beneath it. Its days
+   stand tall in mint, the ones already passed stay sage, the ones ahead
+   are quieter but still assigned. On the last milestone the whole thread
+   is lit: the phase is complete.
 
-   The detail block below the axis keeps its place; only its content
-   swaps. Markers and index entries are buttons that jump to a step;
-   under them a small date ruler gives the day each milestone begins.
+   Layout lives in CSS (css/scenes/timeline.css): `data-at` switches the
+   chart between its two sizes at once, the stitches are fitted to the
+   product lane, and the chart's own parts travel from where they were
+   to where they now belong, in step with the thread.
    ========================================================= */
-import { rowLayout } from '../stage/thread.js';
 import { esc, rich, kicker, lines, ord } from '../lib/util.js';
 import { icon } from '../icons.js';
 
-/* A milestone's day span along the axis, in percent of its length (from the right end). */
-const spanStyle = (item, days) => `--from:${(item.from / days * 100).toFixed(3)}%;--span:${((item.to - item.from + 1) / days * 100).toFixed(3)}%`;
+const SPAN_GAP = .6;                       // of a day: taken out between two neighbouring spans
+const AHEAD = [.34, .45, .37];             // days still ahead: quieter than sage, clearly not empty
+/* How tall a day stands, as a share of the product lane. */
+const TALL = { overview: .9, focus: .9, passed: .54, ahead: .38 };
+const MORPH = { duration: .95, ease: 'power3.inOut' };      // the chart changing size (the director's own step move)
+
+const isCampaign = (item) => item.track === 'campaign';
+
+/* The day span drawn for each milestone. The text of a milestone keeps the
+   report's own date wording; only the drawing takes in the days before it. */
+function spansOf(items) {
+    let next = 0;
+    return items.map((item) => {
+        if (isCampaign(item)) return { from: item.from, to: item.to };
+        const span = { from: Math.min(next, item.to), to: item.to };
+        next = item.to + 1;
+        return span;
+    });
+}
 
 export default {
     id: 'timeline',
@@ -34,38 +55,39 @@ export default {
 
     render(c) {
         const t = c.timeline, days = t.totalDays, count = t.items.length;
-        const isCampaign = (item) => item.track === 'campaign';
+        const spans = spansOf(t.items);
+        const pct = (v) => `${(v / days * 100).toFixed(3)}%`;
+        const spanStyle = (k) => `--from:${pct(spans[k].from)};--span:${pct(spans[k].to - spans[k].from + 1)}`;
+        /* Neighbouring product spans alternate (strength of the days, row of the number). */
+        let order = 0;
+        const alt = t.items.map((item) => (isCampaign(item) ? false : order++ % 2 === 1));
 
         const trackTag = (item) => isCampaign(item)
             ? `<span class="tag timeline-track">${icon('megaphone')}${esc(t.tracks.campaign)}</span>`
             : `<span class="tag tag--ghost timeline-track">${esc(t.tracks.product)}</span>`;
 
-        const markers = t.items.map((item, k) => `
-            <li class="timeline-marker${isCampaign(item) ? ' timeline-marker--campaign' : ''}" style="${spanStyle(item, days)}">
-                <button type="button" data-go="${k + 1}" aria-label="${esc(`${item.date}: ${item.title}`)}"><span class="num">${ord(k + 1)}</span></button>
-            </li>`).join('');
-
-        /* A date ruler under the axis: the day of the month each milestone begins on,
-           read from the milestone's own date text. */
-        const dayTicks = t.items.map((item, k) => `<li class="timeline-day" style="--at:${((item.from + .5) / days * 100).toFixed(3)}%"><span class="num">${parseInt(item.date, 10)}</span></li>`).join('');
+        /* Under each span: a bracket as wide as its days, and its number.
+           A number at the very end of the axis stays inside it. */
+        const markers = t.items.map((item, k) => {
+            const centre = (spans[k].from + spans[k].to + 1) / 2 / days;
+            const classes = ['timeline-marker', isCampaign(item) && 'timeline-marker--campaign', alt[k] && 'timeline-marker--low',
+                centre > .96 && 'timeline-marker--end', centre < .04 && 'timeline-marker--start'].filter(Boolean).join(' ');
+            return `
+            <li class="${classes}" style="${spanStyle(k)}">
+                ${isCampaign(item) ? '' : '<i class="timeline-bracket" data-move></i>'}
+                <button type="button" data-move data-go="${k + 1}" aria-label="${esc(`${item.date}: ${item.title}`)}"><span class="num">${ord(k + 1)}</span></button>
+            </li>`;
+        }).join('');
 
         const months = c.journey.months.map((m, i) => {
             const end = c.journey.months[i + 1]?.from ?? days;
-            return `<span class="timeline-month" data-in="fade" style="--from:${(m.from / days * 100).toFixed(3)}%;--span:${((end - m.from) / days * 100).toFixed(3)}%">${esc(m.name)}</span>`;
+            return `<div class="timeline-month" data-in="fade" style="--from:${pct(m.from)};--span:${pct(end - m.from)}"><i data-move></i><span data-move>${esc(m.name)}</span></div>`;
         }).join('');
 
+        const campaignDays = t.items.map((item, k) => (isCampaign(item) ? `<i class="timeline-campaign-day" data-span="${k}" data-move style="${spanStyle(k)}"></i>` : '')).join('');
         /* DOM stand-in for the stitches when WebGL is unavailable. */
-        const span = (item, k) => `<i class="timeline-span" data-span="${k}" style="${spanStyle(item, days)};--n:${item.to - item.from + 1}"></i>`;
-        const spans = (campaign) => t.items.map((item, k) => (isCampaign(item) === campaign ? span(item, k) : '')).join('');
-
-        const index = t.items.map((item, k) => `
-            <li>
-                <button type="button" class="timeline-entry${isCampaign(item) ? ' timeline-entry--campaign' : ''}" data-go="${k + 1}">
-                    <span class="num timeline-entry-n">${ord(k + 1)}</span>
-                    <span class="timeline-entry-date"><span>${rich(item.date)}</span>${isCampaign(item) ? icon('megaphone') : ''}</span>
-                    <b class="timeline-entry-title">${esc(item.title)}</b>
-                </button>
-            </li>`).join('');
+        const fallback = t.items.map((item, k) => (isCampaign(item) ? ''
+            : `<i class="timeline-span${alt[k] ? ' timeline-span--alt' : ''}" data-span="${k}" style="${spanStyle(k)};--n:${spans[k].to - spans[k].from + 1}"></i>`)).join('');
 
         const details = t.items.map((item, k) => `
             <article class="timeline-item${item.final ? ' timeline-item--final' : ''}" data-only="${k + 1}" data-in="none">
@@ -83,32 +105,41 @@ export default {
             <h2 class="timeline-title" data-in="lines">${lines(t.headline)}</h2>
         </header>
         <div class="timeline-chart">
-            <div class="timeline-lane timeline-lane--campaign">
-                <span class="timeline-lane-label" data-in="fade"><i></i>${esc(t.tracks.campaign)}</span>
-                <div class="timeline-fallback no-webgl-only">${spans(true)}</div>
+            <p class="timeline-legend" data-in="fade">
+                <span data-move><i></i>${esc(t.tracks.product)}</span>
+                <span class="timeline-legend-campaign" data-move><i></i>${esc(t.tracks.campaign)}</span>
+            </p>
+            <div class="timeline-lane timeline-lane--campaign" data-in="fade">
+                <i class="timeline-guide" data-move></i>
+                ${campaignDays}
             </div>
             <div class="timeline-lane timeline-lane--product" data-axis>
-                <span class="timeline-lane-label" data-in="fade"><i></i>${esc(t.tracks.product)}</span>
-                <div class="timeline-fallback no-webgl-only">${spans(false)}</div>
+                <div class="timeline-fallback no-webgl-only" data-move>${fallback}</div>
             </div>
             <ol class="timeline-markers" data-in="fade">${markers}</ol>
-            <ol class="timeline-days" data-in="fade" aria-hidden="true">${dayTicks}</ol>
             <div class="timeline-months">${months}</div>
         </div>
         <div class="timeline-detail">
-            <ol class="timeline-index" data-only="0" data-in="fade">${index}</ol>
             ${details}
         </div>`;
     },
 
     setup(ctx) {
         const { items, totalDays } = ctx.content.timeline;
-        /* Which milestone (if any) each day belongs to. */
+        ctx.spans = spansOf(items);
+        /* Which product milestone each day belongs to, and which of the two alternating strengths it takes. */
         ctx.owner = new Int8Array(totalDays).fill(-1);
-        items.forEach((item, k) => { for (let d = item.from; d <= item.to; d++) ctx.owner[d] = k; });
+        ctx.alt = new Uint8Array(items.length);
+        let order = 0;
+        items.forEach((item, k) => {
+            if (isCampaign(item)) return;
+            ctx.alt[k] = order++ % 2;
+            for (let d = ctx.spans[k].from; d <= ctx.spans[k].to; d++) ctx.owner[d] = k;
+        });
         ctx.markers = ctx.$$('.timeline-marker');
-        ctx.days = ctx.$$('.timeline-day');
-        ctx.spans = ctx.$$('.timeline-span');
+        ctx.marks = ctx.$$('[data-span]');               // the campaign's day, and the days' stand-ins without WebGL
+        ctx.movers = ctx.$$('[data-move]');              // leaves only: none of them contains another
+        ctx.live = { rects: null, before: null, step: null };
         ctx.focus = -1;
         ctx.el.addEventListener('click', (e) => {
             const go = e.target.closest('[data-go]');
@@ -128,52 +159,93 @@ export default {
         };
         ctx.markers.forEach((li, k) => {
             mark(li, k);
-            li.firstElementChild.setAttribute('aria-current', k === focus ? 'step' : 'false');
+            li.querySelector('button').setAttribute('aria-current', k === focus ? 'step' : 'false');
         });
-        ctx.days.forEach(mark);
-        ctx.spans.forEach((el) => mark(el, +el.dataset.span));
+        ctx.marks.forEach((el) => mark(el, +el.dataset.span));
+    },
+
+    /* The chart has just taken the size of the current step (CSS, at once).
+       Remember where its parts were on screen and where they now belong. */
+    place(ctx) {
+        const { gsap, live, movers } = ctx;
+        live.before = live.rects && new Map(movers.map((el) => {
+            const r = live.rects.get(el);
+            return [el, {
+                x: r.x + +gsap.getProperty(el, 'x'), y: r.y + +gsap.getProperty(el, 'y'),
+                w: r.w * (+gsap.getProperty(el, 'scaleX') || 1), h: r.h * (+gsap.getProperty(el, 'scaleY') || 1),
+            }];
+        }));
+        gsap.killTweensOf(movers, 'x,y,scaleX,scaleY');
+        gsap.set(movers, { clearProps: 'transform' });
+        live.rects = new Map(movers.map((el) => {
+            const r = el.getBoundingClientRect();
+            return [el, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }];
+        }));
+    },
+
+    /* ... and let them travel there, growing or shrinking on the way, as the stitches do. */
+    travel(ctx) {
+        const { gsap, live } = ctx;
+        if (!live.before) return;
+        ctx.movers.forEach((el) => {
+            const a = live.before.get(el), b = live.rects.get(el);
+            if (!a.w || !a.h || !b.w || !b.h) return;
+            const from = { x: a.x - b.x, y: a.y - b.y, scaleX: a.w / b.w, scaleY: a.h / b.h };
+            if (Math.abs(from.x) + Math.abs(from.y) < .5 && Math.abs(from.scaleX - 1) + Math.abs(from.scaleY - 1) < .01) return;
+            gsap.fromTo(el, from, { x: 0, y: 0, scaleX: 1, scaleY: 1, ...MORPH, overwrite: true, clearProps: 'transform' });
+        });
     },
 
     pose(ctx, step) {
+        this.place(ctx);
         const { items, totalDays } = ctx.content.timeline;
-        const axis = ctx.fit('[data-axis]'), lane = ctx.fit('.timeline-lane--campaign');
+        const view = ctx.stage.view();
+        const axis = ctx.fit('[data-axis]');
         const pitch = axis.w / totalDays;
         const focus = step - 1;
         const current = items[focus];
         const done = !!current?.final;
-        const compact = ctx.compact;
-        /* On narrow screens a day is only a few pixels wide: the stitches stand
-           upright, like the marks of a ruler, so they stay readable. */
-        const px = ctx.stage.view().h / window.innerHeight;
-        const shape = compact
-            ? { quiet: { rot: Math.PI / 2, len: 7 * px, thick: pitch * .46 }, plain: { rot: Math.PI / 2, len: 11 * px, thick: pitch * .5 }, strong: { rot: Math.PI / 2, len: 19 * px, thick: pitch * .62 } }
-            : { quiet: { len: pitch * .5, thick: pitch * .22 }, plain: { len: pitch * .74, thick: pitch * .4 }, strong: { len: pitch * .9, thick: pitch * .5 } };
+        const right = axis.x + axis.w / 2, floor = axis.y - axis.h / 2;
+        const width = pitch * (ctx.compact ? .5 : .4);
 
-        const style = (i) => {
+        /* A day stands upright on the lane's floor, inside its milestone's span.
+           The span is drawn a little narrower than its days, which leaves a gap to its neighbours. */
+        const layout = (i) => {
             const k = ctx.owner[i];
-            const campaign = k >= 0 && items[k].track === 'campaign';
-            const y = campaign ? lane.y : axis.y;
-            if (k >= 0 && k === focus) return { y, ...shape.strong, tone: 'mint', alpha: 1 };
-            if (step === 0) return k >= 0 ? { y, ...shape.plain, tone: campaign ? 'mint' : 'sage', alpha: .95 } : { y, ...shape.quiet, tone: 'dim', alpha: .8 };
-            if (done) return { y, ...shape.plain, tone: 'mint', alpha: .95 };      // the phase is complete: every day is lit
-            if (k >= 0 && k < focus) return { y, ...shape.plain, tone: 'sage', alpha: .62 };
-            return { y, ...shape.quiet, tone: 'dim', alpha: i <= current.to ? .8 : .5 };
+            if (k < 0) return null;
+            const span = ctx.spans[k], n = span.to - span.from + 1;
+            const slot = n > 1 ? pitch - pitch * SPAN_GAP / n : pitch;
+            const x = right - (span.from + n / 2) * pitch + ((n - 1) / 2 - (i - span.from)) * slot;
+            const alt = ctx.alt[k];
+            const look = k === focus ? { tall: TALL.focus, tone: 'mint', alpha: 1 }
+                : step === 0 ? { tall: TALL.overview, tone: 'sage', alpha: alt ? .6 : .96 }
+                : done ? { tall: TALL.passed, tone: 'mint', alpha: alt ? .62 : .92 }        // the phase is complete: every day is lit
+                : k < focus ? { tall: TALL.passed, tone: 'sage', alpha: alt ? .58 : .9 }
+                : { tall: TALL.ahead, tone: AHEAD, alpha: alt ? .62 : .95 };
+            const thick = Math.min(width, slot * .74);
+            const len = Math.max(axis.h * look.tall, thick);
+            return { x, y: floor + len / 2, rot: Math.PI / 2, len, thick, tone: look.tone, alpha: look.alpha };
         };
 
+        /* Between the overview and the first milestone the chart changes size: the
+           stitches move as one, in step with the chart's own parts. Otherwise the change runs along the thread. */
+        const morph = ctx.live.step !== null && (ctx.live.step === 0) !== (step === 0);
+        ctx.live.step = step;
+
         const lit = current && !done;      // one milestone in the light; the overview and the completed phase light the whole axis
-        const at = lit ? 1 - (current.from + current.to + 1) / 2 / totalDays : .5;
-        const view = ctx.stage.view();
+        const span = lit ? ctx.spans[focus] : null;
+        const at = lit ? 1 - (span.from + span.to + 1) / 2 / totalDays : .5;
         return {
             backdrop: {
                 spotX: .5 + (axis.x - axis.w / 2 + axis.w * at) / view.w,
                 spotY: .5 - axis.y / view.h,
-                spotR: lit ? .3 : .52, spotA: lit ? .36 : done ? .34 : .24, vignette: .55,
-                ...ctx.quiet('.timeline-detail', .45),
+                spotR: lit ? .3 : .52, spotA: lit ? .36 : done ? .34 : .26, vignette: .55,
+                ...(step ? ctx.quiet('.timeline-detail', .45) : {}),
             },
             thread: {
                 key: `timeline-${step}`,
-                layout: rowLayout(axis, { gap: .3, style }),
-                sew: { duration: 1.1, spread: .45, order: 'start' },
+                layout,
+                sew: morph ? { ...MORPH, spread: 0 } : { duration: 1.1, spread: .45, order: 'start' },
             },
             cam: { parallax: .2 },
         };
@@ -181,6 +253,7 @@ export default {
 
     enter(ctx, { step }) {
         this.sync(ctx, step);
+        if (!ctx.stage) this.place(ctx);
         if (!ctx.stage || ctx.reduced) return;
         /* The days in focus breathe a little, so the eye finds them first. */
         ctx.stage.thread.animate = (i, stitch, time) => {
@@ -193,11 +266,18 @@ export default {
         };
     },
 
-    onStep(ctx, { step }) {
+    onStep(ctx, { step, immediate }) {
         this.sync(ctx, step);
+        if (!ctx.stage) this.place(ctx);
+        if (!immediate && !ctx.reduced) this.travel(ctx);
+    },
+
+    resize(ctx) {
+        if (!ctx.stage) this.place(ctx);
     },
 
     leave(ctx) {
         if (ctx.stage) ctx.stage.thread.animate = null;
+        ctx.live.step = null;      // coming back, the thread is sewn afresh
     },
 };

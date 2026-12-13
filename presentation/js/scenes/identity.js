@@ -7,21 +7,23 @@
    The scene is a specimen sheet in four plates. One object never
    leaves the stage: the signature green balance card, framed by the
    thread's 84 stitches (the wallet stitching the identity is built
-   on). Each step re-composes the sheet around that card:
+   on). Each step re-composes the sheet around that card, and each
+   plate has one subject:
 
-     0  colour      the palette as a colour chart; the card is the
-                    material sample of the signature surface
+     0  colour      the card is the sample of the signature surface,
+                    captioned with its three gradient stops; under it,
+                    the palette as a colour chart
      1  modes       the only light moment of the deck: the page and the
                     stage turn light, two phones show the same home
-                    screen in both modes, and the card between them
-                    does not change
+                    screen in both modes, and the card behind them
+                    bridges the two and does not change
      2  typography  Tajawal and Outfit as two large specimens; the card
                     carries the financial figure, as it does in the app
-     3  materials   solid card against one real liquid-glass chip, the
-                    three corner radii, right-to-left reading and the
-                    six UX principles
+     3  materials   the solid card against one real liquid-glass pill,
+                    the three corner radii, and the UX principles
 
-   Every colour, name and sentence comes from content.identity.
+   Every colour, name and sentence comes from content.identity (the two
+   mode names from content.app).
    ========================================================= */
 import { ringLayout } from '../stage/thread.js';
 import { esc, kicker, lines, rich } from '../lib/util.js';
@@ -35,7 +37,7 @@ const CARD_ASPECT = .6;          // the stage card's height / width
 const CARD_RADIUS = .088;        // its corner radius, in card widths
 const FRAME_MARGIN = .075;       // the stitched frame stands this far outside the card, in card widths
 const PHONE_ASPECT = .479;       // a phone body's width / height
-const PHONE_GAP = .7;            // the gap between the two phones, in phone widths
+const PHONE_GAP = [.7, .44];     // the gap between the two phones, in phone widths: wide, compact (identity.css: --pair)
 const PLATE_DELAY = .2;          // seconds a plate's content waits for the one before it to leave
 const BAND = .255;               // the balance card's centre on a home screen, in phone heights above the middle
 
@@ -62,22 +64,13 @@ const group = (name, items) => `
 
 const label = (l) => `<p class="identity-label"><b>${esc(l.ar)}</b>${l.en ? `<span class="en">${esc(l.en)}</span>` : ''}</p>`;
 
-const gradient = (stops) => `linear-gradient(90deg, ${stops.map(esc).join(', ')})`;
+const modeName = (name, mode) => `<li>${icon(name)}<span>${esc(mode.title)}</span></li>`;
 
-/* The four roles both modes define, paired: what flips between them. */
-const pairs = (id) => id.light
-    .map((light) => ({ light, dark: id.dark.find((d) => d.name.toLowerCase() === `dark ${light.name.toLowerCase()}`) }))
-    .filter((p) => p.dark);
+const gradient = (stops) => `linear-gradient(90deg, ${stops.map(esc).join(', ')})`;
 
 /* Keeps a run of figures joined by "و" (30 و20 و14) on one line. */
 const NUM = '<span class="num">[^<]*</span>';
 const joined = (html) => html.replace(new RegExp(`${NUM}(?: و${NUM})+`, 'g'), '<span class="identity-nowrap">$&</span>');
-
-/* The lead's last clause (right-to-left reading), quoted on the last plate. */
-const readingNote = (lead) => {
-    const at = lead.lastIndexOf('تتبع كل الواجهات');
-    return at < 0 ? '' : lead.slice(at).replace(/[.\s]+$/, '');
-};
 
 /* ---------- Stage composition ---------- */
 
@@ -85,7 +78,8 @@ const readingNote = (lead) => {
 function cardPose(ctx, step) {
     const slot = ctx.fit(`[data-slot="${step}"]`);
     if (step === 0) {
-        const s = Math.min(slot.w * (ctx.compact ? .62 : .9), slot.h * .84 / CARD_ASPECT);
+        // The stitched frame (card + 2 margins) and the card's turn must stay inside the slot.
+        const s = Math.min(slot.w * (ctx.compact ? .6 : .78), slot.h * .76 / CARD_ASPECT);
         return { x: slot.x, y: slot.y, z: 0, s, rx: -.1, ry: .26, rz: -.025 };
     }
     if (step === LIGHT_STEP) {
@@ -100,13 +94,15 @@ function cardPose(ctx, step) {
     return { x: slot.x, y: slot.y, z: 0, s: slot.w, rx: 0, ry: 0, rz: 0 };
 }
 
-/* The two phones of the light step: their height, width and centre. On a wide
-   screen the pair may lean into the page margin beyond the slot, away from the text. */
+/* The two phones of the light step: their height, width and centre. They share
+   the slot with the row of mode names under them, so they stand in what is left
+   above it (identity.css places the names with the same arithmetic). */
 function modes(ctx, slot) {
-    const margin = ctx.compact ? 0 : Math.max(0, slot.x - slot.w / 2 + ctx.stage.view().w / 2);
-    const room = slot.w + margin * .55;
-    const H = Math.min(slot.h * .98, room * .98 / ((2 + PHONE_GAP) * PHONE_ASPECT));
-    return { H, W: H * PHONE_ASPECT, cx: slot.x - margin * .275, cy: slot.y };
+    const el = ctx.$('[data-slot="1"]'), names = ctx.$('.identity-mode-names');
+    const cap = el.clientHeight ? slot.h * names.offsetHeight / el.clientHeight : 0;
+    const gap = PHONE_GAP[ctx.compact ? 1 : 0];
+    const H = Math.min((slot.h - cap) * .98, slot.w * .98 / ((2 + gap) * PHONE_ASPECT));
+    return { H, W: H * PHONE_ASPECT, gap, cx: slot.x, cy: slot.y + cap / 2 };
 }
 
 /* The thread as the card's stitched frame; it travels and turns with the card. */
@@ -129,7 +125,6 @@ export default {
     render(c) {
         const id = c.identity;
         const [arabic, latin] = id.type;
-        const reading = readingNote(id.lead);
         return `
         <header class="identity-head">${kicker(id.kicker)}</header>
         <div class="identity-plates">
@@ -139,8 +134,16 @@ export default {
                     <h2 class="h1" ${IN('lines')}>${lines(id.headline)}</h2>
                     <p class="identity-lead" ${IN('rise')}>${rich(id.lead)}</p>
                 </div>
-                <div class="identity-slot stage-slot" data-slot="0">
-                    <div class="signature no-webgl-only identity-standin"></div>
+                <div class="identity-surface">
+                    <div class="identity-slot stage-slot" data-slot="0">
+                        <div class="signature no-webgl-only identity-standin"></div>
+                    </div>
+                    <div class="identity-signature" ${IN('rise')}>
+                        <p class="identity-caption">${esc(id.signature.ar)}</p>
+                        <div class="identity-gradient" style="background:${gradient(id.signature.stops)}">
+                            ${id.signature.stops.map((hex) => `<span class="num">${esc(hex)}</span>`).join('')}
+                        </div>
+                    </div>
                 </div>
                 <section class="identity-palette">
                     <div ${IN('fade')}>${label(id.colorsLabel)}</div>
@@ -150,42 +153,23 @@ export default {
                         ${group('semantic', id.semantic)}
                     </ul>
                 </section>
-                <section class="identity-signature" ${IN('rise')}>
-                    ${label(id.signature)}
-                    <div class="identity-gradient" style="background:${gradient(id.signature.stops)}">
-                        ${id.signature.stops.map((hex) => `<span class="num">${esc(hex)}</span>`).join('')}
-                    </div>
-                </section>
             </article>
 
             <article class="identity-plate identity-modes" data-only="1" data-in="none">
                 <div class="identity-copy">
                     <h3 class="h1" ${IN('lines')}>${lines(id.modes.title)}</h3>
-                    <p class="identity-text" ${IN('rise')}>${rich(id.modes.body)}</p>
-                    <div class="identity-pairs" ${IN('rise')}>
-                        <ul>
-                            <li class="identity-pairs-head" aria-hidden="true"><span></span>${icon('sun')}${icon('moon')}</li>
-                            ${pairs(id).map((p) => `
-                            <li>
-                                <b class="en">${esc(p.light.name)}</b>
-                                <span class="identity-pair" style="--c:${esc(p.light.hex)}"><i></i><span class="num">${esc(p.light.hex)}</span></span>
-                                <span class="identity-pair" style="--c:${esc(p.dark.hex)}"><i></i><span class="num">${esc(p.dark.hex)}</span></span>
-                            </li>`).join('')}
-                        </ul>
-                        <p class="identity-shared">
-                            <b>${esc(id.signature.ar)}</b>
-                            <i style="background:${gradient(id.signature.stops)}"></i>
-                        </p>
-                    </div>
+                    <p class="identity-lead" ${IN('rise')}>${rich(id.modes.body)}</p>
                 </div>
-                <div class="identity-slot stage-slot" data-slot="1">
+                <div class="identity-slot identity-pair stage-slot" data-slot="1">
                     <div class="no-webgl-only identity-standin-modes">
-                        <div>
-                            <img src="${esc(c.app.screens[0].light)}" alt="" width="640" height="1385" loading="lazy">
-                            <span class="signature"></span>
-                            <img src="${esc(c.app.screens[0].dark)}" alt="" width="640" height="1385" loading="lazy">
-                        </div>
+                        <img src="${esc(c.app.screens[0].light)}" alt="" width="640" height="1385" loading="lazy">
+                        <span class="signature"></span>
+                        <img src="${esc(c.app.screens[0].dark)}" alt="" width="640" height="1385" loading="lazy">
                     </div>
+                    <ul class="identity-mode-names" ${IN('fade', .3)}>
+                        ${modeName('sun', c.app.light)}
+                        ${modeName('moon', c.app.dark)}
+                    </ul>
                 </div>
             </article>
 
@@ -213,14 +197,13 @@ export default {
             <article class="identity-plate identity-materials" data-only="3" data-in="none">
                 <div class="identity-copy">
                     <h3 class="h1" ${IN('lines')}>${lines(id.materials.title)}</h3>
-                    <p class="identity-text" ${IN('rise')}>${joined(rich(id.materials.body))}</p>
-                    ${reading ? `<p class="identity-reading" ${IN('rise')}>${icon('arrow-left')}<span>${rich(reading)}</span></p>` : ''}
+                    <p class="identity-lead" ${IN('rise')}>${joined(rich(id.materials.body))}</p>
                 </div>
                 <div class="identity-samples">
                     <div class="identity-solid" data-slot="3">
                         <div class="signature no-webgl-only identity-standin-fill"></div>
                         <div class="identity-chip" ${IN('fade', .45)} aria-hidden="true">
-                            <div class="identity-glass">${['house', 'chart-no-axes-column', 'wallet', 'globe', 'user-round'].map((name) => icon(name)).join('')}</div>
+                            <div class="identity-glass"></div>
                         </div>
                     </div>
                     <div class="identity-radii" ${IN('rise')} role="img" aria-label="${id.materials.radii.join(' / ')}">
@@ -236,7 +219,7 @@ export default {
     },
 
     setup(ctx) {
-        // The one glass surface of the scene: a small floating bar, as in the app.
+        // The one glass surface of the scene: a small floating pill, the material of the app's bars.
         const chip = ctx.$('.identity-glass');
         if (chip) createLiquidGlass(chip, { preset: 'liquid', tint: '28 30 29', opacity: .3, blur: 2.4, refraction: 32, thickness: 16, specular: .5, saturation: 1.4, chroma: .05, lift: false });
     },
@@ -260,8 +243,8 @@ export default {
             cam: { parallax: step === 0 ? 1 : .5 },
         };
         if (light) {
-            const { H, W, cx, cy } = modes(ctx, ctx.fit('[data-slot="1"]'));
-            const dx = W * (1 + PHONE_GAP) / 2;
+            const { H, W, gap, cx, cy } = modes(ctx, ctx.fit('[data-slot="1"]'));
+            const dx = W * (1 + gap) / 2;
             const [home] = ctx.content.app.screens;
             pose.phones = [
                 { x: cx + dx, y: cy, z: 0, s: H, ry: -.2, show: 1, tex: home.light },

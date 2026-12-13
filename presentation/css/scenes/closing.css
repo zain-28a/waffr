@@ -45,6 +45,6 @@
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
     .closing-credits { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: clamp(4px, .8vh, 8px); }
     .closing-partners, .closing-credit, .closing-rights { grid-column: 1; grid-row: auto; justify-self: center; }
-    .closing-partners { width: min(100%, 312px); height: auto; border-radius: var(--r-glass); margin-bottom: clamp(4px, 1vh, 10px); }
+    .closing-partners { width: min(100%, 312px, 44vh); height: auto; border-radius: var(--r-glass); margin-bottom: clamp(4px, 1vh, 10px); }
     .closing-rights { letter-spacing: .1em; }
 }

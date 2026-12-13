@@ -1,104 +1,114 @@
 /* Scene 10 · The development timeline: headline, the axis of 84 days with
    its two lanes, and one detail block that keeps its place.
-   The lanes are the rectangles the 3D stitches are laid on
-   (js/scenes/timeline.js), so markers and months share their scale. */
+   The product lane is the rectangle the 3D stitches stand on
+   (js/scenes/timeline.js), so brackets, numbers and months share its scale.
+
+   The chart has two sizes. On step 0 it is alone on the page and drawn large;
+   from step 1 on it is compact, at the top, with the milestone in focus under
+   it. `data-at` switches every measure at once: the scene reads the layout
+   back and moves the parts itself, so no measure here may transition. */
 .scene--timeline {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    row-gap: clamp(14px, 3.4vh, 40px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: clamp(14px, 3.6vh, 44px);
 }
 
-.timeline-head { display: grid; justify-items: start; gap: clamp(6px, 1.2vh, 12px); }
+.timeline-head { grid-row: 1; display: grid; justify-items: start; gap: clamp(6px, 1.2vh, 12px); }
 .timeline-title { font-family: var(--font-ar); font-size: calc(var(--fs-h1) * .82); font-weight: 800; line-height: 1.26; text-wrap: balance; }
 
 /* ---------- The axis ---------- */
 .timeline-chart {
-    --mark: clamp(26px, 3.6vh, 30px);      /* height of a marker row */
-    --lane-c: clamp(22px, 3.4vh, 30px);    /* campaign lane */
-    --lane-p: clamp(32px, 5vh, 44px);      /* product lane: the axis itself */
+    --badge: clamp(20px, 1.8vw, 24px);         /* a milestone's number */
+    --lane-c: clamp(20px, 3.2vh, 28px);        /* campaign lane */
+    --lane-p: clamp(34px, 5.6vh, 50px);        /* product lane: the axis itself */
+    --marks: calc(var(--badge) + 24px);        /* brackets and numbers under the axis */
+    --month-fs: var(--fs-small);
+    --thick: .4;                               /* a day's mark, as a share of a day's width (as the stitches) */
+    grid-row: 2; align-self: start;
     position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) var(--mark) auto auto;
+    grid-template-rows: calc(var(--badge) + 8px) var(--lane-c) var(--lane-p) var(--marks) calc(var(--month-fs) * 2.3);
 }
+.timeline-chart, .timeline-chart * { transition-property: color, background-color, opacity, box-shadow; }
+/* Step 0: only the timeline, in the room the detail block leaves. */
+.scene--timeline[data-at='0'] .timeline-chart {
+    --badge: clamp(20px, 2.1vw, 30px);
+    --lane-c: clamp(36px, 7vh, 64px);
+    --lane-p: clamp(72px, 16vh, 150px);
+    --marks: calc(var(--badge) + 34px);
+    --month-fs: var(--fs-lead);
+    grid-row: 2 / 4; align-self: center;
+}
+
+/* The two tracks, named once, small, where the axis starts. */
+.timeline-legend {
+    grid-column: 1; grid-row: 1; align-self: center; justify-self: start;
+    display: flex; align-items: center; gap: 1.5em;
+    font-family: var(--font-ar); font-size: var(--fs-micro); font-weight: 500; line-height: 1.2; color: var(--muted);
+}
+.timeline-legend span { display: inline-flex; align-items: center; gap: .55em; white-space: nowrap; }
+.timeline-legend i { width: 4px; height: 11px; border-radius: 4px; background: var(--accent); flex: none; }
+.timeline-legend-campaign i { background: var(--mint); }
+
 .timeline-lane { position: relative; grid-column: 1; }
 .timeline-lane--campaign { grid-row: 2; }
 .timeline-lane--product { grid-row: 3; }
-/* The campaign lane is drawn as a faint guide: only one of its days carries a stitch. */
-.timeline-lane--campaign::before {
-    content: ''; position: absolute; inset-inline: 0; top: 50%; height: 1px;
+/* The campaign lane is a faint guide with one day on it. */
+.timeline-guide {
+    position: absolute; inset-inline: 0; top: 50%; height: 1px;
     background: repeating-linear-gradient(to left, var(--line-strong) 0 3px, transparent 3px 11px);
 }
-/* Each lane is labelled where it starts, so the labels are the legend. */
-.timeline-lane-label {
-    position: absolute; inset-inline-start: 0; bottom: calc(50% + 7px);
-    display: inline-flex; align-items: center; gap: .6em; white-space: nowrap;
-    font-family: var(--font-ar); font-size: var(--fs-micro); font-weight: 700; line-height: 1.2; color: var(--muted);
+.timeline-campaign-day {
+    position: absolute; top: 50%; translate: 0 -50%; height: 54%; min-height: 9px;
+    inset-inline-start: calc(var(--from) + var(--span) * (1 - var(--thick)) / 2); width: calc(var(--span) * var(--thick));
+    border-radius: var(--r-pill); background: #5C7863;
+    transition: background-color var(--t-medium) var(--ease-standard), box-shadow var(--t-medium) var(--ease-standard);
 }
-.timeline-lane-label i { width: 12px; height: 5px; border-radius: 5px; background: var(--accent); flex: none; }
-.timeline-lane--campaign .timeline-lane-label { color: var(--mint); }
-.timeline-lane--campaign .timeline-lane-label i { background: var(--mint); }
+.scene--timeline[data-at='0'] .timeline-campaign-day { background: var(--mint); }
+.timeline-campaign-day.is-passed { background: var(--accent); }
+.timeline-campaign-day.is-current { height: 88%; background: var(--mint); box-shadow: 0 0 14px rgb(159 216 166 / .45); }
 
 /* Under each milestone's days: a bracket as wide as the days, and its number.
    The campaign's number sits above its own lane instead. */
 .timeline-markers { grid-column: 1; grid-row: 1 / 5; position: relative; pointer-events: none; }
 .timeline-marker {
-    position: absolute; bottom: 0; inset-inline-start: var(--from); width: var(--span); height: var(--mark);
-    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 2px;
+    position: absolute; bottom: 0; inset-inline-start: var(--from); width: var(--span); height: var(--marks);
     color: var(--line-strong); transition: color var(--t-medium) var(--ease-standard);
 }
-.timeline-marker::before { content: ''; justify-self: stretch; margin-inline: 2px; height: 2px; border-radius: 2px; background: currentColor; }
-.timeline-marker--campaign { bottom: auto; top: 0; align-content: center; }
-.timeline-marker--campaign::before { display: none; }
-.timeline-marker--campaign::after {
-    content: ''; position: absolute; left: 50%; width: 1px;
-    top: calc(100% + var(--lane-c) / 2 + 7px); height: calc((var(--lane-c) + var(--lane-p)) / 2 - 14px);
-    background: var(--line-strong);
-}
+.timeline-bracket { position: absolute; top: 6px; inset-inline: min(2px, 22%); height: 2px; border-radius: 2px; background: currentColor; }
 .timeline-marker button {
-    pointer-events: auto; min-width: 26px; height: 22px; padding: 0 5px; border-radius: var(--r-pill);
+    position: absolute; top: 17px; left: 50%; translate: -50% 0;
+    pointer-events: auto; width: var(--badge); height: var(--badge); border-radius: 50%;
     display: grid; place-items: center;
-    font-size: var(--fs-micro); font-weight: 600; line-height: 1; color: var(--muted);
-    transition: color var(--t-medium) var(--ease-standard), background var(--t-medium) var(--ease-standard);
+    font-size: calc(var(--badge) * .54); font-weight: 600; line-height: 1; color: var(--muted);
+    background: rgb(243 245 244 / .06);
+    transition: color var(--t-medium) var(--ease-standard), background-color var(--t-medium) var(--ease-standard);
 }
+.timeline-marker--end button { left: 0; translate: none; }
+.timeline-marker--start button { left: auto; right: 0; translate: none; }
+.timeline-marker--campaign { bottom: auto; top: 0; height: calc(var(--badge) + 8px); }
+.timeline-marker--campaign button { top: 2px; }
 .timeline-marker button:hover { color: var(--text); }
-.scene--timeline[data-at='0'] .timeline-marker, .timeline-marker.is-passed { color: rgb(140 184 139 / .6); }
-.scene--timeline[data-at='0'] .timeline-marker button, .timeline-marker.is-passed button { color: var(--accent); }
+.scene--timeline[data-at='0'] .timeline-marker, .timeline-marker.is-passed { color: rgb(140 184 139 / .62); }
+.scene--timeline[data-at='0'] .timeline-marker button, .timeline-marker.is-passed button { color: var(--accent); background: rgb(140 184 139 / .14); }
+.scene--timeline[data-at='0'] .timeline-marker--campaign button { color: var(--mint); background: rgb(159 216 166 / .16); }
+.scene--timeline[data-at='0'] .timeline-bracket { top: 9px; height: 3px; }
+.scene--timeline[data-at='0'] .timeline-marker:not(.timeline-marker--campaign) button { top: 24px; }
 .timeline-marker.is-current { color: var(--mint); }
 .timeline-marker.is-current button { color: #0D190E; background: var(--mint); font-weight: 700; }
 
-/* The date ruler: the day of the month each milestone begins on, centred on that day. */
-.timeline-days { grid-column: 1; grid-row: 5; position: relative; height: 1.7em; font-size: var(--fs-micro); }
-.timeline-day {
-    position: absolute; top: 0; inset-inline-start: var(--at); translate: 50% 0;
-    font-weight: 500; line-height: 1.7; color: rgb(158 163 160 / .78);
-    transition: color var(--t-medium) var(--ease-standard);
-}
-.timeline-day.is-current { color: var(--mint); font-weight: 700; }
-
-.timeline-months { grid-column: 1; grid-row: 6; position: relative; height: 2.4em; margin-top: clamp(2px, .6vh, 8px); font-size: var(--fs-small); }
-.timeline-month {
-    position: absolute; top: 0; inset-inline-start: var(--from); width: calc(var(--span) - 8px);
-    padding-top: .5em; border-top: 1px solid var(--line-strong);
-    font-family: var(--font-ar); font-weight: 500; color: var(--muted); line-height: 1.5; white-space: nowrap;
-}
-
+.timeline-months { grid-column: 1; grid-row: 5; position: relative; }
+.timeline-month { position: absolute; inset-block: 0; inset-inline-start: var(--from); width: calc(var(--span) - 8px); }
 .timeline-month:last-child { width: var(--span); }      /* the last month runs to the end of the axis */
-
-/* ---------- The detail block: the index on the overview, one milestone per step ---------- */
-.timeline-detail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.timeline-detail > * { grid-area: 1 / 1; }
-
-.timeline-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2px, 1vh, 12px) clamp(12px, 2.4vw, 40px); }
-.timeline-entry {
-    width: calc(100% + 24px); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .9em; align-items: baseline; text-align: start;
-    padding: clamp(5px, 1vh, 10px) 12px; margin-inline: -12px; border-radius: var(--r-chip);
-    transition: background var(--t-fast) var(--ease-enter);
+.timeline-month i { position: absolute; top: 0; inset-inline: 0; height: 1px; background: var(--line-strong); }
+.timeline-month span {
+    position: absolute; top: .42em; inset-inline-start: 0;
+    font-family: var(--font-ar); font-size: var(--month-fs); font-weight: 500; line-height: 1.5; color: var(--muted); white-space: nowrap;
 }
-.timeline-entry:hover, .timeline-entry:focus-visible { background: rgb(243 245 244 / .06); }
-.timeline-entry-n { grid-row: 1 / 3; align-self: start; font-size: var(--fs-h3); font-weight: 600; line-height: 1.5; color: var(--accent); }
-.timeline-entry-date { display: inline-flex; align-items: center; gap: .6em; font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
-.timeline-entry-date .icon { width: 1.15em; height: 1.15em; color: var(--mint); }
-.timeline-entry-title { font-family: var(--font-ar); font-size: calc(var(--fs-h3) * .94); font-weight: 700; line-height: 1.45; }
-.timeline-entry--campaign .timeline-entry-n { color: var(--mint); }
+.scene--timeline[data-at='0'] .timeline-month span { color: rgb(243 245 244 / .86); font-weight: 700; }
+
+/* ---------- The detail block: one milestone per step ---------- */
+.timeline-detail { grid-row: 3; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.timeline-detail > * { grid-area: 1 / 1; }
 
 .timeline-item { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 5vw, 96px); align-items: start; }
 .timeline-item-meta { display: grid; justify-items: start; gap: clamp(4px, .9vh, 10px); }
@@ -111,56 +121,54 @@
 .timeline-item-title .icon { width: 1.05em; height: 1.05em; color: var(--mint); stroke-width: 1.8; }
 .timeline-item-body { font-size: var(--fs-lead); line-height: 1.85; color: rgb(243 245 244 / .84); text-wrap: pretty; padding-top: calc(var(--fs-small) * 1.4 + clamp(4px, .9vh, 10px)); }
 
-/* ---------- Without WebGL: the days and the milestone spans drawn in CSS ---------- */
+/* ---------- Without WebGL: the days of each span drawn in CSS ---------- */
 .timeline-fallback { position: absolute; inset: 0; }
-.timeline-lane--product .timeline-fallback::before {
-    content: ''; position: absolute; inset-inline: 0; top: 50%; height: 3px; translate: 0 -50%;
-    background: repeating-linear-gradient(to left, transparent 0 .3%, #3A4A40 .3% .9%, transparent .9% 1.1905%);
-}
 .timeline-span {
-    position: absolute; top: 50%; translate: 0 -50%; height: 5px; inset-inline-start: var(--from); width: var(--span);
-    color: #3A4A40;
-    background: repeating-linear-gradient(to left, transparent 0 calc(14% / var(--n)), currentColor calc(14% / var(--n)) calc(86% / var(--n)), transparent calc(86% / var(--n)) calc(100% / var(--n)));
+    --inset: .36%;      /* the gap between two spans, half on each side */
+    position: absolute; bottom: 0; height: 38%; inset-inline-start: calc(var(--from) + var(--inset)); width: calc(var(--span) - 2 * var(--inset));
+    color: #5C7863; opacity: .95;
+    background: repeating-linear-gradient(to left,
+        transparent 0 calc((50% - var(--thick) * 50%) / var(--n)), currentColor calc((50% - var(--thick) * 50%) / var(--n)) calc((50% + var(--thick) * 50%) / var(--n)),
+        transparent calc((50% + var(--thick) * 50%) / var(--n)) calc(100% / var(--n)));
 }
-.scene--timeline[data-at='0'] .timeline-span, .timeline-span.is-passed { color: var(--accent); }
-.timeline-span.is-current { color: var(--mint); height: 9px; }
-/* The last milestone: every day of the phase is lit. */
-.scene--timeline.is-complete .timeline-lane--product .timeline-fallback::before {
-    background: repeating-linear-gradient(to left, transparent 0 .3%, var(--accent) .3% .9%, transparent .9% 1.1905%);
+.timeline-span--alt { opacity: .62; }
+.timeline-span.is-passed { color: var(--accent); height: 54%; }
+.scene--timeline[data-at='0'] .timeline-span { color: var(--accent); height: 90%; }
+.scene--timeline.is-complete .timeline-span { color: var(--mint); }      /* the last milestone: every day of the phase is lit */
+.timeline-span.is-current { color: var(--mint); height: 90%; opacity: 1; }
+
+/* The campaign's day breathes while it is in focus, as the stitches do. */
+@media (prefers-reduced-motion: no-preference) {
+    .timeline-campaign-day.is-current { animation: timeline-breathe 2.6s var(--ease-standard) infinite; }
+}
+@keyframes timeline-breathe {
+    50% { box-shadow: 0 0 20px rgb(159 216 166 / .7); background-color: #C4E8C8; }
 }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
-    .scene--timeline { align-content: start; row-gap: clamp(10px, 1.8vh, 18px); }
+    .scene--timeline { row-gap: clamp(10px, 1.8vh, 18px); }
     .timeline-title { font-size: calc(var(--fs-h1) * .8); }
-    .timeline-chart { --mark: 20px; --lane-c: 24px; --lane-p: 34px; grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) calc(var(--mark) * 2 - 4px) auto auto; }
-    .timeline-days { display: none; }      /* a day is too narrow for its number here: the dates are in the list and the detail */
     /* A day is a few pixels wide here: neighbouring numbers alternate between two rows. */
-    .timeline-marker { height: calc(var(--mark) * 2 - 4px); }
-    .timeline-marker--campaign { height: var(--mark); }
-    .timeline-marker::before { margin-inline: 1px; }
-    .timeline-lane--product .timeline-lane-label { bottom: calc(50% + 12px); }      /* clear of the upright stitches in focus */
-    .timeline-marker button { min-width: 18px; height: 16px; padding: 0 3px; }
-    .timeline-marker:nth-child(even):not(.timeline-marker--campaign) button { margin-top: 15px; }
-
-    .timeline-index { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .timeline-entry { padding-block: clamp(2px, .5vh, 6px); grid-template-columns: 1.9em minmax(0, 1fr); column-gap: .5em; }
-    .timeline-entry-n { font-size: var(--fs-body); line-height: 1.5; }
-    .timeline-entry-date { font-size: var(--fs-micro); line-height: 1.4; }
-    .timeline-entry-title { font-size: var(--fs-body); line-height: 1.4; }
+    .timeline-chart { --badge: 20px; --lane-c: 20px; --lane-p: 34px; --marks: calc(2 * var(--badge) + 22px); --thick: .5; }
+    .scene--timeline[data-at='0'] .timeline-chart {
+        --badge: 28px; --lane-c: clamp(34px, 6vh, 54px); --lane-p: clamp(64px, 12vh, 108px);
+        --marks: calc(2 * var(--badge) + 34px); --month-fs: var(--fs-body);
+    }
+    .timeline-bracket { top: 5px; inset-inline: min(1px, 22%); }
+    .timeline-marker button { top: 13px; }
+    .timeline-marker--low button { top: calc(16px + var(--badge)); }
+    .scene--timeline[data-at='0'] .timeline-bracket { top: 8px; }
+    .scene--timeline[data-at='0'] .timeline-marker:not(.timeline-marker--campaign) button { top: 20px; }
+    .scene--timeline[data-at='0'] .timeline-marker--low:not(.timeline-marker--campaign) button { top: calc(26px + var(--badge)); }
 
     .timeline-item { grid-template-columns: minmax(0, 1fr); row-gap: clamp(8px, 1.6vh, 16px); }
     .timeline-item-title { font-size: var(--fs-h2); }
     .timeline-item-body { font-size: var(--fs-body); line-height: 1.8; padding-top: 0; }
 }
 
-/* Short phones: each index entry on one line (number, title, date). */
+/* Short phones: the longest milestone still ends above the dock. */
 @media (max-width: 820px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
-    .timeline-chart { --lane-c: 20px; --lane-p: 28px; }
-    .timeline-entry { grid-template-columns: 1.9em minmax(0, 1fr) auto; padding-block: 3px; }
-    .timeline-entry-n { grid-row: 1; grid-column: 1; font-size: var(--fs-small); }
-    .timeline-entry-title { grid-row: 1; grid-column: 2; font-size: var(--fs-small); }
-    .timeline-entry-date { grid-row: 1; grid-column: 3; white-space: nowrap; }
-    .timeline-entry-date .icon { order: -1; }
+    .timeline-chart { --lane-p: 28px; }
     .timeline-item-body { font-size: var(--fs-small); }
 }
