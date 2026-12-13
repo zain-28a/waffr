@@ -1,0 +1,196 @@
+/* Scene 09 · Architecture & security: phone app ⇄ server ⇄ database.
+   Each step is a layer with an empty "hole"; js/scenes/architecture.js moves
+   the diagram onto the hole of the current step and fits the 3D objects and
+   the thread's stitches to the boxes inside it. */
+.scene--architecture { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.architecture-frame { position: relative; }
+/* The scene reads its layout back the moment a step changes it. Under reduced
+   motion base.css gives every property a (tiny) transition, which would make
+   those readings one step stale: only paint properties may transition here. */
+.architecture-frame, .architecture-frame * { transition-property: opacity, rotate, filter; }
+.architecture-layer { position: absolute; inset: 0; display: grid; }
+.architecture-layer > * { min-width: 0; min-height: 0; }
+
+/* ---------- The diagram ---------- */
+.architecture-diagram {
+    position: absolute; pointer-events: none;
+    display: grid; row-gap: clamp(8px, 1.8vh, 20px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+.architecture-node { display: contents; }
+.architecture-node--app > * { grid-column: 1; }
+.architecture-link--0 { grid-column: 2; }
+.architecture-node--server > * { grid-column: 3; }
+.architecture-link--1 { grid-column: 4; }
+.architecture-node--db > * { grid-column: 5; }
+
+/* The boxes the 3D objects are fitted to. */
+.architecture-slot { grid-row: 1; container-type: size; display: grid; place-items: center; }
+.architecture-phone { height: min(100cqh, 100cqw / .494); aspect-ratio: 247 / 500; }
+.architecture-card { width: min(var(--architecture-card, 64cqw), 122cqh); aspect-ratio: 5 / 3; container-type: inline-size; display: grid; place-items: center; }
+.architecture-card > span { display: grid; transition: opacity var(--t-emph) var(--ease-standard); }
+.architecture-card .icon { width: 25cqw; height: 25cqw; color: var(--on-green); stroke-width: 1.4; opacity: .92; }
+
+.architecture-label {
+    grid-row: 2; position: relative; justify-self: center; width: 132%;
+    display: grid; justify-items: center; align-content: start; gap: .12em; text-align: center;
+    transition: opacity var(--t-emph) var(--ease-standard);
+}
+.architecture-node-title { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; line-height: 1.4; }
+.architecture-node-tech { font-size: var(--fs-small); font-weight: 500; line-height: 1.5; color: var(--accent); }
+.architecture-node-note { font-family: var(--font-ar); color: var(--muted); }
+.architecture-node-note::before { content: '·'; margin-inline: .5em; }
+.architecture-node-body { font-size: var(--fs-small); line-height: 1.6; color: var(--muted); max-width: 26ch; margin-top: .3em; text-wrap: balance; }
+.architecture-node-body > span { transition: opacity var(--t-medium) var(--ease-standard); }
+/* Past the first step the one-line descriptions step aside without moving the titles. */
+.scene--architecture:not([data-at='0']) .architecture-node-body { position: absolute; top: 100%; inset-inline: 0; margin-inline: auto; }
+.scene--architecture:not([data-at='0']) .architecture-node-body > span { opacity: 0; }
+
+/* Links: two lanes of stitches, one per direction, with their arrowheads. */
+.architecture-link { grid-row: 1; align-self: center; position: relative; display: grid; row-gap: clamp(7px, 1.4vh, 13px); padding-inline: 4%; }
+.architecture-lane { display: flex; align-items: center; gap: 3px; color: var(--teal); }
+.architecture-run { flex: 1; min-width: 0; height: clamp(3px, .46vh, 4.5px); }
+.architecture-lane .icon { width: 13px; height: 13px; stroke-width: 2; opacity: .85; transition: opacity var(--t-emph) var(--ease-standard); }
+
+/* The sign on the first link (offline step): no connection, then a sync. */
+.architecture-cut {
+    position: absolute; inset: 0; margin: auto;
+    width: clamp(30px, 4.3vh, 40px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center; color: var(--muted);
+    background: var(--panel-solid); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.architecture-cut .icon { grid-area: 1 / 1; width: 46%; height: 46%; transition: opacity var(--t-slow) var(--ease-standard), rotate .9s var(--ease-standard); }
+.architecture-cut .icon:last-child { opacity: 0; color: var(--teal); rotate: -90deg; }
+.is-syncing .architecture-cut .icon:first-child { opacity: 0; }
+.is-syncing .architecture-cut .icon:last-child { opacity: 1; rotate: 0deg; }
+
+/* Without WebGL the boxes draw the objects and the lanes their stitches. */
+.no-webgl .architecture-phone { padding: 3.2%; border-radius: 13% / 6.4%; background: #0E1211; box-shadow: 0 24px 40px -22px rgb(0 0 0 / .7); }
+.architecture-phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 11% / 5.2%; }
+.no-webgl .architecture-card { background: var(--signature); border-radius: 15% / 25%; box-shadow: 0 20px 36px -22px rgb(19 59 46 / .7); transition: filter var(--t-emph) var(--ease-standard); }
+.no-webgl .architecture-run { background: repeating-linear-gradient(to left, currentColor 0 7px, transparent 7px 13px); border-radius: 3px; opacity: .9; }
+.no-webgl .scene--architecture[data-at='1'] .architecture-card { filter: brightness(.5) saturate(.8); }
+.no-webgl .scene--architecture[data-at='1'] .architecture-run { opacity: .22; }
+
+/* ---------- Step 0: the nodes and the stack ---------- */
+.architecture-layer--0 { grid-template-rows: auto minmax(0, 1fr) auto; row-gap: clamp(12px, 2.8vh, 34px); }
+.architecture-intro { display: grid; justify-items: start; gap: clamp(6px, 1.2vh, 14px); }
+.architecture-layer--0 .architecture-hole { justify-self: center; align-self: center; width: min(100%, 1160px); height: 100%; max-height: 52vh; }
+
+.architecture-stack { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: clamp(18px, 2.4vw, 40px); padding-top: clamp(10px, 1.8vh, 18px); border-top: 1px solid var(--line); }
+.architecture-stack-label { display: grid; gap: .1em; font-family: var(--font-ar); font-size: var(--fs-body); font-weight: 700; line-height: 1.5; }
+.architecture-stack-label .en { font-size: var(--fs-micro); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.architecture-stack-rows { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; column-gap: clamp(12px, 1.6vw, 28px); }
+.architecture-stack-rows > div { display: grid; gap: .1em; }
+.architecture-stack-rows dt { font-size: var(--fs-micro); color: var(--muted); line-height: 1.5; }
+.architecture-stack-rows dd { font-size: var(--fs-small); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.architecture-stack-rows small { font-family: var(--font-ar); font-size: .88em; font-weight: 500; color: var(--muted); margin-inline-start: .4em; }
+
+/* ---------- Step 1: offline-first and sync ---------- */
+.architecture-layer--1 {
+    grid-template-columns: minmax(0, min(42vw, 600px)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: clamp(24px, 4.6vw, 88px); row-gap: clamp(12px, 2.6vh, 30px);
+}
+.architecture-offline { grid-column: 1; grid-row: 1 / -1; align-self: center; display: grid; justify-items: start; gap: clamp(14px, 2.8vh, 34px); }
+.architecture-layer--1 .architecture-hole { grid-column: 2; grid-row: 1; }
+.architecture-offline-headline { font-family: var(--font-ar); font-size: calc(var(--fs-h2) * 1.14); font-weight: 800; line-height: 1.45; }
+.architecture-offline-body { font-size: var(--fs-lead); font-weight: 500; line-height: 1.85; text-wrap: pretty; }
+
+/* The sync rules: the diagram's legend, a stitch for each. */
+.architecture-rules { grid-column: 2; grid-row: 2; display: grid; gap: clamp(6px, 1.5vh, 16px); }
+.architecture-rules li { display: flex; align-items: baseline; gap: .8em; font-size: var(--fs-body); font-weight: 500; line-height: 1.55; }
+.architecture-rules li::before { content: ''; flex: none; width: 14px; height: 5px; border-radius: 5px; background: var(--teal); translate: 0 -.18em; }
+.architecture-rules li:first-child::before { background: var(--mint); }
+
+.scene--architecture[data-at='1'] .architecture-diagram { --architecture-card: 80cqw; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr); }
+.scene--architecture[data-at='1'] .architecture-node:not(.architecture-node--app) .architecture-label { opacity: .5; }
+.scene--architecture[data-at='1'] .architecture-card > span { opacity: .4; }
+.scene--architecture[data-at='1'] .architecture-lane .icon { opacity: .22; }
+
+/* ---------- Step 2: security and privacy ---------- */
+.architecture-layer--2 { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(20px, 4vw, 64px); row-gap: clamp(10px, 2.4vh, 28px); }
+.architecture-security-head { align-self: center; display: grid; justify-items: start; gap: clamp(4px, 1vh, 12px); }
+.architecture-security-head .h2 { font-size: calc(var(--fs-h2) * 1.3); font-weight: 800; }
+.architecture-layer--2 .architecture-hole { width: clamp(250px, 29vw, 420px); height: clamp(74px, 13vh, 124px); }
+.architecture-measures {
+    grid-column: 1 / -1; align-self: center;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4.4vw, 80px);
+}
+.architecture-measures li {
+    display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-content: start; column-gap: .5em;
+    padding-block: clamp(7px, 1.5vh, 16px); border-top: 1px solid var(--line); min-height: 13vh;
+}
+.architecture-measures .num { grid-row: 1 / span 2; font-size: var(--fs-small); font-weight: 600; color: var(--mint); line-height: calc(var(--fs-h3) * 1.45); }
+.architecture-measures h3 { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; line-height: 1.45; }
+.architecture-measures p { font-size: var(--fs-body); line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+
+.scene--architecture[data-at='2'] .architecture-diagram { row-gap: clamp(3px, .7vh, 8px); }
+.scene--architecture[data-at='2'] .architecture-label { width: 150%; }
+.scene--architecture[data-at='2'] .architecture-node-title { font-size: var(--fs-micro); font-weight: 500; color: var(--muted); }
+.scene--architecture[data-at='2'] .architecture-node-tech { display: none; }
+.scene--architecture[data-at='2'] .architecture-link { row-gap: 5px; padding-inline: 0; }
+.scene--architecture[data-at='2'] .architecture-run { height: 3px; }
+.scene--architecture[data-at='2'] .architecture-lane .icon { width: 9px; height: 9px; }
+
+/* ---------- Narrow screens: diagram above, text below ---------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .architecture-diagram { --architecture-card: 84cqw; }
+    .architecture-label { width: 138%; }
+    .architecture-node-title { font-size: var(--fs-body); }
+    .architecture-node-tech, .architecture-node-body { font-size: var(--fs-micro); }
+    .architecture-node-body { max-width: none; text-wrap: pretty; }
+    .architecture-node-note { display: block; }
+    .architecture-node-note::before { content: none; }
+    .architecture-link { padding-inline: 0; row-gap: 6px; }
+    .architecture-lane { gap: 1px; }
+    .architecture-lane .icon { width: 10px; height: 10px; }
+    .architecture-run { height: 3px; }
+    .architecture-cut { width: 26px; }
+
+    .architecture-layer--0 { row-gap: clamp(10px, 2vh, 20px); }
+    .architecture-layer--0 .architecture-hole { max-height: 44vh; }
+    .architecture-stack { grid-template-columns: minmax(0, 1fr); row-gap: .5em; }
+    .architecture-stack-label { display: flex; align-items: baseline; gap: .9em; }
+    .architecture-stack-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; row-gap: clamp(4px, .9vh, 10px); }
+
+    .architecture-layer--1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) repeat(4, auto); row-gap: clamp(9px, 1.9vh, 18px); }
+    .architecture-offline { display: contents; }
+    .architecture-layer--1 > *, .architecture-offline > * { grid-column: 1; grid-row: auto; }
+    .architecture-layer--1 .architecture-hole { grid-column: 1; grid-row: auto; order: 1; }
+    .architecture-offline > .kicker { order: 2; }
+    .architecture-offline-headline { order: 3; font-size: min(calc(var(--fs-h2) * 1.1), 5.4vw); line-height: 1.45; }
+    .architecture-offline-body { order: 4; font-size: calc(var(--fs-body) * 1.04); line-height: 1.75; }
+    .architecture-rules { order: 5; gap: clamp(5px, 1vh, 10px); padding-top: clamp(8px, 1.5vh, 14px); border-top: 1px solid var(--line); }
+    .architecture-rules li { font-size: var(--fs-body); line-height: 1.5; }
+    .scene--architecture[data-at='1'] .architecture-diagram { --architecture-card: 70cqw; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr); }
+
+    .architecture-layer--2 { column-gap: 12px; row-gap: clamp(6px, 1.2vh, 14px); }
+    .architecture-security-head .h2 { font-size: var(--fs-h2); }
+    .architecture-layer--2 .architecture-hole { width: 112px; height: 40px; }
+    .scene--architecture[data-at='2'] .architecture-label { display: none; }
+    .architecture-measures { grid-template-columns: minmax(0, 1fr); align-self: start; }
+    .architecture-measures li { grid-template-columns: 2em minmax(0, 1fr); padding-block: clamp(3px, .75vh, 8px); min-height: 0; }
+    .architecture-measures .num { font-size: var(--fs-micro); line-height: calc(var(--fs-small) * 1.5 * 1.06); }
+    .architecture-measures h3 { font-size: calc(var(--fs-small) * 1.06); line-height: 1.5; }
+    .architecture-measures p { font-size: calc(var(--fs-micro) * 1.07); line-height: 1.55; }
+}
+
+/* Short phones: the eight measures still fit above the dock. */
+@media (max-width: 820px) and (max-height: 780px) {
+    .architecture-measures li { padding-block: 2px; }
+    .architecture-measures p { line-height: 1.45; }
+}
+/* Shorter still: the title takes one line beside a smaller strip, and the list tightens. */
+@media (max-width: 820px) and (max-height: 712px) {
+    .architecture-layer--2 { row-gap: 6px; }
+    .architecture-security-head { gap: 2px; }
+    .architecture-security-head .h2 { font-size: min(var(--fs-h2), 4.5vw); white-space: nowrap; }
+    .architecture-layer--2 .architecture-hole { width: 92px; height: 34px; }
+}
+@media (max-width: 820px) and (max-height: 670px) {
+    .architecture-measures li { padding-block: 1px; }
+    .architecture-measures h3 { font-size: var(--fs-small); line-height: 1.42; }
+    .architecture-measures .num { line-height: calc(var(--fs-small) * 1.42); }
+    .architecture-measures p { font-size: var(--fs-micro); line-height: 1.4; }
+}

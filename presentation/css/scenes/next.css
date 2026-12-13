@@ -1,0 +1,100 @@
+/* Scene 11 · The next chapter: the statement at the inline start, and a
+   field in which CSS places what the thread connects (js/scenes/next.js):
+   the short past hairline, three small outlined markers, and the outlined
+   2027. Everything planned is an outline or a faint dash; only the past
+   hairline and its end point are solid. */
+.scene--next { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.next-copy, .next-field { grid-area: 1 / 1; }
+.next-copy { align-self: start; justify-self: start; width: 100%; max-width: min(50vw, 820px); z-index: 1; gap: clamp(10px, 2vh, 22px); }
+.next-lead { max-width: 30em; }
+
+.next-field {
+    --ring: clamp(30px, 4.4vh, 38px);
+    --label-w: clamp(168px, 18vw, 300px);
+    position: relative;
+}
+
+/* ---------- Done: the development phase, as a short solid hairline at the right ---------- */
+.next-past { position: absolute; inset-inline-start: 0; top: 68%; width: 12%; }
+.next-past-line { display: block; height: 2px; translate: 0 -50%; }      /* an anchor: the thread (or the SVG) draws it */
+.next-past-label { display: grid; gap: .1em; margin-top: clamp(8px, 1.6vh, 16px); font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
+.next-past-label b { font-family: var(--font-ar); font-weight: 700; color: var(--accent); }
+
+/* ---------- Planned: three stops on a gently rising line ---------- */
+.next-stop { position: absolute; left: var(--x); top: var(--y); }
+.next-stop:nth-child(1) { --x: 70%; --y: 64%; }
+.next-stop:nth-child(2) { --x: 47%; --y: 54%; }
+.next-stop:nth-child(3) { --x: 24%; --y: 43%; }
+
+.next-anchor { position: absolute; left: 0; top: 0; width: var(--ring); height: var(--ring); translate: -50% -50%; display: block; }
+.next-ring {
+    width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid rgb(159 216 166 / .22); color: rgb(159 216 166 / .42);
+    transition: border-color var(--t-emph) var(--ease-standard), color var(--t-emph) var(--ease-standard);
+}
+.next-ring .icon { width: 48%; height: 48%; stroke-width: 1.5; }
+.next-stop--launch { --ring: clamp(38px, 5.6vh, 48px); }
+/* Reached by the current step: a little more light on the outline, still not filled. */
+.scene--next[data-at='0'] .next-stop[data-stop='0'] .next-ring,
+.scene--next[data-at='1'] .next-stop:not([data-stop='2']) .next-ring,
+.scene--next[data-at='2'] .next-ring { border-color: rgb(159 216 166 / .6); color: var(--mint); }
+
+.next-stop-text {
+    position: absolute; inset-inline-start: calc(var(--ring) / -2); top: calc(var(--ring) / 2 + clamp(8px, 1.6vh, 16px));
+    width: var(--label-w); display: grid; gap: .25em; justify-items: start;
+}
+.next-phase { font-family: var(--font-ar); font-size: var(--fs-small); font-weight: 700; line-height: 1.5; color: var(--accent); }
+.next-stop-title { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; line-height: 1.4; }
+.next-stop-body { font-size: calc(var(--fs-body) * .94); line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+.next-stop--launch .next-stop-text { width: calc(var(--label-w) * 1.2); }
+.next-stop--launch .next-stop-title { font-size: calc(var(--fs-h3) * 1.22); font-weight: 800; }
+
+/* The destination, which is also the last stage's phase label: an outline
+   (js/scenes/next.js draws it with a filter), dim until the plan reaches it. */
+.next-defs { position: absolute; }
+.next-year {
+    position: absolute; left: 0; bottom: calc(var(--ring) / 2 + clamp(8px, 1.8vh, 20px)); translate: -50% 0;
+    font-size: calc(var(--fs-figure) * .86); color: #445D46; filter: url(#next-outline);      /* opaque on purpose: the filter subtracts by alpha */
+    transition: color var(--t-emph) var(--ease-standard);
+}
+.scene--next[data-at='2'] .next-year { color: var(--mint); }
+
+/* ---------- Without WebGL: the same route as an SVG ---------- */
+.next-fallback { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.next-fallback path { fill: none; stroke-linecap: round; }
+.next-fallback-past { stroke: var(--accent); stroke-width: 2; }
+.next-fallback-point { fill: var(--accent); }
+.next-fallback-plan { stroke: rgb(159 216 166 / .45); stroke-width: 1.6; stroke-dasharray: 6 7; }
+
+/* ---------- Narrow screens: the route runs down a rail at the inline start ---------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .scene--next { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); row-gap: clamp(10px, 2vh, 18px); }
+    .next-copy { grid-area: 1 / 1; max-width: none; gap: clamp(6px, 1.2vh, 12px); }
+    .next-lead { font-size: var(--fs-body); line-height: 1.7; }
+
+    .next-field { grid-area: 2 / 1; --ring: 28px; --rail: 40px; display: grid; align-content: start; row-gap: clamp(8px, 2.4vh, 24px); }
+    .next-past { position: static; width: auto; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: center; }
+    .next-past-line { justify-self: center; width: 2px; height: clamp(22px, 3.6vh, 34px); translate: none; }
+    .next-past-label { margin: 0; grid-template-columns: auto auto; justify-content: start; column-gap: .7em; }
+
+    .next-stops { display: grid; row-gap: clamp(8px, 2.4vh, 24px); }
+    .next-stop { position: static; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
+    .next-stop--launch { --ring: 34px; }
+    .next-anchor { position: static; translate: none; justify-self: center; grid-column: 1; grid-row: 1 / span 2; }
+    .next-stop-text, .next-stop--launch .next-stop-text { position: static; width: auto; gap: .1em; grid-column: 2; }
+    .next-stop-title { font-size: var(--fs-h3); }
+    .next-stop-body { font-size: var(--fs-body); line-height: 1.6; }
+    /* The outlined 2027 sits beside the last ring, there from the first step. */
+    .next-year { position: static; translate: none; grid-column: 2; justify-self: start; font-size: calc(var(--fs-h1) * 1.1); line-height: 1.1; filter: url(#next-outline-small); }
+    .scene--next:not([data-at='2']) .next-year { color: #5C7B5D; }      /* thin strokes: a little more light keeps the outline open */
+}
+
+/* Short phones: tighter type, same content. */
+@media (max-width: 820px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
+    .next-lead { font-size: var(--fs-small); line-height: 1.6; }
+    .next-field { --ring: 26px; row-gap: 6px; }
+    .next-stops { row-gap: 6px; }
+    .next-stop--launch { --ring: 30px; }
+    .next-stop-body { font-size: var(--fs-small); line-height: 1.5; }
+    .next-year { font-size: var(--fs-h1); }
+}
