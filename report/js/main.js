@@ -1,0 +1,280 @@
+/* =========================================================
+   Waffr report page: motion and interaction.
+   Scroll reveals, counters, timeline progress, section spy,
+   features filter, screen showcase, gentle parallax/tilt and
+   liquid glass on the floating controls. No dependencies.
+   ========================================================= */
+import { createLiquidGlass } from './liquid-glass.js';
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- Liquid glass: only the floating control layer ---------- */
+// Chromium refracts the live backdrop; Safari and Firefox get the module's
+// fallback (blur + tint + rim + specular), so nothing ever renders empty.
+const glass = [];
+function mountGlass() {
+    const dark = '28 30 29';
+    const nav = $('.nav');
+    // Text-bearing glass uses the frosted treatment (VISUAL_IDENTITY section 05)
+    if (nav) glass.push(createLiquidGlass(nav, { preset: 'frosted', tint: dark, opacity: 0.42, refraction: 22, thickness: 16, lift: false }));
+    const top = $('.to-top');
+    if (top) glass.push(createLiquidGlass(top, { preset: 'liquid', tint: dark, opacity: 0.3, refraction: 22, thickness: 14 }));
+    const chip = $('.hero-chip');
+    if (chip) glass.push(createLiquidGlass(chip, { preset: 'frosted', tint: dark, opacity: 0.34, refraction: 16, thickness: 12, lift: false }));
+    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { preset: 'frosted', tint: '255 255 255', opacity: 0.06, refraction: 14, thickness: 12, lift: false })));
+}
+try { mountGlass(); } catch (err) { console.warn('[report] glass unavailable, CSS fallback kept', err); }
+
+/* ---------- Scroll reveals ---------- */
+const revealIO = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        revealIO.unobserve(e.target);
+        $$('[data-count]', e.target).forEach(countUp);
+    }
+}, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+$$('.reveal').forEach((el) => revealIO.observe(el));
+$$('.weeks i').forEach((el, n) => el.style.setProperty('--n', n));
+
+/* ---------- Counters ---------- */
+function countUp(el) {
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const end = Number(el.dataset.count);
+    if (reduceMotion.matches || !Number.isFinite(end)) { el.textContent = String(end); return; }
+    const dur = 650; // financial count-up (VISUAL_IDENTITY section 11)
+    const t0 = performance.now();
+    const step = (now) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(end * eased));
+        if (t < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+}
+
+/* ---------- Navigation: section spy, progress, mobile menu ---------- */
+const nav = $('.nav');
+const toggle = $('.nav-toggle');
+const links = $$('.nav-links a');
+const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+const spyTargets = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+
+toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(open));
+});
+links.forEach((a) => a.addEventListener('click', () => {
+    nav.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+}));
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+});
+
+const navProgress = $('.nav-progress span');
+const toTop = $('.to-top');
+toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }));
+
+/* ---------- Timeline progress ---------- */
+const timeline = $('[data-timeline]');
+const tlItems = $$('.tl', timeline);
+const tlFill = $('.tl-fill', timeline);
+
+/* ---------- Ambient parallax ---------- */
+const ambs = $$('.amb');
+const parallaxEls = $$('[data-parallax]');
+
+let ticking = false;
+function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+        ticking = false;
+        const y = scrollY;
+        const vh = innerHeight;
+        const max = document.documentElement.scrollHeight - vh;
+        navProgress.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+        toTop.classList.toggle('show', y > vh * 0.9);
+
+        // Active section: the last one whose top has passed 35% of the viewport
+        let active = null;
+        for (const s of spyTargets) if (s.getBoundingClientRect().top < vh * 0.35) active = s.id;
+        links.forEach((a) => {
+            const on = a.getAttribute('href') === `#${active}`;
+            a.classList.toggle('is-active', on);
+            if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+
+        // Timeline: fill to the item crossing 60% of the viewport
+        const r = timeline.getBoundingClientRect();
+        const mark = vh * 0.6;
+        const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
+        tlFill.style.setProperty('--tl', p.toFixed(4));
+        let current = -1;
+        tlItems.forEach((li, i) => { if (li.getBoundingClientRect().top < mark) current = i; });
+        tlItems.forEach((li, i) => {
+            li.classList.toggle('is-past', i < current);
+            li.classList.toggle('is-current', i === current);
+        });
+
+        if (!reduceMotion.matches) {
+            ambs.forEach((a, i) => a.style.setProperty('--y', `${(y * (0.06 + i * 0.04)).toFixed(1)}px`));
+            parallaxEls.forEach((el) => {
+                const k = Number(el.dataset.parallax) || 0.05;
+                const br = el.getBoundingClientRect();
+                const off = (br.top + br.height / 2 - vh / 2) * -k;
+                el.style.translate = `0 ${off.toFixed(1)}px`;
+            });
+        }
+    });
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll, { passive: true });
+onScroll();
+
+/* ---------- Pointer tilt for phones (fine pointers only) ---------- */
+function tilt(el, strength) {
+    if (!finePointer.matches) return;
+    const area = el.closest('.hero, .showcase') || el;
+    area.addEventListener('pointermove', (e) => {
+        if (reduceMotion.matches) return;
+        const r = area.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--ry', `${(x * strength).toFixed(2)}deg`);
+        el.style.setProperty('--rx', `${(-y * strength * 0.6).toFixed(2)}deg`);
+    }, { passive: true });
+    area.addEventListener('pointerleave', () => { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
+}
+$$('[data-tilt]').forEach((el) => tilt(el, el.classList.contains('phone-show') ? 10 : 12));
+
+/* ---------- Segmented controls (shared thumb) ---------- */
+function placeThumb(seg) {
+    const thumb = $('.seg-thumb', seg);
+    const btn = $('[aria-selected="true"]', seg);
+    if (!thumb || !btn) return;
+    const sr = seg.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    thumb.style.width = `${br.width}px`;
+    thumb.style.translate = `${(br.right - sr.right).toFixed(1)}px 0`;
+}
+function setupSeg(seg, onChange) {
+    const tabs = $$('[role="tab"]', seg);
+    const select = (btn, focus) => {
+        tabs.forEach((t) => { const on = t === btn; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+        if (focus) btn.focus();
+        placeThumb(seg);
+        onChange(btn);
+    };
+    tabs.forEach((t, i) => {
+        t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
+        t.addEventListener('click', () => select(t));
+        t.addEventListener('keydown', (e) => {
+            // RTL: the right arrow moves to the previous tab
+            const dir = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+            if (!dir) return;
+            e.preventDefault();
+            select(tabs[(i + dir + tabs.length) % tabs.length], true);
+        });
+    });
+    placeThumb(seg);
+    new ResizeObserver(() => placeThumb(seg)).observe(seg);
+}
+document.fonts?.ready.then(() => $$('.seg').forEach(placeThumb));
+
+/* ---------- Features filter ---------- */
+const featSeg = $('[data-seg="features"]');
+const groups = $$('.fgroup');
+setupSeg(featSeg, (btn) => {
+    const f = btn.dataset.filter;
+    groups.forEach((g) => {
+        const match = f === 'all' || g.dataset.net === f;
+        g.classList.toggle('is-dim', !match);
+        g.setAttribute('aria-hidden', String(!match));
+    });
+});
+
+/* ---------- Screen showcase ---------- */
+const showcase = $('#showcase');
+const modeSeg = $('[data-seg="mode"]', showcase);
+const shots = $$('.shot', showcase);
+const screenBtns = $$('[data-screen]', showcase);
+const lightOnly = $$('[data-light-only]', showcase);
+const note = $('.mode-note', showcase);
+const dots = $('.show-dots', showcase);
+const names = Object.fromEntries(screenBtns.map((b) => [b.dataset.screen, $('b', b).textContent]));
+let mode = 'd';
+let screen = 'home';
+let front = 0;
+
+function visibleButtons() { return screenBtns.filter((b) => !b.closest('li').hidden); }
+function renderDots() {
+    const vis = visibleButtons();
+    dots.innerHTML = vis.map((b) => `<i class="${b.dataset.screen === screen ? 'on' : ''}"></i>`).join('');
+}
+function show() {
+    const src = `img/screens/${mode}_${screen}.webp`;
+    const cur = shots[front];
+    if (cur.getAttribute('src') === src) return;
+    const next = shots[1 - front];
+    const label = `شاشة ${names[screen]} بالوضع ${mode === 'd' ? 'الداكن' : 'الفاتح'}`;
+    const swap = () => {
+        next.alt = label;
+        next.removeAttribute('aria-hidden');
+        cur.alt = '';
+        cur.setAttribute('aria-hidden', 'true');
+        next.classList.add('is-on');
+        cur.classList.remove('is-on');
+        front = 1 - front;
+    };
+    next.onload = null;
+    next.src = src;
+    if (next.complete && next.naturalWidth) swap(); else next.onload = swap;
+    renderDots();
+}
+setupSeg(modeSeg, (btn) => {
+    mode = btn.dataset.mode;
+    showcase.classList.toggle('is-light', mode === 'l');
+    lightOnly.forEach((li) => { li.hidden = mode === 'd'; });
+    note.hidden = mode !== 'd';
+    if (mode === 'd' && screen === 'expense') selectScreen('home');
+    show();
+});
+function selectScreen(name) {
+    screen = name;
+    screenBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screen === name)));
+    show();
+}
+screenBtns.forEach((b) => b.addEventListener('click', () => selectScreen(b.dataset.screen)));
+lightOnly.forEach((li) => { li.hidden = true; });
+renderDots();
+
+// Swipe on the phone to move between screens (touch)
+let sx = null;
+const stage = $('.show-stage', showcase);
+stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') sx = e.clientX; }, { passive: true });
+stage.addEventListener('pointerup', (e) => {
+    if (sx == null) return;
+    const dx = e.clientX - sx;
+    sx = null;
+    if (Math.abs(dx) < 40) return;
+    const vis = visibleButtons().map((b) => b.dataset.screen);
+    const i = vis.indexOf(screen);
+    // RTL: swiping left reveals the next screen
+    selectScreen(vis[(i + (dx < 0 ? 1 : -1) + vis.length) % vis.length]);
+}, { passive: true });
+
+// Preload the other screenshots once the page is idle
+(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => {
+    screenBtns.forEach((b) => ['d', 'l'].forEach((m) => {
+        if (m === 'd' && b.dataset.screen === 'expense') return;
+        const img = new Image();
+        img.src = `img/screens/${m}_${b.dataset.screen}.webp`;
+    }));
+});
