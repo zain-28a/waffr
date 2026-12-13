@@ -2,8 +2,8 @@
    The wallet
    ---------------------------------------------------------
    WAFFR's wallet mark built as a soft, chunky object: a puffy cream
-   shell whose rounded front edge is the mark's green outline, the
-   cream face set into it, thread stitches, the
+   shell whose rounded edges, front and back, are the mark's thin green
+   outline, a cream face set into each, thread stitches, the
    strap that wraps round the right edge with its snap, the card
    rising out of the top, and the mouth. Proportions come from the
    logo artwork (assets/brand/waffr_logo.png, 720 px canvas), so the
@@ -28,7 +28,7 @@ export const WALLET_GREEN = '#135239';
 export const WALLET_CREAM = '#F3E9DA';
 
 /* The shell: outer size, corner radius, depth, and how round its edges are. */
-const W = 6.05, H = 5.81, R = 1.04, D = 1.5, PUFF = .34;
+const W = 6.05, H = 5.81, R = 1.04, D = 1.5, PUFF = .24;
 const FRONT = D / 2;
 
 function roundedRect(w, h, r) {
@@ -137,32 +137,37 @@ export class Wallet {
         const cardAngle = THREE.MathUtils.degToRad(16.2);
         this.card.position.set(X(378), Y(204), -.06);
         this.card.rotation.z = cardAngle;
-        const cardBody = mesh(slab(4.0, 3.0, .5, .34, .15, 6), cream);
-        cardBody.position.z = -.04;
-        const cardEdge = mesh(slab(4.0, 3.0, .5, .36, .15, 6), green);     // only the front edge is green
-        cardEdge.position.z = .03;
-        const cardFace = mesh(extrude(roundedRect(3.16, 2.16, .24), .02, .045, 4), cream);
+        const cardBody = mesh(slab(4.0, 3.0, .5, .28, .1, 6), cream);
+        const cardFront = mesh(slab(4.0, 3.0, .5, .22, .1, 6), green);      // thin green edges, front and back
+        const cardBack = mesh(slab(4.0, 3.0, .5, .22, .1, 6), green);
+        cardFront.position.z = .1; cardBack.position.z = -.1;
+        const cardFace = mesh(extrude(roundedRect(3.56, 2.56, .3), .02, .045, 4), cream);
         cardFace.position.z = .2;
-        this.card.add(cardBody, cardEdge, cardFace);
+        const cardRear = mesh(extrude(roundedRect(3.56, 2.56, .3), .02, .045, 4), cream);
+        cardRear.rotation.y = Math.PI; cardRear.position.z = -.2;
+        this.card.add(cardBody, cardFront, cardBack, cardFace, cardRear);
         this.cardHome = this.card.position.clone();
         this.cardUp = new THREE.Vector3(-Math.sin(cardAngle), Math.cos(cardAngle), 0);
         this.model.add(this.card);
 
-        /* The cream shell; its rounded front edge is the green outline of the mark (the sides stay cream);
-           the cream face is set into that edge. The two slabs overlap inside each other, so no faces coincide. */
-        const EDGE = 2 * PUFF + .1, BACK = .25;
+        /* The cream shell. Its rounded edges, front and back, are the thin green outline of the mark;
+           the sides between them stay cream, and a cream face is set into each edge. The slabs
+           overlap inside each other, so no faces coincide. */
+        const EDGE = 2 * PUFF + .03, INSET = .2;
         const shell = new THREE.Group();
-        const body = mesh(slab(W, H, R, D - BACK, PUFF, 10), cream);
-        body.position.z = -BACK / 2;
-        const rim = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
-        rim.position.z = FRONT - EDGE / 2;
-        shell.add(body, rim);
-        const panel = mesh(extrude(roundedRect(4.94, 4.7, .5), .03, .07, 5, 28), cream);
+        const body = mesh(slab(W, H, R, D - 2 * INSET, PUFF, 10), cream);
+        const rimFront = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
+        const rimBack = mesh(slab(W, H, R, EDGE, PUFF, 10), green);
+        rimFront.position.z = FRONT - EDGE / 2; rimBack.position.z = -(FRONT - EDGE / 2);
+        const panel = mesh(extrude(roundedRect(5.42, 5.18, .74), .03, .07, 5, 28), cream);
         panel.position.z = FRONT - .03;
-        this.model.add(shell, panel);
+        const rear = mesh(extrude(roundedRect(5.42, 5.18, .74), .03, .07, 5, 28), cream);
+        rear.rotation.y = Math.PI; rear.position.z = -(FRONT - .03);
+        shell.add(body, rimFront, rimBack);
+        this.model.add(shell, panel, rear);
 
         /* Stitching: thread dashes half sunk into the panel. */
-        const { points, step } = roundedRectPath(4.44, 4.2, .5, 40);
+        const { points, step } = roundedRectPath(4.58, 4.34, .56, 40);
         const stitchGeo = new THREE.CapsuleGeometry(.07, step * .5, 5, 12);
         stitchGeo.rotateZ(Math.PI / 2);
         stitchGeo.scale(1, 1, .8);
