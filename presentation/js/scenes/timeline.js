@@ -8,8 +8,8 @@
    left: the scale never changes. Every day of the product track belongs
    to a milestone: a milestone's span runs from the day after the previous
    product milestone ends up to its own last day (the first starts on day
-   0), so no day is left unassigned. Neighbouring spans are told apart by
-   a small gap, an alternating strength, a bracket and a number each.
+   0), so no day is left unassigned. Each span lies on its own soft band,
+   with a gap to its neighbours, a bracket and a number.
    The advertising campaign keeps its own day on its own lane, drawn in
    the page (the thread stays whole on the product axis).
 
@@ -28,13 +28,15 @@
 import { esc, rich, kicker, lines, ord } from '../lib/util.js';
 import { icon } from '../icons.js';
 
-const SPAN_GAP = .6;                       // of a day: taken out between two neighbouring spans
-const AHEAD = [.34, .45, .37];             // days still ahead: quieter than sage, clearly not empty
-/* How tall a day stands, as a share of the product lane. */
-const TALL = { overview: .9, focus: .9, passed: .54, ahead: .38 };
+const AHEAD = [.36, .47, .39];             // days still ahead: quieter than sage, clearly not empty
+/* How tall a day stands, as a share of the product lane, and how far above the lane's floor. */
+const TALL = { overview: .8, focus: .8, passed: .5, ahead: .34 };
+const FLOOR = .1;
 const MORPH = { duration: .95, ease: 'power3.inOut' };      // the chart changing size (the director's own step move)
 
 const isCampaign = (item) => item.track === 'campaign';
+/* The gap between two neighbouring spans, in days, taken from a span of n days (half at each end). */
+const gapOf = (n) => Math.min(.8, n * .25);
 
 /* The day span drawn for each milestone. The text of a milestone keeps the
    report's own date wording; only the drawing takes in the days before it. */
@@ -58,7 +60,7 @@ export default {
         const spans = spansOf(t.items);
         const pct = (v) => `${(v / days * 100).toFixed(3)}%`;
         const spanStyle = (k) => `--from:${pct(spans[k].from)};--span:${pct(spans[k].to - spans[k].from + 1)}`;
-        /* Neighbouring product spans alternate (strength of the days, row of the number). */
+        /* On narrow screens the numbers of neighbouring product spans alternate between two rows. */
         let order = 0;
         const alt = t.items.map((item) => (isCampaign(item) ? false : order++ % 2 === 1));
 
@@ -85,9 +87,12 @@ export default {
         }).join('');
 
         const campaignDays = t.items.map((item, k) => (isCampaign(item) ? `<i class="timeline-campaign-day" data-span="${k}" data-move style="${spanStyle(k)}"></i>` : '')).join('');
-        /* DOM stand-in for the stitches when WebGL is unavailable. */
-        const fallback = t.items.map((item, k) => (isCampaign(item) ? ''
-            : `<i class="timeline-span${alt[k] ? ' timeline-span--alt' : ''}" data-span="${k}" style="${spanStyle(k)};--n:${spans[k].to - spans[k].from + 1}"></i>`)).join('');
+        /* The band each product span lies on. Without WebGL it also draws the span's days. */
+        const bands = t.items.map((item, k) => {
+            if (isCampaign(item)) return '';
+            const n = spans[k].to - spans[k].from + 1;
+            return `<i class="timeline-band" data-span="${k}" data-move style="${spanStyle(k)};--inset:${pct(gapOf(n) / 2)};--n:${n}"></i>`;
+        }).join('');
 
         const details = t.items.map((item, k) => `
             <article class="timeline-item${item.final ? ' timeline-item--final' : ''}" data-only="${k + 1}" data-in="none">
@@ -113,9 +118,7 @@ export default {
                 <i class="timeline-guide" data-move></i>
                 ${campaignDays}
             </div>
-            <div class="timeline-lane timeline-lane--product" data-axis>
-                <div class="timeline-fallback no-webgl-only" data-move>${fallback}</div>
-            </div>
+            <div class="timeline-lane timeline-lane--product" data-axis data-in="fade">${bands}</div>
             <ol class="timeline-markers" data-in="fade">${markers}</ol>
             <div class="timeline-months">${months}</div>
         </div>
@@ -127,18 +130,15 @@ export default {
     setup(ctx) {
         const { items, totalDays } = ctx.content.timeline;
         ctx.spans = spansOf(items);
-        /* Which product milestone each day belongs to, and which of the two alternating strengths it takes. */
+        /* Which product milestone each day belongs to. */
         ctx.owner = new Int8Array(totalDays).fill(-1);
-        ctx.alt = new Uint8Array(items.length);
-        let order = 0;
         items.forEach((item, k) => {
-            if (isCampaign(item)) return;
-            ctx.alt[k] = order++ % 2;
-            for (let d = ctx.spans[k].from; d <= ctx.spans[k].to; d++) ctx.owner[d] = k;
+            if (!isCampaign(item)) for (let d = ctx.spans[k].from; d <= ctx.spans[k].to; d++) ctx.owner[d] = k;
         });
         ctx.markers = ctx.$$('.timeline-marker');
-        ctx.marks = ctx.$$('[data-span]');               // the campaign's day, and the days' stand-ins without WebGL
+        ctx.marks = ctx.$$('[data-span]');               // the bands of the product spans, and the campaign's day
         ctx.movers = ctx.$$('[data-move]');              // leaves only: none of them contains another
+        ctx.detail = ctx.$('.timeline-detail');
         ctx.live = { rects: null, before: null, step: null };
         ctx.focus = -1;
         ctx.el.addEventListener('click', (e) => {
@@ -205,23 +205,22 @@ export default {
         const focus = step - 1;
         const current = items[focus];
         const done = !!current?.final;
-        const right = axis.x + axis.w / 2, floor = axis.y - axis.h / 2;
+        const right = axis.x + axis.w / 2, floor = axis.y - axis.h / 2 + axis.h * FLOOR;
         const width = pitch * (ctx.compact ? .5 : .4);
 
-        /* A day stands upright on the lane's floor, inside its milestone's span.
-           The span is drawn a little narrower than its days, which leaves a gap to its neighbours. */
+        /* A day stands upright on its span's band. The days of a span close up a
+           little, which leaves the gap between the band and its neighbours. */
         const layout = (i) => {
             const k = ctx.owner[i];
             if (k < 0) return null;
             const span = ctx.spans[k], n = span.to - span.from + 1;
-            const slot = n > 1 ? pitch - pitch * SPAN_GAP / n : pitch;
+            const slot = pitch * (1 - gapOf(n) / n);
             const x = right - (span.from + n / 2) * pitch + ((n - 1) / 2 - (i - span.from)) * slot;
-            const alt = ctx.alt[k];
             const look = k === focus ? { tall: TALL.focus, tone: 'mint', alpha: 1 }
-                : step === 0 ? { tall: TALL.overview, tone: 'sage', alpha: alt ? .6 : .96 }
-                : done ? { tall: TALL.passed, tone: 'mint', alpha: alt ? .62 : .92 }        // the phase is complete: every day is lit
-                : k < focus ? { tall: TALL.passed, tone: 'sage', alpha: alt ? .58 : .9 }
-                : { tall: TALL.ahead, tone: AHEAD, alpha: alt ? .62 : .95 };
+                : step === 0 ? { tall: TALL.overview, tone: 'sage', alpha: .96 }
+                : done ? { tall: TALL.passed, tone: 'mint', alpha: .92 }        // the phase is complete: every day is lit
+                : k < focus ? { tall: TALL.passed, tone: 'sage', alpha: .88 }
+                : { tall: TALL.ahead, tone: AHEAD, alpha: .95 };
             const thick = Math.min(width, slot * .74);
             const len = Math.max(axis.h * look.tall, thick);
             return { x, y: floor + len / 2, rot: Math.PI / 2, len, thick, tone: look.tone, alpha: look.alpha };
@@ -266,10 +265,20 @@ export default {
         };
     },
 
-    onStep(ctx, { step, immediate }) {
+    onStep(ctx, { step, prev, immediate }) {
         this.sync(ctx, step);
         if (!ctx.stage) this.place(ctx);
-        if (!immediate && !ctx.reduced) this.travel(ctx);
+        this.settle(ctx);
+        if (immediate || ctx.reduced) return;
+        this.travel(ctx);
+        /* Leaving the overview, the text waits until the chart has made room for it. */
+        if (prev === 0) ctx.gsap.fromTo(ctx.detail, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .5, delay: .55, ease: 'power3.out', clearProps: 'opacity,visibility,transform' });
+    },
+
+    /* The detail block as it rests: no entrance of its own in flight. */
+    settle(ctx) {
+        ctx.gsap.killTweensOf(ctx.detail);
+        ctx.gsap.set(ctx.detail, { clearProps: 'opacity,visibility,transform' });
     },
 
     resize(ctx) {
@@ -277,6 +286,7 @@ export default {
     },
 
     leave(ctx) {
+        this.settle(ctx);
         if (ctx.stage) ctx.stage.thread.animate = null;
         ctx.live.step = null;      // coming back, the thread is sewn afresh
     },

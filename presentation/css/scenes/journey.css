@@ -46,7 +46,7 @@
     padding: clamp(12px, 2vh, 20px) clamp(8px, .9vw, 14px) clamp(8px, 1.3vh, 13px);
     border-radius: var(--r-chip); background: rgb(243 245 244 / .05);
 }
-.journey-slot { display: block; width: 100%; height: clamp(8px, 1.3vh, 12px); }
+.journey-slot { display: block; width: 100%; height: clamp(8px, 1.4vh, 13px); }
 .journey-week-label { font-family: var(--font-ar); font-size: var(--fs-small); font-weight: 500; color: var(--muted); line-height: 1.3; white-space: nowrap; }
 .journey-week-label .num { font-weight: 600; color: var(--text); }
 .journey-week.is-last { background: rgb(159 216 166 / .1); }
@@ -72,12 +72,12 @@
     .journey-figure { font-size: var(--fs-figure); }
     .journey-date-day { font-size: var(--fs-h3); }
 
-    .journey-track { flex-direction: column; gap: clamp(8px, 1.5vh, 14px); }
+    .journey-track { flex-direction: column; gap: clamp(8px, 1.7vh, 16px); }
     .journey-month { flex: none; row-gap: clamp(5px, .9vh, 8px); }
     .journey-month-name { font-size: var(--fs-body); }
     .journey-weeks { gap: 6px; }
-    .journey-week { row-gap: clamp(4px, .8vh, 7px); padding: clamp(9px, 1.4vh, 13px) 6px clamp(5px, .9vh, 8px); }
-    .journey-slot { height: 7px; }
+    .journey-week { row-gap: clamp(4px, .9vh, 8px); padding: clamp(9px, 1.7vh, 15px) 6px clamp(5px, 1.1vh, 10px); }
+    .journey-slot { height: 8px; }
     .journey-week-label { font-size: var(--fs-micro); }
 
     .no-webgl .journey-slot { background-size: 100% 4px; }
