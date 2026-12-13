@@ -26,7 +26,7 @@
    which double as the diagram itself when WebGL is unavailable.
    ========================================================= */
 import { TONES } from '../stage/thread.js';
-import { clamp, esc, kicker, lines, rich, smoothstep } from '../lib/util.js';
+import { clamp, esc, kicker, lines, rich, smoothstep, fitInside } from '../lib/util.js';
 import { icon } from '../icons.js';
 
 const SCREEN = 'assets/screens/dark-home.jpg';
@@ -193,6 +193,9 @@ export default {
     },
 
     pose(ctx, step) {
+        // The eight measures always end above the dock, whatever the screen between the tuned sizes.
+        const measures = ctx.$('.architecture-measures');
+        fitInside(measures, measures?.parentElement, '--arch-fit');
         this.place(ctx, step);
         const view = ctx.stage.view();
         const offline = step === 1, strip = step === 2;
