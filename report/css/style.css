@@ -643,3 +643,43 @@ body .fact-accent, body .ach-main, body .vision, body .aud-age, body .signature,
 .hero-kicker { margin-bottom: 18px; }
 .hero-title { margin-block: .08em 0; line-height: 1.25; padding-top: .12em; }
 .team .partners, .team .partners:is(*) { flex-direction: column; }
+
+/* ---------- Language switch ---------- */
+.nav-lang { display: grid; place-items: center; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--mint); box-shadow: inset 0 0 0 1px rgb(159 216 166 / .35); transition: background-color var(--t-fast), color var(--t-fast); }
+.nav-lang:hover { background: var(--accent); color: var(--on-accent); }
+.nav-lang[lang="en"] { font-family: var(--en); letter-spacing: .04em; }
+.nav-lang[lang="ar"] { font-family: "Tajawal", sans-serif; }
+@media (max-width: 920px) { .nav-lang { margin-inline-start: auto; } }
+
+/* ---------- English (LTR) page ---------- */
+html[lang="en"] body { font-family: var(--en); line-height: 1.7; }
+html[lang="en"] .display { letter-spacing: -.02em; line-height: 1.15; }
+html[lang="en"] .hero-title { font-family: var(--en); font-weight: 700; letter-spacing: .02em; font-size: clamp(64px, 9vw, 124px); line-height: 1.05; padding-top: 0; margin-block: 6px 4px; }
+html[lang="en"] .vision blockquote { line-height: 1.35; }
+html[lang="en"] .skip { right: auto; left: 16px; }
+html[lang="en"] .ach-num { left: auto; right: 22px; }
+html[lang="en"] .security li > span { left: auto; right: 20px; }
+html[lang="en"] .screens button { text-align: left; }
+html[lang="en"] .screens button[aria-pressed="true"]::before { right: auto; left: 0; }
+html[lang="en"] .type-en { text-align: left; }
+html[lang="en"] .stack dd { text-align: right; }
+html[lang="en"] .kpi-v { justify-content: flex-start; }
+html[lang="en"] .closing-sep { background: linear-gradient(90deg, rgb(140 184 139 / .4), transparent 70%); }
+html[lang="en"] .nav-progress span { transform-origin: left; }
+html[lang="en"] .seg-thumb { right: auto; left: 0; }
+html[lang="en"] .timeline { padding-right: 0; padding-left: 46px; }
+html[lang="en"] .tl-rail { right: auto; left: 15px; }
+html[lang="en"] .tl::before { right: auto; left: -38px; }
+@media (min-width: 921px) {
+    html[lang="en"] .timeline { padding-left: 0; }
+    html[lang="en"] .tl-rail { left: calc(50% - 1px); }
+    html[lang="en"] .tl:nth-child(even)::before { left: auto; right: -51px; }
+    html[lang="en"] .tl:nth-child(odd)::before { right: auto; left: -51px; }
+}
+@media (max-width: 640px) {
+    html[lang="en"] .timeline { padding-left: 34px; }
+    html[lang="en"] .tl-rail { left: 9px; }
+    html[lang="en"] .tl::before { left: -32px; }
+    html[lang="en"] .hero-title { font-size: 64px; }
+}
