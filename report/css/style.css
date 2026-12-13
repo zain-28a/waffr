@@ -689,14 +689,13 @@ html[lang="en"] .tl::before { right: auto; left: -38px; }
 .phone {
     --pw: 300px; --b: calc(var(--pw) * .022); --sb-h: calc(var(--pw) * .075); --sr: calc(var(--pw) * .06);
     --sb: #0f1c15;
-    box-sizing: border-box; width: var(--pw); height: auto; aspect-ratio: 1000 / 2188; padding: 0; overflow: visible;
+    box-sizing: border-box; width: var(--pw); height: auto; aspect-ratio: 1000 / 2113; padding: 0; overflow: visible;
     border-radius: calc(var(--pw) * .08);
     background: linear-gradient(90deg, #5a5e5b, #2b2e2c 3%, #161817 12%, #161817 88%, #2b2e2c 97%, #5a5e5b);
     box-shadow: 0 34px 70px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 0 0 2px rgb(0 0 0 / .6);
 }
 .phone::before { content: ""; position: absolute; inset: var(--b); border-radius: var(--sr); background: var(--sb); transition: background-color var(--t-slow) var(--ease); }
-.phone::after { content: ""; position: absolute; z-index: 2; top: calc(var(--b) + var(--sb-h) / 2); left: 50%; width: calc(var(--pw) * .034); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b3a44, #050606 60%); box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
-.phone img, .phone-show .shot { display: block; position: absolute; inset: auto; top: calc(var(--b) + var(--sb-h)); left: var(--b); width: calc(100% - var(--b) * 2); height: auto; object-fit: fill; border-radius: 0 0 var(--sr) var(--sr); z-index: 1; }
+.phone img, .phone-show .shot { display: block; position: absolute; inset: auto; top: var(--b); left: var(--b); width: calc(100% - var(--b) * 2); height: calc(100% - var(--b) * 2); object-fit: fill; border-radius: var(--sr); z-index: 1; }
 .phone-back { --sb: #e0ece0; }
 .showcase.is-light .phone-show { --sb: #e0ece0; }
 .phone-front { --pw: calc(min(76svh, 700px) * .36); height: auto; }
