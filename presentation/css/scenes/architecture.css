@@ -81,7 +81,7 @@
 .architecture-stack { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: clamp(18px, 2.4vw, 40px); padding-top: clamp(10px, 1.8vh, 18px); border-top: 1px solid var(--line); }
 .architecture-stack-label { display: grid; gap: .1em; font-family: var(--font-ar); font-size: var(--fs-body); font-weight: 700; line-height: 1.5; }
 .architecture-stack-label .en { font-size: var(--fs-micro); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.architecture-stack-rows { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; column-gap: clamp(12px, 1.6vw, 28px); }
+.architecture-stack-rows { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; column-gap: clamp(12px, 1.6vw, 28px); }
 .architecture-stack-rows > div { display: grid; gap: .1em; }
 .architecture-stack-rows dt { font-size: var(--fs-micro); color: var(--muted); line-height: 1.5; }
 .architecture-stack-rows dd { font-size: var(--fs-small); font-weight: 600; line-height: 1.5; white-space: nowrap; }
@@ -92,17 +92,13 @@
     grid-template-columns: minmax(0, min(42vw, 600px)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
     column-gap: clamp(24px, 4.6vw, 88px); row-gap: clamp(12px, 2.6vh, 30px);
 }
-.architecture-offline { grid-column: 1; grid-row: 1 / -1; align-self: center; display: grid; justify-items: start; gap: clamp(12px, 2.2vh, 26px); }
+.architecture-offline { grid-column: 1; grid-row: 1 / -1; align-self: center; display: grid; justify-items: start; gap: clamp(14px, 2.8vh, 34px); }
 .architecture-layer--1 .architecture-hole { grid-column: 2; grid-row: 1; }
-.architecture-offline-headline { font-family: var(--font-ar); font-size: calc(var(--fs-h2) * 1.05); font-weight: 800; line-height: 1.45; }
-.architecture-offline-body { font-size: var(--fs-lead); font-weight: 500; line-height: 1.75; text-wrap: pretty; }
-.architecture-external { display: grid; gap: .3em; padding-top: clamp(10px, 1.8vh, 20px); border-top: 1px solid var(--line); }
-.architecture-external h3 { display: flex; align-items: baseline; gap: .9em; font-family: var(--font-ar); font-size: var(--fs-body); font-weight: 700; line-height: 1.5; }
-.architecture-external .en { font-size: var(--fs-micro); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.architecture-external p { font-size: var(--fs-small); line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+.architecture-offline-headline { font-family: var(--font-ar); font-size: calc(var(--fs-h2) * 1.14); font-weight: 800; line-height: 1.45; }
+.architecture-offline-body { font-size: var(--fs-lead); font-weight: 500; line-height: 1.85; text-wrap: pretty; }
 
 /* The sync rules: the diagram's legend, a stitch for each. */
-.architecture-rules { grid-column: 2; grid-row: 2; display: grid; gap: clamp(4px, .9vh, 10px); }
+.architecture-rules { grid-column: 2; grid-row: 2; display: grid; gap: clamp(6px, 1.5vh, 16px); }
 .architecture-rules li { display: flex; align-items: baseline; gap: .8em; font-size: var(--fs-body); font-weight: 500; line-height: 1.55; }
 .architecture-rules li::before { content: ''; flex: none; width: 14px; height: 5px; border-radius: 5px; background: var(--teal); translate: 0 -.18em; }
 .architecture-rules li:first-child::before { background: var(--mint); }
@@ -158,18 +154,15 @@
     .architecture-stack-label { display: flex; align-items: baseline; gap: .9em; }
     .architecture-stack-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; row-gap: clamp(4px, .9vh, 10px); }
 
-    .architecture-layer--1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) repeat(5, auto); row-gap: clamp(7px, 1.3vh, 14px); }
+    .architecture-layer--1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) repeat(4, auto); row-gap: clamp(9px, 1.9vh, 18px); }
     .architecture-offline { display: contents; }
     .architecture-layer--1 > *, .architecture-offline > * { grid-column: 1; grid-row: auto; }
     .architecture-layer--1 .architecture-hole { grid-column: 1; grid-row: auto; order: 1; }
     .architecture-offline > .kicker { order: 2; }
-    .architecture-offline-headline { order: 3; font-size: min(calc(var(--fs-h2) * 1.06), 5.1vw); line-height: 1.4; }
-    .architecture-offline-body { order: 4; font-size: var(--fs-body); line-height: 1.65; }
-    .architecture-rules { order: 5; gap: 2px; }
-    .architecture-rules li { font-size: var(--fs-small); }
-    .architecture-external { order: 6; padding-top: clamp(6px, 1.1vh, 12px); gap: .1em; }
-    .architecture-external h3 { font-size: var(--fs-small); }
-    .architecture-external p { font-size: var(--fs-micro); line-height: 1.6; }
+    .architecture-offline-headline { order: 3; font-size: min(calc(var(--fs-h2) * 1.1), 5.4vw); line-height: 1.45; }
+    .architecture-offline-body { order: 4; font-size: calc(var(--fs-body) * 1.04); line-height: 1.75; }
+    .architecture-rules { order: 5; gap: clamp(5px, 1vh, 10px); padding-top: clamp(8px, 1.5vh, 14px); border-top: 1px solid var(--line); }
+    .architecture-rules li { font-size: var(--fs-body); line-height: 1.5; }
     .scene--architecture[data-at='1'] .architecture-diagram { --architecture-card: 70cqw; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr); }
 
     .architecture-layer--2 { column-gap: 12px; row-gap: clamp(6px, 1.2vh, 14px); }
