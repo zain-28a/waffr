@@ -81,11 +81,12 @@ function compose(ctx, step) {
     const { order: screens, trio: TRIO } = lineup(ctx.content.app);
 
     /* The room the row may use: the slot, a little of the gap before the text,
-       and most of the page margin on the far side (on a phone, the screen's width). */
+       and half of the page margin on the far side (on a phone, the screen's width
+       less a small margin), so no phone is ever cut by the edge of the window. */
     const edge = view.w / 2;
     const room = compact
-        ? { left: -edge * .965, right: edge * .965 }
-        : { left: slot.x - slot.w / 2 - (slot.x - slot.w / 2 + edge) * .8, right: slot.x + slot.w / 2 + Math.max(0, copy.x - copy.w / 2 - slot.x - slot.w / 2) * .12 };
+        ? { left: -edge * .92, right: edge * .92 }
+        : { left: slot.x - slot.w / 2 - (slot.x - slot.w / 2 + edge) * .5, right: slot.x + slot.w / 2 + Math.max(0, copy.x - copy.w / 2 - slot.x - slot.w / 2) * .12 };
 
     /* What the viewer sees of a set of placed phones: their left and right edges. */
     const span = (phones) => phones.reduce((acc, p) => {

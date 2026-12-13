@@ -5,17 +5,16 @@
 
    The opening showed the wallet inside a faint, open outline of the
    84 stitches and put the name first. Here the picture is complete:
-   the wallet settles, its smile springs to its widest, and the thread
+   the wallet settles, its mouth widens into the logo's full smile, and the thread
    is sewn around it dash after dash until it closes as one full ring,
    every one of the 84 days filled, in the fullest light of the deck. The slogan now leads
    and the name signs it.
 
-   Below, a quiet credits row: the partners, the author, the rights
-   line, and the way back to the first scene.
+   Below, a quiet credits row: the partners' plate, the author and the
+   rights line.
    ========================================================= */
 import { ringLayout } from '../stage/thread.js';
 import { esc } from '../lib/util.js';
-import { icon } from '../icons.js';
 
 const RING_DELAY = .8;                                                              // the wallet arrives first
 const RING_SEW = { duration: 2.5, spread: .8, order: 'start', ease: 'back.out(1.6)' };   // the last stitch lands after the smile
@@ -37,17 +36,10 @@ export default {
             </p>
         </div>
         <footer class="closing-credits" data-in="fade">
-            <img class="closing-partners" data-in="fade" src="${esc(c.team.partnersStrip)}" alt="Guide+ · Youth Guide دليل الشباب" width="900" height="247" decoding="async">
-            <button class="btn btn--quiet closing-restart" type="button" data-in="fade">${icon('rotate-ccw')}<span>العودة إلى البداية</span></button>
-            <p class="closing-legal" data-in="fade">
-                <span class="en closing-credit">${esc(c.team.credit)}</span>
-                <span class="en closing-rights">${esc(c.brand.rights)}</span>
-            </p>
+            <img class="closing-partners" data-in="fade" src="${esc(c.team.partnersStrip)}" alt="GuidePlus × Youth Guide دليل الشباب" width="1232" height="346" decoding="async">
+            <p class="en closing-credit" data-in="fade">${esc(c.team.credit)}</p>
+            <p class="en closing-rights" data-in="fade">${esc(c.brand.rights)}</p>
         </footer>`,
-
-    setup(ctx) {
-        ctx.$('.closing-restart').addEventListener('click', () => ctx.director.go(0, 0));
-    },
 
     pose(ctx) {
         const slot = ctx.fit('[data-slot]');
@@ -57,7 +49,7 @@ export default {
         const size = ring * .7;
         return {
             backdrop: { spotX: .5 + slot.x / view.w, spotY: .5 - slot.y / view.h, spotR: .56, spotA: .9, intensity: 1.45, vignette: .5 },
-            wallet: { x: slot.x, y: slot.y, s: size, show: 1, smile: 1.1, stitch: 1, card: 0, ry: -.08, rx: .03 },
+            wallet: { x: slot.x, y: slot.y, s: size, show: 1, smile: 1, mood: 1, stitch: 1, card: 0, ry: -.08, rx: .03 },
             thread: {
                 key: 'closing-ring',
                 layout: ringLayout({ x: slot.x, y: slot.y, w: ring, h: ring }, { radius: ring * .26, tone: 'mint', alpha: 1, thick: ring * .0145, gap: .36 }),
@@ -83,15 +75,16 @@ export default {
         };
         if (immediate) return;
 
-        /* The wallet turns in and settles; then the smile springs to its widest. */
+        /* The wallet turns in and settles with a neutral mouth; then it widens into
+           the logo's full smile (mood 1). Neither value ever passes 1. */
         const w = stage.wallet.state;
         const target = this.pose(ctx).wallet;
         ctx.gsap.killTweensOf(w);
-        Object.assign(w, { ...target, show: w.show, ry: target.ry + .95, rx: .24, smile: .7 });
+        Object.assign(w, { ...target, show: w.show, ry: target.ry + .95, rx: .24, smile: 1, mood: .5 });
         ctx.gsap.timeline({ delay: .1 })
             .to(w, { show: 1, duration: 1, ease: 'power3.out' }, 0)
             .to(w, { ry: target.ry, rx: target.rx, duration: 1.6, ease: 'power3.out' }, 0)
-            .to(w, { smile: target.smile, duration: .8, ease: 'back.out(3)' }, 1.3);
+            .to(w, { mood: target.mood, duration: .9, ease: 'power3.out' }, 1.2);
 
         /* The ring is sewn in place, dash after dash, and closes last. Whatever
            the thread was before is first put away along the ring's own path. */

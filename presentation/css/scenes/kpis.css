@@ -1,100 +1,90 @@
-/* Scene 12 · KPIs and the team: one board of four quadrants, two beats.
-   Step 0 shows four targets as outline figures in hollow stitched frames;
-   step 1 shows the team, a filled stitch a person (js/scenes/kpis.js sews
-   both into the rectangles laid out here). */
+/* Scene 12 · KPIs and the team: one board, two beats.
+   Step 0 shows four targets as outline figures on quiet cards;
+   step 1 shows the team as one list, top to bottom. */
 .scene--kpis {
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: clamp(14px, 3vh, 34px);
-    --kpis-figure: clamp(2.6rem, min(9.2vw, 15.5vh), 10.5rem);
+    --kpis-figure: clamp(2.6rem, min(8.4vw, 14vh), 9.6rem);
+    --kpis-gap: clamp(10px, min(1.5vw, 2.4vh), 22px);
 }
 .kpis-defs { position: absolute; }
-.kpis-head { grid-row: 1; }
 
-/* ---------- Head: what this beat is, and how to read it ---------- */
-.kpis-head { display: flex; align-items: center; gap: clamp(14px, 1.6vw, 26px); min-height: 2.4em; }
-.kpis-head-title, .kpis-head-note { display: grid; align-items: center; }
-.kpis-head-title > *, .kpis-head-note > * { grid-area: 1 / 1; }
-.kpis-head-title { justify-items: start; }
-.kpis-head-note { justify-items: start; }
-.kpis-badge { font-size: var(--fs-small); padding: .42em 1.1em; }
-.kpis-key { display: inline-flex; align-items: center; gap: .7em; font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
-.kpis-key i { width: 14px; height: 6px; border-radius: 6px; background: var(--mint); flex: none; }
+/* ---------- Head: what this beat is ---------- */
+.kpis-head { grid-row: 1; display: grid; align-items: center; justify-items: start; min-height: 2.4em; }
+.kpis-head > * { grid-area: 1 / 1; }
+/* "KPIs" is written exactly as it is, not upper-cased like the other English kickers. */
+.kpis-kicker--exact .en { text-transform: none; }
 
 /* The two beats share the board's area. */
 .kpis-targets, .kpis-team { grid-area: 2 / 1; }
 
+/* A quiet solid surface (the identity's content card). */
+.kpis-target, .kpis-card {
+    background: var(--panel); border-radius: var(--r-card);
+    box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -28px rgb(0 0 0 / .5);
+}
+
 /* ---------- Step 0: four targets ---------- */
 .kpis-targets {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: clamp(18px, 4.4vh, 48px) clamp(14px, 4.4vw, 72px);
-    align-self: center; height: 100%; max-height: calc(var(--kpis-figure) * 4.3);
+    gap: var(--kpis-gap);
+    align-self: center; height: 100%; max-height: calc(var(--kpis-figure) * 4.4);
 }
 .kpis-target {
     display: grid; align-content: center; justify-items: center; text-align: center;
-    row-gap: clamp(4px, 1.2vh, 14px);
+    row-gap: clamp(6px, 1.6vh, 18px);
     padding: clamp(12px, 2vh, 24px) clamp(12px, 2vw, 32px);
-    border-radius: 999px;
 }
 .kpis-value { display: inline-flex; align-items: baseline; gap: .12em; direction: ltr; font-size: var(--kpis-figure); line-height: 1; }
 /* Outline only: opaque on purpose, the filter subtracts the glyph's core by alpha. */
 .kpis-figure { font-size: 1em; line-height: 1; color: var(--mint); filter: url(#kpis-outline); }
 .kpis-suffix {
-    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .42em; line-height: 1;
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .42em; line-height: 1; text-transform: none;
     color: var(--mint); filter: url(#kpis-outline-small);
 }
 .kpis-label { font-family: var(--font-ar); font-size: var(--fs-lead); font-weight: 500; line-height: 1.6; color: var(--text); text-wrap: balance; }
 .kpis-label .en { font-weight: 500; }
 
-/* Without WebGL the frames draw their own dashed outline (step 0 only). */
-.no-webgl .kpis-target { border: 1.5px dashed transparent; transition: border-color var(--t-emph) var(--ease-standard); }
-.no-webgl .scene--kpis[data-at='0'] .kpis-target { border-color: rgb(159 216 166 / .5); }
-
-/* ---------- Step 1: the team ---------- */
-/* Each group: its count, a short run of stitches (one a person), its name. */
+/* ---------- Step 1: the team, one under the other ---------- */
 .kpis-team {
-    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
-    row-gap: clamp(16px, 5.4vh, 60px);
+    --kpis-count: clamp(2.2rem, min(4.6vw, 7.6vh), 4.6rem);
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: var(--kpis-gap);
+    width: 100%; max-width: 760px; justify-self: center;
 }
-.kpis-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(14px, 4.4vw, 72px); align-items: start; }
-.kpis-group { display: grid; justify-items: center; text-align: center; row-gap: clamp(8px, 2vh, 22px); }
-.kpis-count { font-size: calc(var(--kpis-figure) * .86); line-height: .92; color: var(--text); }
-
-/* The slot the people are sewn into: one cell a person, filled from the right. */
-.kpis-people {
-    --kpis-cols: var(--kpis-n); --kpis-rows: 1; --kpis-slot-rows: 1;
-    --kpis-pitch: clamp(16px, 1.8vw, 30px); --kpis-row: clamp(11px, 1.9vh, 18px);
-    width: calc(var(--kpis-cols) * var(--kpis-pitch)); height: calc(var(--kpis-slot-rows) * var(--kpis-row));
+/* A row: the count in its own column (so the names line up), then the name. */
+.kpis-row {
+    display: grid; grid-template-columns: 1.5em minmax(0, 1fr); align-items: center; column-gap: clamp(14px, 2vw, 30px);
+    padding: clamp(10px, 2.1vh, 24px) clamp(18px, 2.4vw, 36px);
+    font-size: var(--kpis-count);
 }
-/* Without WebGL the slot draws its own stitches (step 1 only). */
-.kpis-people > .no-webgl-only { height: 100%; opacity: 0; transition: opacity var(--t-emph) var(--ease-standard); }
-.scene--kpis[data-at='1'] .kpis-people > .no-webgl-only { opacity: 1; }
-.kpis-people-dom { height: 100%; align-content: center; display: grid; grid-template-columns: repeat(var(--kpis-cols), var(--kpis-pitch)); grid-auto-rows: var(--kpis-row); justify-items: center; align-items: center; }
-.kpis-people-dom i { width: 64%; height: 46%; border-radius: 99px; background: var(--mint); }
-
-.kpis-role { display: inline-flex; align-items: center; gap: .7em; direction: ltr; font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; color: var(--text); }
+.kpis-count { font-size: 1em; line-height: 1; color: var(--text); justify-self: center; }
+.kpis-role {
+    display: flex; align-items: center; gap: .7em; direction: ltr; justify-content: flex-end;
+    font-size: clamp(1.05rem, min(2vw, 3.3vh), 1.9rem); font-weight: 600; line-height: 1.3; color: var(--text);
+}
 /* Partner logos keep their own colors, on a small light plate. */
-.kpis-plate { flex: none; width: 2.3em; height: 2.3em; padding: .42em; border-radius: var(--r-chip); background: #EEF1ED; }
+.kpis-plate { flex: none; order: 2; width: 2.2em; height: 2.2em; padding: .4em; border-radius: var(--r-chip); background: #EEF1ED; }
 .kpis-plate img { width: 100%; height: 100%; object-fit: contain; }
 
-.kpis-social {
+/* The social media team: its label, then its two groups on one card. */
+.kpis-social { display: grid; row-gap: clamp(8px, 1.6vh, 16px); padding-top: clamp(2px, .8vh, 10px); }
+.kpis-social-label {
     display: flex; align-items: center; gap: 1.2em;
     font-size: var(--fs-small); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); line-height: 1.4; white-space: nowrap;
 }
-.kpis-social::before, .kpis-social::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
+.kpis-social-label::before, .kpis-social-label::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
+.kpis-social-list .kpis-row + .kpis-row { box-shadow: inset 0 1px 0 var(--line); }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
-    .scene--kpis { --kpis-figure: clamp(2rem, min(10.2vw, 7vh), 6rem); }
-    .kpis-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; }
-    .kpis-targets { column-gap: clamp(16px, 5.6vw, 56px); max-height: calc(var(--kpis-figure) * 10.5); }
-    .kpis-target { padding: 10px 8px; }
+    .scene--kpis { --kpis-figure: clamp(2rem, min(10.4vw, 7vh), 6rem); --kpis-gap: clamp(10px, 1.6vh, 16px); }
+    .kpis-targets { max-height: calc(var(--kpis-figure) * 9.4); }
+    .kpis-target, .kpis-card { border-radius: var(--r-glass); }
+    .kpis-target { padding: 12px 10px; }
     .kpis-figure { filter: url(#kpis-outline-small); }
-    .kpis-label { font-size: clamp(.78rem, min(3.3vw, 2vh), 1.25rem); line-height: 1.55; }
+    .kpis-label { font-size: clamp(.8rem, min(3.4vw, 2vh), 1.25rem); line-height: 1.55; }
 
-    .kpis-team { align-content: space-evenly; row-gap: clamp(10px, 2.4vh, 28px); }
-    .kpis-count { font-size: calc(var(--kpis-figure) * 1.5); }
-    /* Every slot is two rows high here, so the names below stay level. */
-    .kpis-people { --kpis-slot-rows: 2; --kpis-pitch: clamp(13px, 4vw, 18px); --kpis-row: clamp(11px, 1.7vh, 15px); }
-    .kpis-people[data-people='18'] { --kpis-cols: 9; --kpis-rows: 2; }
-    .kpis-role { font-size: clamp(.88rem, min(3.7vw, 2.25vh), 1.3rem); flex-direction: column; gap: .5em; }
+    .kpis-team { --kpis-count: clamp(2rem, min(10vw, 5.6vh), 3.4rem); }
+    .kpis-row { padding: clamp(10px, 2vh, 20px) clamp(14px, 4.4vw, 24px); column-gap: clamp(12px, 3.6vw, 20px); }
+    .kpis-role { font-size: clamp(.95rem, min(4.3vw, 2.5vh), 1.35rem); }
 }
