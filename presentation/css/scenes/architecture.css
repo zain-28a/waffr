@@ -181,3 +181,14 @@
     .architecture-measures li { padding-block: 2px; }
     .architecture-measures p { line-height: 1.45; }
 }
+/* Shorter still: the title takes one line beside a smaller strip, and the list tightens. */
+@media (max-width: 820px) and (max-height: 700px) {
+    .architecture-layer--2 { row-gap: 6px; }
+    .architecture-security-head { gap: 2px; }
+    .architecture-security-head .h2 { font-size: min(var(--fs-h2), 4.5vw); white-space: nowrap; }
+    .architecture-layer--2 .architecture-hole { width: 92px; height: 34px; }
+    .architecture-measures li { padding-block: 1px; }
+    .architecture-measures h3 { font-size: var(--fs-small); line-height: 1.42; }
+    .architecture-measures .num { line-height: calc(var(--fs-small) * 1.42); }
+    .architecture-measures p { font-size: var(--fs-micro); line-height: 1.4; }
+}

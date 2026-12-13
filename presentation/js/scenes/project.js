@@ -5,15 +5,16 @@
    in Syria.
 
    Four beats on a pinned stage, told by the wallet itself. In the app
-   the wallet mascot's smile reflects the user's financial health, so
-   here the wallet acts the story out:
+   the wallet mascot's mouth reflects the user's financial health, so
+   here the wallet acts the story out (`mood`, the app's own poses):
 
-     0  what it is      the wallet turns to the text, at ease
-     1  the problem     it turns away, the smile goes flat, the light
-                        drops and its stitching comes undone
-                        (control over spending is being lost)
-     2  who it is for   it faces the reader again, re-sewn
-     3  how, and value  full smile, the card rises: clarity and control
+     0  what it is      the wallet turns to the text, smiling
+     1  the problem     it turns away and its mouth turns into the app's
+                        sad frown, the light drops and its stitching
+                        comes undone (control over spending is being lost)
+     2  how, and value  re-sewn, the widest smile, the card rises:
+                        clarity and control
+     3  who it is for   it faces the reader, still smiling
 
    The 84-stitch thread is the wallet's own stitched outline. A tight
    seam stands for control; the loose seam of beat 1 for losing it.
@@ -28,10 +29,10 @@ const FACT_ICONS = ['wifi-off', 'banknote', 'hard-drive'];
 /* The wallet's state on each beat. `scale` and `lift` are relative to the
    size the layout gives it; `light` is the strength of the spot behind it. */
 const MOODS = [
-    { smile: .82, card: 0, ry: .46, rx: .05, rz: -.02, scale: 1, lift: 0, light: .5, intensity: 1, vignette: .55, tone: 'sage', alpha: .42 },
-    { smile: .24, card: -.3, ry: -.42, rx: .17, rz: .05, scale: .9, lift: -.06, light: .14, intensity: .45, vignette: .85, tone: 'sage', alpha: .34 },
-    { smile: .92, card: 0, ry: .2, rx: .02, rz: 0, scale: .96, lift: 0, light: .42, intensity: .9, vignette: .55, tone: 'sage', alpha: .5 },
-    { smile: 1.1, card: 1, ry: .38, rx: -.03, rz: -.03, scale: 1.04, lift: .02, light: .62, intensity: 1.05, vignette: .5, tone: 'mint', alpha: .72 },
+    { mood: .85, card: 0, ry: .4, rx: .05, rz: -.02, scale: 1, lift: 0, light: .5, intensity: 1, vignette: .55, tone: 'sage', alpha: .42 },
+    { mood: 0, card: -.3, ry: -.36, rx: .15, rz: .05, scale: .92, lift: -.05, light: .14, intensity: .45, vignette: .85, tone: 'sage', alpha: .34 },
+    { mood: 1, card: 1, ry: .34, rx: -.03, rz: -.03, scale: 1.03, lift: .02, light: .62, intensity: 1.05, vignette: .5, tone: 'mint', alpha: .72 },
+    { mood: .9, card: .45, ry: .14, rx: .02, rz: 0, scale: .98, lift: 0, light: .5, intensity: .95, vignette: .55, tone: 'mint', alpha: .56 },
 ];
 
 /* A repeatable 0..1 value per stitch (no randomness between renders). */
@@ -60,7 +61,7 @@ function seam(size, mood, loose) {
     };
 }
 
-/* What follows a paragraph's first sentence. The three facts of beat 3 say
+/* What follows a paragraph's first sentence. The three facts of beat 2 say
    what the first sentence of `how` says; only the rest is shown beside them. */
 const afterFirstSentence = (text) => { const cut = text.indexOf('. '); return cut < 0 ? text : text.slice(cut + 2); };
 
@@ -87,8 +88,8 @@ export default {
         return `
         <div class="copy project-copy">
             <div class="project-kickers">
-                ${kickerRow(p.kicker, '0,1,3')}
-                ${kickerRow(p.audience.kicker, '2')}
+                ${kickerRow(p.kicker, '0,1,2')}
+                ${kickerRow(p.audience.kicker, '3')}
             </div>
             <div class="project-beats">
                 <div class="project-beat" data-only="0" data-in="none" data-stagger="0">
@@ -104,17 +105,17 @@ export default {
                 </div>
 
                 <div class="project-beat" data-only="2" data-in="none" data-stagger="0">
+                    <ul class="project-rows">${p.facts.map((item, i) => row(FACT_ICONS[i], item)).join('')}</ul>
+                    <p class="body project-detail" data-in="rise">${rich(afterFirstSentence(p.how))}</p>
+                    <p class="project-statement project-value" data-in="lines">${lines(p.short.value)}</p>
+                </div>
+
+                <div class="project-beat" data-only="3" data-in="none" data-stagger="0">
                     <p class="project-age" data-in="rise">
                         <span class="figure project-age-figure">${esc(age.value)}</span>
                         <span class="project-age-text"><b>${esc(age.unit)}</b><span>${esc(age.label)}</span></span>
                     </p>
                     <ul class="project-rows">${audience.map((item, i) => row(AUDIENCE_ICONS[i], item)).join('')}</ul>
-                </div>
-
-                <div class="project-beat" data-only="3" data-in="none" data-stagger="0">
-                    <ul class="project-rows">${p.facts.map((item, i) => row(FACT_ICONS[i], item)).join('')}</ul>
-                    <p class="body project-detail" data-in="rise">${rich(afterFirstSentence(p.how))}</p>
-                    <p class="project-statement project-value" data-in="lines">${lines(p.short.value)}</p>
                 </div>
             </div>
         </div>
@@ -139,7 +140,7 @@ export default {
                 intensity: mood.intensity, vignette: mood.vignette,
                 ...ctx.quiet('.project-copy', .6),
             },
-            wallet: { x, y, s: base * mood.scale, show: 1, stitch: 1, smile: mood.smile, card: mood.card, ...turn },
+            wallet: { x, y, s: base * mood.scale, show: 1, stitch: 1, smile: 1, mood: mood.mood, card: mood.card, ...turn },
             thread: {
                 key: `project-seam-${step}`,
                 layout: seam(base, mood, step === 1),
@@ -151,13 +152,15 @@ export default {
 
     enter: settle,
 
-    /* The wallet moves first; when the smile grows it arrives a moment later, with a small settle. */
+    /* The wallet moves first; when its mood lifts, the smile arrives a moment
+       later with a small settle (the mouth stays whole: only its pose changes).
+       A falling mood simply follows the pose. */
     onStep(ctx, { step, prev, immediate }) {
         settle(ctx);
         const stage = ctx.stage;
-        if (!stage || immediate || ctx.reduced || MOODS[step].smile <= MOODS[prev].smile) return;
-        const { smile, card } = MOODS[step];
-        ctx.gsap.to(stage.wallet.state, { smile, duration: .7, delay: .4, ease: 'back.out(2.2)', overwrite: 'auto' });
+        if (!stage || immediate || ctx.reduced) return;
+        const { mood, card } = MOODS[step];
+        if (mood > MOODS[prev].mood) ctx.gsap.to(stage.wallet.state, { mood, duration: .8, delay: .35, ease: 'back.out(1.8)', overwrite: 'auto' });
         if (card > MOODS[prev].card) ctx.gsap.to(stage.wallet.state, { card, duration: .9, delay: .2, ease: 'back.out(1.6)', overwrite: 'auto' });
     },
 };

@@ -4,18 +4,19 @@
    One idea: the 2027 public launch is a plan. Nothing here has been
    carried out yet, and nothing here may look as if it had.
 
-   The thread changes state. The days of the development phase pack
-   tightly into a short, solid run (filled = done), and from its end
-   the thread goes on as loose HOLLOW stitches (outline = planned),
-   rising gently toward an outlined "2027" (the last stage's own phase
-   label, there from the first step). Three dashed rings on the way
-   carry the plan's three stages; each step brings the next stage's
-   text and lights the path up to its ring. Hollow stitches are never
-   filled: only their light changes.
+   The thread turns into one thin, quiet line. The development phase
+   is a short solid hairline that ends in a small filled point (done),
+   and from that point the line goes on as fine, faint dashes
+   (planned), rising gently toward an outlined "2027" (the last
+   stage's own phase label, there from the first step). Three small
+   outlined markers on the way carry the plan's three stages; each
+   step brings the next stage's text and lets a little more light
+   into the dashes up to its marker. Nothing planned is ever drawn
+   solid or filled: only its light changes.
 
-   CSS places the past run and the three rings (a rising line on wide
+   CSS places the past run and the three markers (a rising line on wide
    screens, a column on narrow ones); the pose reads those positions
-   back and routes the stitches through them.
+   back and routes the dashes through them.
 
    The outlined 2027 is drawn by a small SVG filter (the glyph minus
    its eroded core) instead of a text stroke: Outfit's variable glyphs
@@ -27,6 +28,9 @@ import { icon } from '../icons.js';
 
 const TOTAL = 84;
 const SAMPLES = 24;                     // curve samples between two anchors
+const FIRST = 2;                        // stitch 0 is the past hairline, stitch 1 its end point
+const PITCH = 13;                       // px from one planned dash to the next
+const MARGIN = 9;                       // px kept clear around a marker
 const STAGE_ICONS = ['megaphone', 'eye', 'rocket'];
 
 /* Viewport positions (px) of what the thread connects. */
@@ -115,10 +119,9 @@ export default {
             ${kicker(f.kicker)}
             <h2 class="h1" data-in="lines">${lines(f.headline)}</h2>
             <p class="lead next-lead" data-in="rise">${rich(f.lead)}</p>
-            <p class="tag tag--future next-badge" data-in="fade">${icon('circle-dashed')}${esc(f.badge)}</p>
         </div>
         <div class="next-field">
-            <svg class="next-fallback no-webgl-only" aria-hidden="true"><path class="next-fallback-past"/><path class="next-fallback-plan"/></svg>
+            <svg class="next-fallback no-webgl-only" aria-hidden="true"><path class="next-fallback-past"/><circle class="next-fallback-point" r="3.5"/><path class="next-fallback-plan"/></svg>
             <div class="next-past">
                 <span class="next-past-line"></span>
                 <p class="next-past-label" data-in="fade"><b>${esc(end.note)}</b><span>${rich(`${end.day} ${end.month} ${end.year}`)}</span></p>
@@ -128,7 +131,7 @@ export default {
     },
 
     setup(ctx) {
-        ctx.done = TOTAL;
+        ctx.marks = 0;
         ctx.pastLine = ctx.$('.next-past-line');
         ctx.rings = ctx.$$('.next-anchor');
     },
@@ -139,28 +142,30 @@ export default {
         const unit = view.h / window.innerHeight;                      // world units per CSS pixel
         const world = (p) => ({ x: (p.x / window.innerWidth - .5) * view.w, y: (.5 - p.y / window.innerHeight) * view.h });
 
-        /* Fewer, longer hollow stitches on narrow screens, so their outline stays open. */
-        const planned = ctx.compact ? 6 : 24;
-        const done = ctx.done = TOTAL - planned;
+        /* As many fine dashes as the open route holds at an even pitch; the
+           thread's other stitches are put away at the end of the route. */
         const path = route(past.from, [past.to, ...rings]);
-        const stretches = openStretches(path, rings, 7);
+        const stretches = openStretches(path, rings, MARGIN);
         const open = stretches.reduce((sum, [a, b]) => sum + b - a, 0);
-        const pitch = open / planned;
-        const frontier = path.reached[step + 1];                       // the plan is lit up to this step's ring
+        const marks = ctx.marks = Math.max(1, Math.min(TOTAL - FIRST, Math.round(open / PITCH)));
+        const pitch = open / marks;
+        const frontier = path.reached[step + 1];                       // the plan is lit up to this step's marker
+        const end = world(path.at(path.length));
 
         const layout = (i) => {
-            if (i < done) {
-                /* Done: the days of the phase, packed side by side into one solid run. */
-                const t = (i + .5) / done;
-                const p = world({ x: past.from.x + (past.to.x - past.from.x) * t, y: past.from.y + (past.to.y - past.from.y) * t });
-                const run = Math.hypot(past.to.x - past.from.x, past.to.y - past.from.y) / done;
-                return { ...p, rot: horizontal ? Math.PI / 2 : 0, len: past.across * unit, thick: Math.max(run * .56, .7) * unit, tone: 'sage', alpha: 1 };
+            /* Done: the development phase, one short solid hairline and the point it ends on. */
+            if (i === 0) {
+                const mid = world({ x: (past.from.x + past.to.x) / 2, y: (past.from.y + past.to.y) / 2 });
+                return { ...mid, rot: horizontal ? 0 : Math.PI / 2, len: Math.hypot(past.to.x - past.from.x, past.to.y - past.from.y) * unit, thick: 2 * unit, tone: 'sage', alpha: .9 };
             }
-            /* Planned: outline stitches along the route, skipping the rings. Never filled. */
-            let s = (i - done + .5) * pitch;
+            if (i === 1) return { ...world(past.to), len: 7 * unit, thick: 7 * unit, tone: 'sage', alpha: 1 };
+            /* Planned: fine dashes along the route, skipping the markers. Faint, never solid. */
+            const j = i - FIRST;
+            if (j >= marks) return { ...end, len: 0, thick: 1.8 * unit, tone: 'mint', alpha: 0 };
+            let s = (j + .5) * pitch;
             for (const [a, b] of stretches) { if (s <= b - a) { s += a; break; } s -= b - a; }
             const q = path.at(s);
-            return { ...world(q), rot: -q.angle, len: pitch * .66 * unit, thick: Math.max(pitch * .34, ctx.compact ? 6.5 : 8.5) * unit, tone: 'mint', hollow: 1, alpha: s <= frontier ? .95 : .34 };
+            return { ...world(q), rot: -q.angle, len: pitch * .5 * unit, thick: 1.8 * unit, tone: 'mint', alpha: s <= frontier ? .62 : .24 };
         };
 
         const ring = rings[step];
@@ -172,36 +177,39 @@ export default {
                 spotR: year ? .38 : .3, spotA: year ? .38 : .28, vignette: .6,
                 ...ctx.quiet('.next-copy', .5),
             },
-            thread: { key: `next-${step}-${planned}`, layout, sew: { duration: 1.4, spread: .6, order: 'start' } },
+            thread: { key: `next-${step}-${marks}`, layout, sew: { duration: 1.4, spread: .6, order: 'start' } },
             cam: { parallax: .2 },
         };
     },
 
-    /* Without WebGL the same route is drawn as an SVG: a solid run, then a dashed line. */
+    /* Without WebGL the same route is drawn as an SVG: a solid hairline, its end point, then fine dashes. */
     drawFallback(ctx) {
         const svg = ctx.$('.next-fallback');
         const box = svg.getBoundingClientRect();
         const { past, rings } = anchors(ctx);
         const local = (p) => `${(p.x - box.left).toFixed(1)} ${(p.y - box.top).toFixed(1)}`;
         const path = route(past.from, [past.to, ...rings]);
-        const plan = openStretches(path, rings, 7).map(([a, b]) => {
+        const plan = openStretches(path, rings, MARGIN).map(([a, b]) => {
             const steps = Math.max(2, Math.round((b - a) / 12));
             return Array.from({ length: steps + 1 }, (_, j) => `${j ? 'L' : 'M'}${local(path.at(a + (b - a) * j / steps))}`).join('');
         }).join('');
         svg.querySelector('.next-fallback-past').setAttribute('d', `M${local(past.from)}L${local(past.to)}`);
+        const point = svg.querySelector('.next-fallback-point');
+        point.setAttribute('cx', (past.to.x - box.left).toFixed(1));
+        point.setAttribute('cy', (past.to.y - box.top).toFixed(1));
         svg.querySelector('.next-fallback-plan').setAttribute('d', plan);
     },
 
     enter(ctx) {
         if (!ctx.stage) { this.drawFallback(ctx); return; }
         if (ctx.reduced) return;
-        /* A soft light runs along the plan toward 2027. Only brightness moves:
-           the stitches stay hollow. */
-        ctx.stage.thread.animate = (i, stitch, time, n) => {
-            if (i < ctx.done) return;
-            const head = (time * .22 % 1.6) * (n - ctx.done + 10) - 5;
-            const k = Math.max(0, 1 - Math.abs(i - ctx.done - head) / 4);
-            if (k) stitch.alpha = Math.min(1, stitch.alpha + k * .5);
+        /* A soft light runs along the plan toward 2027. Only brightness moves. */
+        ctx.stage.thread.animate = (i, stitch, time) => {
+            const j = i - FIRST;
+            if (j < 0 || j >= ctx.marks) return;
+            const head = (time * .2 % 1.6) * (ctx.marks + 12) - 6;
+            const k = Math.max(0, 1 - Math.abs(j - head) / 5);
+            if (k) stitch.alpha = Math.min(1, stitch.alpha + k * .3);
         };
     },
 
