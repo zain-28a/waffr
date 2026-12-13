@@ -1,0 +1,48 @@
+/* Scene 13 · Closing: the wallet inside the finished ring, the slogan as
+   the last line, and a quiet credits row (no controls: the dock navigates). Mirrors the opening's layout
+   (stage above, words below) with the emphasis reversed. */
+.scene--closing {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    justify-items: center; text-align: center;
+    row-gap: clamp(12px, 2.6vh, 30px);
+    padding-top: calc(clamp(48px, 9vh, 100px) + env(safe-area-inset-top, 0px));
+}
+.closing-stage { display: grid; place-items: center; }
+
+/* No WebGL: the logo stands in for the wallet, inside a drawn ring. */
+.closing-standin { position: absolute; inset: 0; }
+.closing-standin-ring {
+    position: absolute; inset: 0; margin: auto; height: min(96%, 74vw); aspect-ratio: 1;
+    display: grid; place-items: center;
+    border: 3px dashed var(--mint); border-radius: 26%;
+}
+.closing-standin-ring img { width: 66%; height: auto; }
+
+/* ---------- The last line ---------- */
+.closing-title { display: grid; justify-items: center; gap: clamp(4px, 1vh, 12px); }
+.closing-slogan { font-size: calc(var(--fs-display) * 1.08); line-height: 1.3; color: var(--text); white-space: nowrap; }
+.closing-names { display: inline-flex; align-items: center; gap: .7em; direction: ltr; line-height: 1.5; font-size: clamp(1.15rem, min(2vw, 3.4vh), 1.9rem); }
+.closing-latin { font-family: 'Outfit', sans-serif; font-weight: 700; letter-spacing: .22em; margin-inline-end: -.22em; color: var(--text); }
+.closing-arabic { font-family: var(--font-ar); font-weight: 800; color: var(--accent); font-size: 1.12em; }
+.closing-names i { width: .3em; height: .3em; border-radius: 50%; background: var(--mint); margin-inline-start: .22em; }
+
+/* ---------- Credits: author · partners · rights ---------- */
+.closing-credits {
+    width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+    column-gap: clamp(16px, 3vw, 48px);
+    padding-top: clamp(10px, 2vh, 22px); border-top: 1px solid var(--line);
+}
+/* The partners' lockup from the report: two marks set apart, light on the dark page. */
+.closing-partners {
+    grid-column: 2; grid-row: 1;
+    height: clamp(40px, 6.6vh, 62px); width: auto; max-width: 100%;
+}
+.closing-credit { grid-column: 1; grid-row: 1; justify-self: start; font-size: var(--fs-small); font-weight: 500; line-height: 1.5; color: var(--text); }
+.closing-rights { grid-column: 3; grid-row: 1; justify-self: end; font-size: var(--fs-micro); letter-spacing: .14em; line-height: 1.5; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .closing-credits { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: clamp(4px, .8vh, 8px); }
+    .closing-partners, .closing-credit, .closing-rights { grid-column: 1; grid-row: auto; justify-self: center; }
+    .closing-partners { width: min(100%, 330px, 46vh); height: auto; margin-bottom: clamp(6px, 1.2vh, 12px); }
+    .closing-rights { letter-spacing: .1em; }
+}
