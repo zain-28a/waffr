@@ -27,10 +27,6 @@ function mountGlass() {
     const nav = $('.nav');
     // Liquid preset: refraction carries the effect; a thin dark tint keeps the links readable
     if (nav) glass.push(createLiquidGlass(nav, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.24, blur: 1.2, refraction: 64, thickness: 24, specular: 1, chroma: 0.08, saturation: 1.6, lift: false }));
-    const top = $('.to-top');
-    if (top) glass.push(createLiquidGlass(top, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.12, refraction: 52, thickness: 22, specular: 1, chroma: 0.08, saturation: 1.6 }));
-    const chip = $('.hero-chip');
-    if (chip) glass.push(createLiquidGlass(chip, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.16, refraction: 58, thickness: 21, specular: 1, chroma: 0.08, saturation: 1.6, lift: false }));
     $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { ...domOpts, preset: 'liquid', tint: '255 255 255', opacity: 0.03, refraction: 50, thickness: 19, specular: 1, chroma: 0.08, saturation: 1.6, lift: false })));
 }
 try { mountGlass(); } catch (err) { console.warn('[report] glass unavailable, CSS fallback kept', err); }
@@ -84,8 +80,6 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
 });
 
-const toTop = $('.to-top');
-toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }));
 
 /* ---------- Timeline progress ---------- */
 const timeline = $('[data-timeline]');
@@ -104,7 +98,6 @@ function onScroll() {
         ticking = false;
         const y = scrollY;
         const vh = innerHeight;
-        toTop.classList.toggle('show', y > vh * 0.9);
 
         // Active section: the last one whose top has passed 35% of the viewport
         let active = null;
