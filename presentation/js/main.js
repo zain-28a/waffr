@@ -72,6 +72,7 @@ async function boot() {
     director.mount();
     const chrome = new Chrome(director, content.scenes);
     const glassModes = chrome.applyGlass();
+    chrome.applySceneGlass($('#deck'));
 
     /* The rest of the screenshots load in the background. */
     if (stage) {

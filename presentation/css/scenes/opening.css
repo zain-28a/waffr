@@ -4,6 +4,7 @@
     justify-items: center; text-align: center;
     row-gap: clamp(10px, 2.2vh, 26px);
     padding-top: calc(clamp(40px, 8vh, 96px) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--pad-bottom) + clamp(18px, 3.4vh, 34px) + env(safe-area-inset-bottom, 0px));   /* room for the first-visit hint */
 }
 .opening-stage { display: grid; place-items: center; }
 .opening-logo { width: min(60vw, 40vh); height: auto; }
