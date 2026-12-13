@@ -86,8 +86,11 @@ npx esbuild three.entry.js --bundle --format=esm --minify --outfile=three.min.js
 - `js/content.js` is the only place facts live. Scenes lay them out; they
   never add a number, a date or a claim.
 - The vision and the four mission statements are official wording.
-- Scene 11 is a plan and scene 12 holds targets: both use the hollow grammar
-  and say so in words.
+- Scene 11 is a plan (faint dashes and an outlined 2027, with the report's own
+  "not carried out yet" sentence); scene 12's targets are outlined figures, never
+  filled and never counted up.
+- The team list follows the report's web edition (Project Director, Project
+  Manager / Developer, Data Manager, then the Social Media Team).
 - Screenshots are the report's own (demo data), 640×1385.
 - The name is **WAFFR** / **وفّر**.
 

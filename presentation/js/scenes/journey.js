@@ -64,7 +64,7 @@ export default {
             </p>
         </div>
         ${dateBlock(j.end, 'end')}
-        <ol class="journey-track">${months}</ol>`;
+        <ol class="journey-track" aria-label="${weeks} ${esc(j.duration.weeksUnit)}">${months}</ol>`;
     },
 
     setup(ctx) {

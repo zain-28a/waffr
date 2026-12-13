@@ -367,6 +367,7 @@ export const team = {
     roles: [
         { count: 1, role: 'Project Director' },
         { count: 1, role: 'Project Manager / Developer' },
+        { count: 1, role: 'Data Manager' },
     ],
     social: {
         label: 'Social Media Team',
