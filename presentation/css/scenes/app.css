@@ -22,13 +22,16 @@
 .scene--app .app-count--mode > .icon { width: clamp(1.5rem, min(2.5vw, 4.4vh), 2.5rem); height: auto; aspect-ratio: 1; align-self: center; color: var(--mint); stroke-width: 1.4; }
 .scene--app .app-count--mode .en { align-self: center; }
 
-/* The six screens and light mode as one quiet selector: capsule keys, the current one marked. */
+/* The screens and light mode as one quiet selector, in the order of the steps: the dark
+   screens, a hairline, then light mode and whatever exists in light alone. Capsule keys,
+   the current one marked. */
 .scene--app .app-list {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%;
     padding: 5px; border-radius: var(--r-glass);
     background: rgb(28 30 29 / .5); box-shadow: inset 0 0 0 1px var(--line);
 }
-.scene--app .app-list-mode { grid-column: 1 / -1; padding-top: 4px; border-top: 1px solid var(--line); }
+.scene--app .app-list-rule { grid-column: 1 / -1; height: 1px; margin: 1px 8px; background: var(--line); }
+.scene--app .app-list-mode:last-child { grid-column: 1 / -1; }
 .scene--app .app-list button {
     display: flex; align-items: center; gap: .6em; width: 100%; min-height: clamp(32px, 4.3vh, 40px); padding: 0 .8em;
     border-radius: var(--r-chip); white-space: nowrap;
@@ -44,7 +47,7 @@
 }
 .scene--app .app-list button[aria-current='true'] .num,
 .scene--app .app-list button[aria-current='true'] .icon { color: var(--mint); opacity: 1; }
-.scene--app .app-list-mode button { justify-content: center; }
+.scene--app .app-list-mode:last-child button { justify-content: center; }
 
 .scene--app .app-note { white-space: normal; }
 
@@ -92,7 +95,8 @@
     .scene--app .app-mode { align-self: auto; padding-inline-start: 0; border-inline-start: 0; font-size: max(var(--fs-micro), .72rem); line-height: 1.2; }
     .scene--app .app-title .lead { grid-area: 2 / 1 / 3 / -1; line-height: 1.6; }
     .scene--app .app-list { grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: var(--r-pill); }
-    .scene--app .app-list-mode { grid-column: auto; padding-top: 0; border-top: 0; }
+    .scene--app .app-list-rule { display: none; }
+    .scene--app .app-list-mode:last-child { grid-column: auto; }
     .scene--app .app-list-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .scene--app .app-list button { justify-content: center; padding: 0; min-height: clamp(30px, 9vh, 38px); border-radius: var(--r-pill); }
     .scene--app .app-list button .num { font-size: 1em; }
