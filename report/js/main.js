@@ -18,13 +18,13 @@ const glass = [];
 function mountGlass() {
     const dark = '28 30 29';
     const nav = $('.nav');
-    // Text-bearing glass uses the frosted treatment (VISUAL_IDENTITY section 05)
-    if (nav) glass.push(createLiquidGlass(nav, { preset: 'frosted', tint: dark, opacity: 0.42, refraction: 22, thickness: 16, lift: false }));
+    // Liquid preset: refraction carries the effect; a thin dark tint keeps the links readable
+    if (nav) glass.push(createLiquidGlass(nav, { preset: 'liquid', tint: dark, opacity: 0.32, blur: 2, refraction: 40, thickness: 20, lift: false }));
     const top = $('.to-top');
-    if (top) glass.push(createLiquidGlass(top, { preset: 'liquid', tint: dark, opacity: 0.3, refraction: 22, thickness: 14 }));
+    if (top) glass.push(createLiquidGlass(top, { preset: 'liquid', tint: dark, opacity: 0.16, refraction: 30, thickness: 16 }));
     const chip = $('.hero-chip');
-    if (chip) glass.push(createLiquidGlass(chip, { preset: 'frosted', tint: dark, opacity: 0.34, refraction: 16, thickness: 12, lift: false }));
-    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { preset: 'frosted', tint: '255 255 255', opacity: 0.06, refraction: 14, thickness: 12, lift: false })));
+    if (chip) glass.push(createLiquidGlass(chip, { preset: 'liquid', tint: dark, opacity: 0.2, refraction: 34, thickness: 16, lift: false }));
+    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { preset: 'liquid', tint: '255 255 255', opacity: 0.04, refraction: 30, thickness: 14, lift: false })));
 }
 try { mountGlass(); } catch (err) { console.warn('[report] glass unavailable, CSS fallback kept', err); }
 
@@ -77,7 +77,6 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
 });
 
-const navProgress = $('.nav-progress span');
 const toTop = $('.to-top');
 toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }));
 
@@ -98,8 +97,6 @@ function onScroll() {
         ticking = false;
         const y = scrollY;
         const vh = innerHeight;
-        const max = document.documentElement.scrollHeight - vh;
-        navProgress.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
         toTop.classList.toggle('show', y > vh * 0.9);
 
         // Active section: the last one whose top has passed 35% of the viewport
@@ -124,7 +121,13 @@ function onScroll() {
         });
 
         if (!reduceMotion.matches) {
-            ambs.forEach((a, i) => a.style.setProperty('--y', `${(y * (0.06 + i * 0.04)).toFixed(1)}px`));
+            ambs.forEach((a, i) => {
+                const t = y / vh;
+                const ph = i * 1.9;
+                a.style.setProperty('--ax', `${(Math.sin(t * 0.9 + ph) * 16).toFixed(2)}vw`);
+                a.style.setProperty('--ay', `${(Math.cos(t * 0.7 + ph) * 18).toFixed(2)}vh`);
+                a.style.setProperty('--as', (1 + Math.sin(t * 1.3 + ph) * 0.18).toFixed(3));
+            });
             parallaxEls.forEach((el) => {
                 const k = Number(el.dataset.parallax) || 0.05;
                 const br = el.getBoundingClientRect();
@@ -188,17 +191,6 @@ function setupSeg(seg, onChange) {
 }
 document.fonts?.ready.then(() => $$('.seg').forEach(placeThumb));
 
-/* ---------- Features filter ---------- */
-const featSeg = $('[data-seg="features"]');
-const groups = $$('.fgroup');
-setupSeg(featSeg, (btn) => {
-    const f = btn.dataset.filter;
-    groups.forEach((g) => {
-        const match = f === 'all' || g.dataset.net === f;
-        g.classList.toggle('is-dim', !match);
-        g.setAttribute('aria-hidden', String(!match));
-    });
-});
 
 /* ---------- Screen showcase ---------- */
 const showcase = $('#showcase');
@@ -278,3 +270,16 @@ stage.addEventListener('pointerup', (e) => {
         img.src = `img/screens/${m}_${b.dataset.screen}.webp`;
     }));
 });
+
+/* ---------- Card hover: pointer-following light ---------- */
+const hovSel = '.fact, .ach-card, .mission, .aud, .fgroup li, .fgroup header, .dcard, .type, .tcard, .node, .security li, .kpi, .role, .step, .ux li, .sw, .partner';
+$$(hovSel).forEach((el) => el.classList.add('hov'));
+if (finePointer.matches) {
+    document.addEventListener('pointermove', (e) => {
+        const el = e.target.closest?.('.hov');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+        el.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+    }, { passive: true });
+}
