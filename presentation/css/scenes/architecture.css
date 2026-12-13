@@ -121,6 +121,12 @@
     display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-content: start; column-gap: .5em;
     padding-block: clamp(7px, 1.5vh, 16px); border-top: 1px solid var(--line); min-height: 13vh;
 }
+/* A fit factor (set by the scene when the list would pass its track) scales the list's type. */
+.architecture-measures { --arch-s: var(--fs-small); --arch-m: var(--fs-micro); --arch-b: var(--fs-body); --arch-h: var(--fs-h3); }
+.architecture-measures li {
+    --fs-small: calc(var(--arch-s) * var(--arch-fit, 1)); --fs-micro: calc(var(--arch-m) * var(--arch-fit, 1));
+    --fs-body: calc(var(--arch-b) * var(--arch-fit, 1)); --fs-h3: calc(var(--arch-h) * var(--arch-fit, 1));
+}
 .architecture-measures .num { grid-row: 1 / span 2; font-size: var(--fs-small); font-weight: 600; color: var(--mint); line-height: calc(var(--fs-h3) * 1.45); }
 .architecture-measures h3 { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; line-height: 1.45; }
 .architecture-measures p { font-size: var(--fs-body); line-height: 1.65; color: var(--muted); text-wrap: pretty; }
