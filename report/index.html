@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>وفّر · تقرير إنجاز المشروع</title>
+    <meta name="description" content="وفّر: تطبيق عربي لإدارة المال الشخصي، موجّه للمستخدم السوري. تقرير إنجاز مرحلة التطوير من 6 أيلول إلى 28 تشرين الثاني 2026.">
+    <meta name="theme-color" content="#0F1010">
+    <meta name="color-scheme" content="dark">
+    <link rel="alternate" hreflang="en" href="en.html">
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="preload" href="fonts/Tajawal-Medium.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/Outfit-Variable.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+    <!-- Lucide outline icons (lucide.dev, ISC) -->
+    <svg class="icons" aria-hidden="true" focusable="false">
+        <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+        <symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+        <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+        <symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+        <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+        <symbol id="i-file-check" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+        <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+        <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+        <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+        <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+        <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></symbol>
+        <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol>
+        <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+        <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+        <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+        <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
+        <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-arrows" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+        <symbol id="i-trending" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    </svg>
+
+    <a class="skip" href="#overview">تخطَّ إلى المحتوى</a>
+
+    <!-- Ambient light: three soft fields that drift with the scroll -->
+    <div class="ambient" aria-hidden="true">
+        <i class="amb amb-1"></i><i class="amb amb-2"></i><i class="amb amb-3"></i><i class="amb amb-4"></i>
+    </div>
+
+    <!-- Floating navigation (liquid glass) -->
+    <header class="nav-wrap">
+        <nav class="nav glass-host" aria-label="أقسام الصفحة">
+            <a class="nav-brand" href="#top" aria-label="وفّر، العودة إلى الأعلى">
+                <img src="img/logo.webp" alt="" width="30" height="30">
+                <span class="en">WAFFR</span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#overview">لمحة</a></li>
+                <li><a href="#achievements">الإنجازات</a></li>
+                <li><a href="#vision">الرؤية</a></li>
+                <li><a href="#features">المزايا</a></li>
+                <li><a href="#design">التصميم</a></li>
+                <li><a href="#tech">التقنية</a></li>
+                <li><a href="#timeline">الجدول الزمني</a></li>
+                <li><a href="#kpis" class="en">KPIs</a></li>
+                <li><a href="#team">الفريق</a></li>
+            </ul>
+            <a class="nav-lang" href="en.html" hreflang="en" lang="en" data-lang-switch aria-label="English">EN</a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="القائمة">
+                <svg class="i i-open"><use href="#i-menu"/></svg>
+                <svg class="i i-close"><use href="#i-x"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <main id="top">
+        <!-- =================== Hero =================== -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="wrap hero-grid">
+                <div class="hero-copy">
+                    <img class="hero-logo rise" style="--d:0" src="img/logo.webp" alt="شعار وفّر" width="120" height="120">
+                    <p class="hero-kicker en rise" style="--d:1">WAFFR</p>
+                    <h1 id="hero-title" class="hero-title rise" style="--d:2">وفّر</h1>
+                    <p class="hero-slogan rise" style="--d:3">كل ليرة.. <span class="mint">بتفرق</span></p>
+                    <p class="hero-doc rise" style="--d:4">تقرير إنجاز المشروع</p>
+                    <p class="hero-chip rise" style="--d:5">
+                        <svg class="i"><use href="#i-calendar"/></svg>
+                        <span>مرحلة التطوير · من 6 أيلول إلى 28 تشرين الثاني 2026</span>
+                    </p>
+                </div>
+                <div class="hero-stage" aria-hidden="true">
+                    <div class="hero-phones" data-tilt>
+                        <div class="phone phone-back"><img src="img/screens/l_home.webp" alt="" width="560" height="1212"></div>
+                        <div class="phone phone-front"><img src="img/screens/d_home.webp" alt="" width="560" height="1212"></div>
+                    </div>
+                </div>
+            </div>
+            <a class="scroll-cue" href="#overview" aria-label="انتقل إلى لمحة عن المشروع"><span></span></a>
+        </section>
+
+        <!-- =================== 01 Overview =================== -->
+        <section class="sec" id="overview" aria-labelledby="h-overview">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">1</span>
+                    <h2 id="h-overview"><span>لمحة عن المشروع</span><span class="en" lang="en">Project Overview</span></h2>
+                </header>
+                <div class="overview">
+                    <div class="overview-text">
+                        <p class="display reveal">تطبيق مالي شخصي <span class="mint">مصمَّم للحياة اليومية في سوريا</span></p>
+                        <p class="reveal">وفّر تطبيق عربي للهاتف المحمول لإدارة المال الشخصي، موجّه للمستخدم السوري. يحوّل إدارة المصروف إلى عادة يومية قصيرة وهادئة: يسجّل المستخدم دخله ومصاريفه خلال ثوانٍ، ويعرف كم بقي من رصيده في الفترة الحالية، ويخطط لالتزاماته المتكررة، ويدّخر نحو أهداف واضحة.</p>
+                        <p class="reveal">يستجيب التطبيق لواقع يومي يكون فيه الدخل محدوداً والأسعار متغيرة بسرعة، ويسهل فيه فقدان السيطرة على المصروف. فبدلاً من الاعتماد على الذاكرة، يرى المستخدم بدقة أين يذهب ماله، ويتلقى تذكيرات في الوقت المناسب قبل استحقاق التزاماته، ويحصل على ملاحظات واضحة عن صرفه وتوفيره تُولَّد بالكامل على جهازه.</p>
+                        <p class="reveal">يعمل وفّر بالكامل دون إنترنت، ويعتمد الليرة السورية افتراضياً إلى جانب 19 عملة أخرى، ويحفظ البيانات الشخصية على الهاتف أولاً. وعند إنشاء حساب تُضاف مزامنة آمنة بين الأجهزة ونشرة أخبار اقتصادية من مصادر سورية رسمية. والنتيجة أداة عملية تمنح الفرد وضوحاً وتحكماً وثقة بشؤونه المالية.</p>
+                    </div>
+                    <ul class="facts">
+                        <li class="fact reveal" style="--i:0">
+                            <svg class="i"><use href="#i-calendar"/></svg>
+                            <span class="fact-label">تاريخ البدء</span>
+                            <strong class="fact-value"><span class="num" data-count="6">6</span> أيلول <span class="num">2026</span></strong>
+                            <span class="fact-note">انطلاق المشروع</span>
+                        </li>
+                        <li class="fact reveal" style="--i:1">
+                            <svg class="i"><use href="#i-calendar-check"/></svg>
+                            <span class="fact-label">تاريخ الانتهاء</span>
+                            <strong class="fact-value"><span class="num" data-count="28">28</span> تشرين الثاني <span class="num">2026</span></strong>
+                            <span class="fact-note">اختتام مرحلة التطوير</span>
+                        </li>
+                        <li class="fact fact-accent reveal" style="--i:2">
+                            <svg class="i"><use href="#i-hourglass"/></svg>
+                            <span class="fact-label">المدة الفعلية</span>
+                            <strong class="fact-value"><span class="num" data-count="12">12</span> أسبوعاً</strong>
+                            <span class="fact-note"><span class="num" data-count="84">84</span> يوماً</span>
+                            <span class="weeks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== 02 Achievements =================== -->
+        <section class="sec" id="achievements" aria-labelledby="h-ach">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">2</span>
+                    <h2 id="h-ach"><span>إنجازات المشروع</span><span class="en" lang="en">Project Achievements</span></h2>
+                </header>
+                <p class="display reveal">ثلاثة إنجازات <span class="mint">في مرحلة التطوير</span></p>
+                <p class="lead reveal">اختُتمت مرحلة التطوير بمنتج يعمل، وحملة إعلانية جاهزة للانطلاق، ودراسة جدوى مكتملة.</p>
+                <ol class="ach">
+                    <li class="ach-card ach-main reveal" style="--i:0">
+                        <span class="ach-num en">1</span>
+                        <svg class="i ach-icon"><use href="#i-smartphone"/></svg>
+                        <h3>تطوير منتج قابل للتسويق وذي قيمة (<span class="en">MVP</span>)</h3>
+                        <p>طُوّر وفّر ليصبح تطبيقاً متكاملاً يعمل: إدارة مالية دون إنترنت، والتزامات متكررة، وأهداف ادخار، وتقارير تفاعلية، وتحليل ذكي على الجهاز، وأدوات للشاشة الرئيسية، ومزامنة سحابية، وخادم محصَّن أمنياً، ضمن واجهة عربية متقنة بوضعين فاتح وداكن.</p>
+                    </li>
+                    <li class="ach-card reveal" style="--i:1">
+                        <span class="ach-num en">2</span>
+                        <svg class="i ach-icon"><use href="#i-megaphone"/></svg>
+                        <h3>تطوير الحملة الإعلانية وتجهيزها</h3>
+                        <p>بالتوازي مع المنتج، طُوّرت الحملة الإعلانية وجُهّزت بالكامل بتاريخ 15 تشرين الثاني 2026: منشورات ومقاطع فيديو قصيرة للسوشال ميديا كُتبت وأُنتجت بهوية وفّر البصرية، وعُرضت معاً في صفحة مخصصة للحملة.</p>
+                    </li>
+                    <li class="ach-card reveal" style="--i:2">
+                        <span class="ach-num en">3</span>
+                        <svg class="i ach-icon"><use href="#i-file-check"/></svg>
+                        <h3>دراسة جدوى اقتصادية</h3>
+                        <p>أُعدّت دراسة جدوى للمشروع في تشرين الأول 2026، حدّدت المشكلة التي يعالجها وفّر والحل المقترح، ثم قيّمت جدواه المادية والاجتماعية والقانونية والفنية.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- =================== 03 Vision & Mission =================== -->
+        <section class="sec" id="vision" aria-labelledby="h-vision">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">3</span>
+                    <h2 id="h-vision"><span>الرؤية والرسالة</span><span class="en" lang="en">Vision &amp; Mission</span></h2>
+                </header>
+                <figure class="vision reveal" data-parallax="0.04">
+                    <span class="stitch" aria-hidden="true"></span>
+                    <span class="vision-label"><svg class="i"><use href="#i-eye"/></svg>رؤيتنا <span class="en" lang="en">Our vision</span></span>
+                    <blockquote>أن يجعل وَفِّر إدارة المصروف في كل بيت سوري أمراً تلقائياً، لا حملاً ذهنياً ونفسياً يومياً.</blockquote>
+                </figure>
+                <h3 class="sub-label reveal"><svg class="i"><use href="#i-flag"/></svg>رسالتنا <span class="en" lang="en">Our mission</span></h3>
+                <ol class="missions">
+                    <li class="mission reveal" style="--i:0"><span class="en">1</span><p>منح المستخدمين القدرة على فهم ومتابعة وإدارة مصاريفهم بسهولة عبر واجهة وأدوات واضحة.</p></li>
+                    <li class="mission reveal" style="--i:1"><span class="en">2</span><p>ترسيخ ثقافة الادخار والتخطيط المالي في مجتمعنا، وتعزيز المرونة تجاه التحديات الاقتصادية.</p></li>
+                    <li class="mission reveal" style="--i:2"><span class="en">3</span><p>ربط الفرد بشكل مباشر بالوضع الاقتصادي (أسعار وأخبار)، مما يزيد الوعي ويعزز اتخاذ قرارات ذكية.</p></li>
+                    <li class="mission reveal" style="--i:3"><span class="en">4</span><p>خلق وسيلة مساعدة للأفراد مصممة خصيصاً للواقع المحلي، تراعي خصوصيته الاقتصادية.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- =================== 04 Target Audience =================== -->
+        <section class="sec" id="audience" aria-labelledby="h-aud">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">4</span>
+                    <h2 id="h-aud"><span>الفئة المستهدفة</span><span class="en" lang="en">Target Audience</span></h2>
+                </header>
+                <ul class="audience">
+                    <li class="aud aud-age reveal" style="--i:0">
+                        <svg class="i"><use href="#i-users"/></svg>
+                        <strong><bdi dir="ltr" class="num">21–40</bdi> سنة</strong>
+                        <span>الفئة العمرية</span>
+                    </li>
+                    <li class="aud reveal" style="--i:1">
+                        <svg class="i"><use href="#i-wallet"/></svg>
+                        <strong>الفئة الاجتماعية المتوسطة فما دون</strong>
+                    </li>
+                    <li class="aud reveal" style="--i:2">
+                        <svg class="i"><use href="#i-building"/></svg>
+                        <strong>سكان المناطق المدنية</strong>
+                    </li>
+                    <li class="aud reveal" style="--i:3">
+                        <svg class="i"><use href="#i-smartphone"/></svg>
+                        <strong>معتاد على وجود التكنولوجيا في حياته اليومية</strong>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =================== 05 Features =================== -->
+        <section class="sec" id="features" aria-labelledby="h-feat">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">5</span>
+                    <h2 id="h-feat"><span>مزايا التطبيق الحالية</span><span class="en" lang="en">Current Application Features</span></h2>
+                </header>
+                <div class="feat-head reveal">
+                    <p class="display">ما يقدمه وفّر <span class="mint">اليوم</span></p>
+                </div>
+
+                <div class="feat-groups">
+                    <article class="fgroup" data-net="offline">
+                        <header><svg class="i"><use href="#i-coins"/></svg><h3>المال اليومي <span class="en" lang="en">Everyday money</span></h3><span class="tag tag-off en" lang="en">Offline</span></header>
+                        <ul>
+                            <li><h4>الرصيد ودورات الدخل</h4><p>تعرض بطاقة الرصيد المميزة الرصيدَ الحالي ونسبة ما تبقى من مال الفترة. يمكن تسجيل الدخل لمرة واحدة أو أسبوعياً أو شهرياً، وبدء دورة جديدة معه.</p></li>
+                            <li><h4>تسجيل سريع للمصاريف</h4><p>لوحة أرقام مدمجة بمبالغ سريعة قابلة للتعديل، وسبعة تصنيفات إضافة إلى تصنيفات مخصصة مع اختيار الأيقونة، ومصاريف محفوظة بنجمة للإدخال بضغطة واحدة.</p></li>
+                            <li><h4>تصنيف تلقائي</h4><p>تكفي ملاحظة قصيرة: يقترح التطبيق التصنيف المناسب على الجهاز أثناء الكتابة.</p></li>
+                            <li><h4>تعديل أي شيء في أي وقت</h4><p>يمكن تعديل أو حذف أي مصروف أو دخل أو عملية توفير أو هدف أو جدول لاحقاً، مع إمكانية التراجع من السجل.</p></li>
+                            <li><h4>تعدد العملات</h4><p>الليرة السورية افتراضياً إضافة إلى 19 عملة أخرى، لكلٍّ منها رصيدها، مع التبديل مباشرة من بطاقة الرصيد.</p></li>
+                            <li><h4>قائمة المشتريات</h4><p>قائمة عناصر قابلة لإعادة الاستخدام؛ وعند إتمام الشراء يُسجَّل تلقائياً كمصروف.</p></li>
+                        </ul>
+                    </article>
+                    <article class="fgroup" data-net="offline">
+                        <header><svg class="i"><use href="#i-piggy"/></svg><h3>التخطيط والادخار <span class="en" lang="en">Planning &amp; saving</span></h3><span class="tag tag-off en" lang="en">Offline</span></header>
+                        <ul>
+                            <li><h4>الالتزامات (المصاريف المتكررة)</h4><p>الإيجار والاشتراكات وغيرها من التكاليف المتكررة تُخصم تلقائياً أو بعد التأكيد، مع خيارات التأجيل وخصم الدفعات الفائتة.</p></li>
+                            <li><h4>أهداف وخطط الادخار</h4><p>تمتلئ الأهداف بصرياً مع كل توفير؛ خطط ادخار دورية، وتوفير وسحب يدوي، وسجل للتوفير، واحتفال عند تحقيق الهدف.</p></li>
+                        </ul>
+                    </article>
+                    <article class="fgroup" data-net="offline">
+                        <header><svg class="i"><use href="#i-pie"/></svg><h3>فهم المصروف <span class="en" lang="en">Understanding spending</span></h3><span class="tag tag-off en" lang="en">Offline</span></header>
+                        <ul>
+                            <li><h4>تقارير تفاعلية</h4><p>مخطط صرف يعمل باللمس من يوم واحد حتى سنة كاملة، وتوزيع للمصاريف حسب التصنيف مع التصفية بالضغط، ونسبة تحسن مقارنة بالفترة السابقة.</p></li>
+                            <li><h4>التحليل الذكي</h4><p>محرك تحليل على الجهاز يراجع المصاريف والتوفير والصورة العامة، ويكتب ملاحظاته بلغة عربية واضحة، ويحسب مؤشراً للصحة المالية. لا تغادر أي بيانات الهاتف.</p></li>
+                            <li><h4>الإشعارات والتنبيهات الذكية</h4><p>تذكيرات بالالتزامات المستحقة، وتنبيهات للرصيد والصرف، وساعات هدوء ليلاً وحد يومي لتبقى التنبيهات مفيدة، مع سجل للتنبيهات داخل التطبيق.</p></li>
+                            <li><h4>تصدير سجل المصاريف</h4><p>مشاركة المصاريف المختارة كملف <span class="en">PDF</span> منسق أو كنص.</p></li>
+                        </ul>
+                    </article>
+                    <article class="fgroup" data-net="offline">
+                        <header><svg class="i"><use href="#i-smile"/></svg><h3>التفاعل والمساعدة والتخصيص <span class="en" lang="en">Engagement, help &amp; personalization</span></h3><span class="tag tag-off en" lang="en">Offline</span></header>
+                        <ul>
+                            <li><h4>سلسلة الأيام والملف الشخصي</h4><p>سلسلة تزداد مع الاستخدام اليومي، وإحصاءات للاستخدام، وتميمة المحفظة التي تعكس ابتسامتها الصحة المالية للمستخدم.</p></li>
+                            <li><h4>أدوات الشاشة الرئيسية</h4><p>ست أدوات لأندرويد (الرصيد، والشهر، وهدف التوفير، والالتزام القادم، والإضافة السريعة، والسلسلة) ولكلٍّ منها تصاميم لعدة أحجام.</p></li>
+                            <li><h4>شرح تفاعلي ومركز مساعدة</h4><p>شرح تفاعلي عند أول تشغيل يسلّط الضوء على العناصر الفعلية، ومركز مساعدة قابل للبحث مرتّب حسب المواضيع.</p></li>
+                            <li><h4>الخصوصية والتخصيص</h4><p>وضع فاتح وداكن، ومفاتيح لحركة البطاقة والاهتزاز، وقفل التطبيق ببصمة الجهاز، وملفات نسخ احتياطي مشفرة.</p></li>
+                        </ul>
+                    </article>
+                    <article class="fgroup fgroup-online" data-net="online">
+                        <header><svg class="i"><use href="#i-cloud"/></svg><h3><span class="en fg-title" lang="en">Online</span></h3><span class="tag tag-on en" lang="en">Online</span></header>
+                        <ul>
+                            <li><h4>حساب آمن</h4><p>إنشاء حساب وتسجيل الدخول بالبريد الإلكتروني، واستعادة كلمة المرور برمز يُرسل بالبريد، وتغيير كلمة المرور، وحذف الحساب بالكامل.</p></li>
+                            <li><h4>المزامنة السحابية</h4><p>تبقى البيانات متطابقة بين الأجهزة؛ والنصوص الخاصة تُشفَّر على الهاتف قبل رفعها.</p></li>
+                            <li><h4>الأخبار الاقتصادية</h4><p>عناوين اقتصادية من مصادر سورية رسمية (سانا والإخبارية السورية)، تُحدَّث عند تسجيل الدخول وعند كل عودة إلى التطبيق.</p></li>
+                            <li><h4>الأماكن القريبة</h4><p>اختصارات بضغطة واحدة إلى أقرب البقاليات والمطاعم والصيدليات ومحطات الوقود على الخريطة.</p></li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== 06 UI/UX & identity =================== -->
+        <section class="sec" id="design" aria-labelledby="h-design">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">6</span>
+                    <h2 id="h-design"><span>تجربة المستخدم والتصميم البصري</span><span class="en" lang="en">UI/UX &amp; Visual Design</span></h2>
+                </header>
+                <p class="display reveal">هادئ <span class="mint">وقريب من المستخدم</span></p>
+                <p class="lead reveal">يتبنى وفّر هوية مالية عصرية وهادئة: الأخضر الغابي والمريمي والنعناعي، وإضاءة محيطية ناعمة، وأسطح دائرية الحواف، ولمسات مختارة من المظهر الزجاجي. تبقى الأرقام المالية دائماً محور التركيز، وتتبع كل الواجهات اتجاه القراءة العربية من اليمين إلى اليسار.</p>
+
+                <h3 class="sub-label reveal">نظام الألوان <span class="en" lang="en">Color system</span></h3>
+                <ul class="swatches" dir="ltr">
+                    <li class="sw reveal" style="--c:#EEF1ED;--i:0"><i></i><b>Background</b><code>#EEF1ED</code></li>
+                    <li class="sw reveal" style="--c:#FFFFFF;--i:1"><i></i><b>Surface</b><code>#FFFFFF</code></li>
+                    <li class="sw reveal" style="--c:#254A23;--i:2"><i></i><b>Accent</b><code>#254A23</code></li>
+                    <li class="sw reveal" style="--c:#111412;--i:3"><i></i><b>Text</b><code>#111412</code></li>
+                    <li class="sw reveal" style="--c:#9FD8A6;--i:4"><i></i><b>Mint</b><code>#9FD8A6</code></li>
+                    <li class="sw reveal" style="--c:#666B68;--i:5"><i></i><b>Secondary text</b><code>#666B68</code></li>
+                    <li class="sw reveal" style="--c:#0F1010;--i:6"><i></i><b>Dark background</b><code>#0F1010</code></li>
+                    <li class="sw reveal" style="--c:#1C1E1D;--i:7"><i></i><b>Dark surface</b><code>#1C1E1D</code></li>
+                    <li class="sw reveal" style="--c:#8CB88B;--i:8"><i></i><b>Dark accent</b><code>#8CB88B</code></li>
+                    <li class="sw reveal" style="--c:#F3F5F4;--i:9"><i></i><b>Dark text</b><code>#F3F5F4</code></li>
+                    <li class="sw reveal" style="--c:#8E3B3B;--i:10"><i></i><b>Error</b><code>#8E3B3B</code></li>
+                    <li class="sw reveal" style="--c:#8A6A24;--i:11"><i></i><b>Warning</b><code>#8A6A24</code></li>
+                </ul>
+                <div class="signature reveal">
+                    <div>
+                        <span>سطح الرصيد المميز · <span class="en" lang="en">Signature surface</span></span>
+                        <code dir="ltr">#2C6438 → #1C4624 → #133B2E</code>
+                    </div>
+                </div>
+
+                <div class="design-grid">
+                    <article class="dcard reveal" style="--i:0">
+                        <div class="mode-pair" aria-hidden="true"><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-moon"/></svg></div>
+                        <h3>الوضعان الفاتح والداكن</h3>
+                        <p>كلا الوضعين منفَّذ بالكامل، ويُختار عند أول تشغيل ثم يمكن تبديله من الإعدادات. ويتشاركان بطاقة الرصيد الخضراء نفسها، فتبقى الهوية ثابتة في الحالتين.</p>
+                    </article>
+                    <article class="dcard reveal" style="--i:1">
+                        <div class="radii" aria-hidden="true"><i style="--r:30px"></i><i style="--r:20px"></i><i style="--r:14px"></i></div>
+                        <h3>المواد والأشكال</h3>
+                        <p>بطاقات صلبة هادئة تحمل النصوص والأرقام، ومظهر زجاجي مخصص للعناصر العائمة كالشريط العلوي والسفلي. وتبقي أنصاف أقطار الزوايا <span class="num">30</span> و<span class="num">20</span> و<span class="num">14</span> كل سطح ناعماً.</p>
+                    </article>
+                </div>
+
+                <h3 class="sub-label reveal">الخطوط <span class="en" lang="en">Typography</span></h3>
+                <div class="type-grid">
+                    <div class="type reveal" style="--i:0">
+                        <span class="type-cap">الخط العربي</span>
+                        <span class="type-sample type-ar">وفّر</span>
+                        <p><span class="en">Tajawal</span>: خط عصري واضح وسهل القراءة</p>
+                    </div>
+                    <div class="type reveal" style="--i:1">
+                        <span class="type-cap">الخط الإنكليزي والأرقام</span>
+                        <span class="type-sample type-en en" dir="ltr">1,150,000</span>
+                        <p><span class="en">Outfit</span>: خط هندسي للنصوص الإنكليزية والأرقام المالية</p>
+                    </div>
+                </div>
+
+                <!-- App showcase -->
+                <div class="showcase" id="showcase" aria-labelledby="h-screens">
+                    <div class="show-copy">
+                        <h3 class="sub-label reveal" id="h-screens">الشاشات الرئيسية <span class="en" lang="en">Main screens</span></h3>
+                        <p class="muted reveal">لقطات من التطبيق الحالي، معروضة ببيانات تجريبية.</p>
+                        <div class="seg seg-mode glass-host reveal" role="tablist" aria-label="وضع العرض" data-seg="mode">
+                            <span class="seg-thumb" aria-hidden="true"></span>
+                            <button role="tab" type="button" aria-selected="true" data-mode="d"><svg class="i"><use href="#i-moon"/></svg>الوضع الداكن</button>
+                            <button role="tab" type="button" aria-selected="false" data-mode="l"><svg class="i"><use href="#i-sun"/></svg>الوضع الفاتح</button>
+                        </div>
+                        <p class="mode-note muted" data-note="d">الشاشات نفسها بالوضع الداكن: أسطح محايدة عميقة، ولون أخضر أهدأ، وبطاقة الرصيد المميزة كما هي.</p>
+                        <ul class="screens reveal" role="list">
+                            <li><button type="button" data-screen="home" aria-pressed="true"><b>الرئيسية</b><span>بطاقة الرصيد والإجراءات السريعة والمصروف بنظرة</span></button></li>
+                            <li><button type="button" data-screen="report" aria-pressed="false"><b>التقارير</b><span>مخطط تفاعلي ومقارنة بين الفترات</span></button></li>
+                            <li><button type="button" data-screen="savings" aria-pressed="false"><b>التوفير</b><span>الأهداف والخطط وقائمة المشتريات</span></button></li>
+                            <li data-light-only><button type="button" data-screen="expense" aria-pressed="false"><b>إضافة مصروف</b><span>نافذة زجاجية مع لوحة أرقام مدمجة</span></button></li>
+                            <li><button type="button" data-screen="smart" aria-pressed="false"><b>التحليل الذكي</b><span>ملاحظات على الجهاز بلغة عربية واضحة</span></button></li>
+                            <li><button type="button" data-screen="profile" aria-pressed="false"><b>الملف الشخصي</b><span>السلسلة والاستخدام وتميمة المحفظة</span></button></li>
+                        </ul>
+                    </div>
+                    <div class="show-stage reveal">
+                        <div class="show-glow" aria-hidden="true"></div>
+                        <div class="phone phone-show" data-tilt>
+                            <img class="shot is-on" src="img/screens/d_home.webp" alt="شاشة الرئيسية بالوضع الداكن" width="560" height="1212" decoding="async">
+                            <img class="shot" src="" alt="" width="560" height="1212" decoding="async" aria-hidden="true">
+                        </div>
+                        <div class="show-dots" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <h3 class="sub-label reveal">تجربة المستخدم وسهولة الاستخدام <span class="en" lang="en">User experience &amp; usability</span></h3>
+                <ul class="ux">
+                    <li class="reveal" style="--i:0">كل إجراء أساسي (مصروف، دخل، توفير، التزامات) على بُعد ضغطة واحدة من الرئيسية.</li>
+                    <li class="reveal" style="--i:1">تنفتح الصفحات من العنصر الذي ضُغط عليه، بحركة لطيفة ومتسقة.</li>
+                    <li class="reveal" style="--i:2">اهتزاز خفيف عند اللمس، واحترام كامل لإعداد تقليل الحركة في النظام.</li>
+                    <li class="reveal" style="--i:3">شرح تفاعلي عند أول تشغيل يعلّم على العناصر الفعلية.</li>
+                    <li class="reveal" style="--i:4">حالات فارغة واضحة وصياغة بسيطة في كل أنحاء التطبيق.</li>
+                    <li class="reveal" style="--i:5">إيماءات السحب لقلب البطاقات والتنقل بين الأهداف وحذف العناصر.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =================== 07 Tech & Security =================== -->
+        <section class="sec" id="tech" aria-labelledby="h-tech">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">7</span>
+                    <h2 id="h-tech"><span>البنية التقنية والحماية</span><span class="en" lang="en">Technical Architecture &amp; Security</span></h2>
+                </header>
+                <p class="display reveal">أساس تقني <span class="mint">منظَّم</span></p>
+
+                <div class="arch reveal" role="list">
+                    <div class="node" role="listitem">
+                        <svg class="i"><use href="#i-smartphone"/></svg>
+                        <h3>تطبيق الهاتف</h3>
+                        <span><bdi class="en" dir="ltr">Flutter (Dart)</bdi> · واجهة عربية</span>
+                        <p>السجل المالي والتحليل والأدوات والإشعارات على الجهاز</p>
+                    </div>
+                    <div class="link" aria-hidden="true"><svg class="i"><use href="#i-arrows"/></svg><i></i></div>
+                    <div class="node" role="listitem">
+                        <svg class="i"><use href="#i-server"/></svg>
+                        <h3>خادم وفّر</h3>
+                        <span class="en" dir="ltr">Python · FastAPI</span>
+                        <p>الحسابات والمزامنة والأخبار، مستضاف على <span class="en">Render</span></p>
+                    </div>
+                    <div class="link" aria-hidden="true"><svg class="i"><use href="#i-arrows"/></svg><i></i></div>
+                    <div class="node" role="listitem">
+                        <svg class="i"><use href="#i-database"/></svg>
+                        <h3>قاعدة البيانات</h3>
+                        <span class="en" dir="ltr">PostgreSQL</span>
+                        <p>سجلات كل مستخدم محمية بأمان مستوى الصف</p>
+                    </div>
+                </div>
+
+                <div class="tech-grid">
+                    <div class="tcard reveal" style="--i:0">
+                        <h3>التقنيات <span class="en" lang="en">Technology</span></h3>
+                        <dl class="stack">
+                            <div><dt>الواجهة الأمامية</dt><dd class="en" dir="ltr">Flutter · Dart</dd></div>
+                            <div><dt>الخادم</dt><dd class="en" dir="ltr">Python · FastAPI</dd></div>
+                            <div><dt>قاعدة بيانات الخادم</dt><dd class="en" dir="ltr">PostgreSQL</dd></div>
+                            <div><dt>التخزين على الجهاز</dt><dd>تخزين محلي + تخزين آمن</dd></div>
+                            <div><dt>الاستضافة</dt><dd class="en" dir="ltr">Render</dd></div>
+                            <div><dt>البناء</dt><dd><span class="en" dir="ltr">GitHub Actions</span> (أندرويد)</dd></div>
+                        </dl>
+                    </div>
+                    <div class="tcol">
+                        <div class="tcard reveal" style="--i:1">
+                            <h3><svg class="i"><use href="#i-refresh"/></svg>العمل دون إنترنت والمزامنة <span class="en" lang="en">Offline-first &amp; sync</span></h3>
+                            <p>تُكتب كل البيانات على الجهاز أولاً، فيعمل التطبيق بالكامل دون إنترنت. وعند تسجيل الدخول، تدمج خدمة المزامنة التغييرات مع الخادم لكل سجل حسب آخر تحديث، وترسل فقط ما تغيّر، وتمنع عودة العناصر المحذوفة.</p>
+                        </div>
+                        <div class="tcard reveal" style="--i:2">
+                            <h3><svg class="i"><use href="#i-globe"/></svg>الخدمات الخارجية <span class="en" lang="en">External services</span></h3>
+                            <p>خلاصات <span class="en">RSS</span> رسمية (سانا والإخبارية السورية) للأخبار الاقتصادية، وبحث الخرائط للأماكن القريبة، والبريد الإلكتروني لرموز استعادة كلمة المرور.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="sub-label reveal">إجراءات الحماية والخصوصية <span class="en" lang="en">Security &amp; privacy</span></h3>
+                <ol class="security">
+                    <li class="reveal" style="--i:0"><svg class="i"><use href="#i-lock"/></svg><span class="en">1</span><h4>قفل التطبيق</h4><p>محمي ببصمة الجهاز أو رمزه.</p></li>
+                    <li class="reveal" style="--i:1"><svg class="i"><use href="#i-lock-keyhole"/></svg><span class="en">2</span><h4>تشفير النصوص الخاصة على الجهاز</h4><p>تُشفَّر الملاحظات والأسماء قبل المزامنة بمفتاح محمي بكلمة مرور المستخدم.</p></li>
+                    <li class="reveal" style="--i:2"><svg class="i"><use href="#i-archive"/></svg><span class="en">3</span><h4>نسخ احتياطي مشفر</h4><p>ملفات النسخ الاحتياطي مشفرة بـ <bdi class="en" dir="ltr">AES-256-GCM</bdi> بمفتاح مشتق من عبارة مرور (<span class="en">PBKDF2</span>، يعمل أصلياً على أندرويد و<span class="en">iOS</span>).</p></li>
+                    <li class="reveal" style="--i:3"><svg class="i"><use href="#i-key"/></svg><span class="en">4</span><h4>أمان قوي للحسابات</h4><p>تجزئة كلمات المرور بـ <span class="en">Argon2id</span>، ورموز دخول موقّعة، وتخزين آمن للرمز على الجهاز.</p></li>
+                    <li class="reveal" style="--i:4"><svg class="i"><use href="#i-layers"/></svg><span class="en">5</span><h4>عزل البيانات</h4><p>أمان مستوى الصف في <span class="en">PostgreSQL</span> يحصر كل مستخدم بسجلاته فقط.</p></li>
+                    <li class="reveal" style="--i:5"><svg class="i"><use href="#i-shield-alert"/></svg><span class="en">6</span><h4>الحماية من إساءة الاستخدام</h4><p>حدود لعدد الطلبات، وقفل بعد محاولات الدخول الفاشلة، وحدود لحجم الطلب، وترويسات أمان على الخادم.</p></li>
+                    <li class="reveal" style="--i:6"><svg class="i"><use href="#i-cpu"/></svg><span class="en">7</span><h4>تحليل خاص</h4><p>يعمل التحليل الذكي على الهاتف؛ ولا تُرسل أي بيانات مالية إلى خدمات ذكاء اصطناعي خارجية.</p></li>
+                    <li class="reveal" style="--i:7"><svg class="i"><use href="#i-badge-check"/></svg><span class="en">8</span><h4>جودة مُتحقَّق منها</h4><p>مجموعات اختبارات آلية للتطبيق والخادم، إضافة إلى مراجعات أمنية وتحليل ثابت للكود.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- =================== 08 Timeline =================== -->
+        <section class="sec" id="timeline" aria-labelledby="h-time">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">8</span>
+                    <h2 id="h-time"><span>الجدول الزمني للتطوير</span><span class="en" lang="en">Development Timeline</span></h2>
+                </header>
+                <div class="time-head reveal">
+                    <p class="display">من النموذج الأول <span class="mint">إلى المنتج المكتمل</span></p>
+                    <ul class="legend">
+                        <li><i class="dot-prod"></i>تطوير المنتج</li>
+                        <li><i class="dot-camp"></i>الحملة الإعلانية</li>
+                    </ul>
+                </div>
+                <ol class="timeline" data-timeline>
+                    <li class="tl-rail" aria-hidden="true"><span class="tl-fill"></span></li>
+                    <li class="tl"><time>6 إلى 17 أيلول</time><h3>التأسيس والنموذج الأول</h3><p>مشروع <span class="en">Flutter</span> والهوية والهيكل العام والتنقل؛ شاشات الرئيسية والمصاريف والتقارير والتوفير والإشعارات؛ أول نموذج مكتمل مع تسجيل الدخول؛ خطوط وتصنيفات مصاريف جديدة.</p></li>
+                    <li class="tl"><time>20 أيلول إلى 7 تشرين الأول</time><h3>المزايا الأساسية والمزامنة</h3><p>صفحة الإنترنت، ومزامنة البيانات في كامل التطبيق، ودعم تعدد العملات، والمصاريف المتكررة، وسلسلة الأيام وتتبع الاستخدام؛ وتجهيز الخادم للنشر على <span class="en">Render</span>.</p></li>
+                    <li class="tl"><time>8 إلى 9 تشرين الأول</time><h3>ربط الخادم وأمان الحسابات</h3><p>ربط التطبيق بالخادم الفعلي؛ استعادة كلمة المرور وحذف الحساب وتشفير النصوص الخاصة على الجهاز؛ المصاريف المحفوظة ولحظات السلسلة.</p></li>
+                    <li class="tl"><time>10 إلى 12 تشرين الأول</time><h3>توسيع المزايا والهوية البصرية</h3><p>الالتزامات مع التأكيد أو التأجيل، والتحليل الذكي على الجهاز، وأدوات الشاشة الرئيسية، وتحديث الوضع الداكن ولمسة المظهر الزجاجي؛ وتحصين الخادم بأمان مستوى الصف وحدود الطلبات.</p></li>
+                    <li class="tl"><time>13 إلى 20 تشرين الأول</time><h3>الاختبار والتوثيق والتحسين</h3><p>اختبارات وحدات وواجهات لكل شاشة، ومجموعة اختبارات للخادم، وتوثيق شامل للكود، ومزامنة أكثر موثوقية وأداء أسرع.</p></li>
+                    <li class="tl"><time>12 إلى 14 تشرين الثاني</time><h3>إعادة تصميم تجربة المستخدم</h3><p>هيكل من المظهر الزجاجي فوق خلفية محيطية، وبطاقة رصيد ثلاثية الأبعاد، ونوافذ زجاجية مع لوحة أرقام، ومخطط تفاعلي، ومقدمة لأول تشغيل، وسجل قابل للتعديل، وانتقالات جديدة مع الاهتزاز.</p></li>
+                    <li class="tl tl-camp"><time>15 تشرين الثاني</time><h3>اكتمال تجهيز الحملة الإعلانية</h3><p>الانتهاء من منشورات الحملة ومقاطع الفيديو القصيرة وعرضها في صفحة مخصصة للحملة، بالتوازي مع المرحلة الأخيرة من تطوير المنتج.</p></li>
+                    <li class="tl"><time>25 إلى 27 تشرين الثاني</time><h3>الصقل النهائي وتحصين الأمان</h3><p>توسيع التحليل الذكي، وتنبيهات ذكية مع ساعات هدوء، وأدوات معاد تصميمها، وشرح تفاعلي ومركز مساعدة؛ ومراجعة للخادم وإصلاحات لسلامة المزامنة ونسخ احتياطي مشفر واشتقاق مفاتيح أصلي مُختبر على أجهزة حقيقية.</p></li>
+                    <li class="tl tl-end"><time>28 تشرين الثاني</time><h3>اكتمال مرحلة التطوير</h3><p>لمسات أخيرة على الشرح التفاعلي تختتم مرحلة تطوير وفّر.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- =================== 09 Future launch plan =================== -->
+        <section class="sec" id="launch" aria-labelledby="h-launch">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">9</span>
+                    <h2 id="h-launch"><span>خطة الإطلاق المستقبلية</span><span class="en" lang="en">Future Launch Plan</span></h2>
+                </header>
+                <div class="future reveal">
+                    <div class="future-head">
+                        <p class="display">الإطلاق العام في <span class="mint num">2027</span></p>
+                        <span class="future-badge"><svg class="i"><use href="#i-hourglass"/></svg>لم تُنفَّذ بعد</span>
+                    </div>
+                    <p class="lead">تصف الخطة التالية المرحلة القادمة من المشروع، وهي (بخلاف الإنجازات السابقة) لم تُنفَّذ بعد.</p>
+                    <ol class="steps">
+                        <li class="step reveal" style="--i:0"><span class="step-k">ما قبل الإطلاق</span><svg class="i"><use href="#i-megaphone"/></svg><h3>انطلاق الحملة</h3><p>تبدأ الحملة الإعلانية المجهزة بالنشر على السوشال ميديا خلال فترة ما قبل الإطلاق.</p></li>
+                        <li class="step reveal" style="--i:1"><span class="step-k">بناء الاهتمام</span><svg class="i"><use href="#i-trending"/></svg><h3>الوعي والاهتمام</h3><p>تستمر الحملة حتى موعد الإيفنت، لبناء الوعي وإثارة الاهتمام والوصول إلى الجمهور المستهدف.</p></li>
+                        <li class="step step-final reveal" style="--i:2"><span class="step-k num">2027</span><svg class="i"><use href="#i-rocket"/></svg><h3>إيفنت الإطلاق الرسمي</h3><p>يُطلق وفّر رسمياً للجمهور من خلال إيفنت مخصص للإطلاق.</p></li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== 10 KPIs =================== -->
+        <section class="sec" id="kpis" aria-labelledby="h-kpi">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">10</span>
+                    <h2 id="h-kpi"><span class="en" lang="en">KPIs</span></h2>
+                </header>
+                <ul class="kpis">
+                    <li class="kpi reveal" style="--i:0">
+                        <svg class="i"><use href="#i-users"/></svg>
+                        <strong class="kpi-v" dir="ltr"><span>+</span><span class="num" data-count="750">750</span></strong>
+                        <span class="kpi-l">حضور الايفنت</span>
+                    </li>
+                    <li class="kpi reveal" style="--i:1">
+                        <svg class="i"><use href="#i-eye"/></svg>
+                        <strong class="kpi-v" dir="ltr"><span class="num" data-count="5">5</span><span class="sep">-</span><span class="num" data-count="7">7</span><small>k</small></strong>
+                        <span class="kpi-l">متوسط <span class="en">Reach</span> مشاهدات الحملة الإعلانية</span>
+                    </li>
+                    <li class="kpi kpi-hero reveal" style="--i:2">
+                        <svg class="i"><use href="#i-download"/></svg>
+                        <strong class="kpi-v" dir="ltr"><span class="num" data-count="2000">2000</span></strong>
+                        <span class="kpi-l">تحميلات التطبيق خلال أول شهر</span>
+                    </li>
+                    <li class="kpi reveal" style="--i:3">
+                        <strong class="kpi-v" dir="ltr"><span class="num" data-count="15">15</span><span class="sep">-</span><span class="num" data-count="20">20</span><small>%</small></strong>
+                        <span class="kpi-l">المستخدمون النشطون أسبوعياً بعد شهر</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =================== 11 Team =================== -->
+        <section class="sec" id="team" aria-labelledby="h-team">
+            <div class="wrap">
+                <header class="sh reveal">
+                    <span class="sh-num">11</span>
+                    <h2 id="h-team"><span>فريق المشروع</span><span class="en" lang="en">Project Team</span></h2>
+                </header>
+                <ul class="team">
+                    <li class="role reveal" style="--i:0"><strong class="num">1</strong><span class="en" lang="en">Project Director</span></li>
+                    <li class="role reveal" style="--i:1"><strong class="num">1</strong><span class="en" lang="en" dir="ltr">Project Manager / Developer</span></li>
+                    <li class="role role-social reveal" style="--i:2">
+                        <span class="en role-title" lang="en">Social Media Team</span>
+                        <div class="partners">
+                            <div class="partner"><img class="pmark" src="img/youth-guide-mark.webp" alt="Youth Guide" width="110" height="158" loading="lazy"><strong class="num" data-count="18">18</strong><span class="en" lang="en">Youth Guide</span></div>
+                            <div class="partner"><img class="pmark" src="img/guide-plus-mark.webp" alt="Guide+" width="120" height="99" loading="lazy"><strong class="num" data-count="2">2</strong><span class="en" lang="en" dir="ltr">Guide+</span></div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================== Closing =================== -->
+    <footer class="closing">
+        <div class="wrap">
+            <hr class="closing-sep">
+            <p class="closing-name en" lang="en">zain alloush</p>
+            <img class="closing-partners" src="img/partners-lockup.webp" alt="GuidePlus × Youth Guide" width="900" height="174" loading="lazy">
+            <div class="closing-brand">
+                <img src="img/logo.webp" alt="شعار وفّر" width="88" height="88" loading="lazy">
+                <div>
+                    <p class="en closing-word">WAFFR</p>
+                    <p class="closing-slogan">كل ليرة.. بتفرق</p>
+                </div>
+            </div>
+            <p class="closing-copy en" lang="en"><bdi dir="ltr">© WAFFR · ALL RIGHTS RESERVED</bdi></p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
