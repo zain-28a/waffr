@@ -307,7 +307,7 @@
                     <h2 id="h-design"><span>UI/UX &amp; Visual Design</span></h2>
                 </header>
                 <p class="display reveal">Calm <span class="mint">and approachable</span></p>
-                <p class="lead reveal">Waffr’s design direction is a modern, calm fintech identity: forest green, sage and mint, soft ambient light, rounded surfaces and selective glass details. Financial figures are always the focal point, and every layout follows Arabic right-to-left reading.</p>
+                <p class="lead reveal">Waffr’s design direction is a modern, calm fintech identity: forest green, sage and mint, soft ambient light, rounded surfaces and selective glass details. Financial figures are always the focal point.</p>
 
                 <h3 class="sub-label reveal">Color system</h3>
                 <ul class="swatches" dir="ltr">
@@ -394,8 +394,6 @@
                     <li class="reveal" style="--i:1">Pages open from the element that was tapped, with gentle, consistent motion.</li>
                     <li class="reveal" style="--i:2">Haptic feedback on touch, and full respect for the system’s reduced-motion setting.</li>
                     <li class="reveal" style="--i:3">An interactive first-run tutorial teaches on the real controls.</li>
-                    <li class="reveal" style="--i:4">Clear empty states and plain-language wording across the app.</li>
-                    <li class="reveal" style="--i:5">Swipe gestures to turn cards, switch goals and delete entries.</li>
                 </ul>
             </div>
         </section>
@@ -421,7 +419,7 @@
                         <svg class="i"><use href="#i-server"/></svg>
                         <h3>Waffr API</h3>
                         <span>Python · FastAPI</span>
-                        <p>Accounts, sync and news, hosted on Render</p>
+                        <p>Accounts, sync and news</p>
                     </div>
                     <div class="link" aria-hidden="true"><svg class="i"><use href="#i-arrows"/></svg><i></i></div>
                     <div class="node" role="listitem">
@@ -440,18 +438,12 @@
                             <div><dt>Backend</dt><dd>Python · FastAPI</dd></div>
                             <div><dt>Server database</dt><dd>PostgreSQL</dd></div>
                             <div><dt>On-device storage</dt><dd>Local key-value store + secure storage</dd></div>
-                            <div><dt>Hosting</dt><dd>Render</dd></div>
-                            <div><dt>Builds</dt><dd>GitHub Actions (Android APK)</dd></div>
                         </dl>
                     </div>
                     <div class="tcol">
                         <div class="tcard reveal" style="--i:1">
                             <h3><svg class="i"><use href="#i-refresh"/></svg>Offline-first &amp; synchronization</h3>
                             <p>All data is written on the device first, so the app works fully without internet. When the user is signed in, a sync service merges changes with the server per record by last update, sends only rows that changed, and keeps deleted items from returning.</p>
-                        </div>
-                        <div class="tcard reveal" style="--i:2">
-                            <h3><svg class="i"><use href="#i-globe"/></svg>External services</h3>
-                            <p>Official RSS feeds (SANA, Al-Ikhbariya) for economic news, map search for nearby places, and email delivery for password-reset codes.</p>
                         </div>
                     </div>
                 </div>
@@ -487,7 +479,7 @@
                 <ol class="timeline" data-timeline>
                     <li class="tl-rail" aria-hidden="true"><span class="tl-fill"></span></li>
                     <li class="tl"><time>Sep 6 – 17</time><h3>Foundation &amp; first prototype</h3><p>Flutter project, theme, app shell and navigation; dashboard, expenses, reports, savings and notification screens; first complete prototype with sign-in; new fonts and expense categories.</p></li>
-                    <li class="tl"><time>Sep 20 – Oct 7</time><h3>Core features &amp; synchronization</h3><p>Online tab, data sync across the app, multi-currency support, recurring expenses, streaks and usage tracking; the backend prepared for deployment on Render.</p></li>
+                    <li class="tl"><time>Sep 20 – Oct 7</time><h3>Core features &amp; synchronization</h3><p>Online tab, data sync across the app, multi-currency support, recurring expenses, streaks and usage tracking.</p></li>
                     <li class="tl"><time>Oct 8 – 9</time><h3>Backend integration &amp; account security</h3><p>The app connects to the live API; password reset, account deletion and on-device encryption of synced private text; saved expenses and streak moments.</p></li>
                     <li class="tl"><time>Oct 10 – 12</time><h3>Feature expansion &amp; visual identity</h3><p>Obligations with confirm-or-postpone, on-device smart analysis, home-screen widgets, refreshed dark theme and glass finish; API locked down with row level security and rate limits.</p></li>
                     <li class="tl"><time>Oct 13 – 20</time><h3>Testing, documentation &amp; optimization</h3><p>Unit and widget tests for every screen, a backend test suite, documentation across the codebase, more reliable sync and faster performance.</p></li>
