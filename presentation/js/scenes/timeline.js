@@ -17,7 +17,8 @@
    unlabelled, exactly as the report leaves them.
 
    The detail block below the axis keeps its place; only its content
-   swaps. Markers and index entries are buttons that jump to a step.
+   swaps. Markers and index entries are buttons that jump to a step;
+   under them a small date ruler gives the day each milestone begins.
    ========================================================= */
 import { rowLayout } from '../stage/thread.js';
 import { esc, rich, kicker, lines, pad2 } from '../lib/util.js';
@@ -43,6 +44,10 @@ export default {
             <li class="timeline-marker${isCampaign(item) ? ' timeline-marker--campaign' : ''}" style="${spanStyle(item, days)}">
                 <button type="button" data-go="${k + 1}" aria-label="${esc(`${item.date}: ${item.title}`)}"><span class="num">${pad2(k + 1)}</span></button>
             </li>`).join('');
+
+        /* A date ruler under the axis: the day of the month each milestone begins on,
+           read from the milestone's own date text. */
+        const dayTicks = t.items.map((item, k) => `<li class="timeline-day" style="--at:${((item.from + .5) / days * 100).toFixed(3)}%"><span class="num">${parseInt(item.date, 10)}</span></li>`).join('');
 
         const months = c.journey.months.map((m, i) => {
             const end = c.journey.months[i + 1]?.from ?? days;
@@ -87,6 +92,7 @@ export default {
                 <div class="timeline-fallback no-webgl-only">${spans(false)}</div>
             </div>
             <ol class="timeline-markers" data-in="fade">${markers}</ol>
+            <ol class="timeline-days" data-in="fade" aria-hidden="true">${dayTicks}</ol>
             <div class="timeline-months">${months}</div>
         </div>
         <div class="timeline-detail">
@@ -101,6 +107,7 @@ export default {
         ctx.owner = new Int8Array(totalDays).fill(-1);
         items.forEach((item, k) => { for (let d = item.from; d <= item.to; d++) ctx.owner[d] = k; });
         ctx.markers = ctx.$$('.timeline-marker');
+        ctx.days = ctx.$$('.timeline-day');
         ctx.spans = ctx.$$('.timeline-span');
         ctx.focus = -1;
         ctx.el.addEventListener('click', (e) => {
@@ -114,6 +121,7 @@ export default {
         const focus = step - 1;
         const done = focus >= 0 && !!ctx.content.timeline.items[focus].final;
         ctx.focus = focus;
+        ctx.el.classList.toggle('is-complete', done);
         const mark = (el, k) => {
             el.classList.toggle('is-current', k === focus);
             el.classList.toggle('is-passed', focus >= 0 && (k < focus || done));
@@ -122,6 +130,7 @@ export default {
             mark(li, k);
             li.firstElementChild.setAttribute('aria-current', k === focus ? 'step' : 'false');
         });
+        ctx.days.forEach(mark);
         ctx.spans.forEach((el) => mark(el, +el.dataset.span));
     },
 
@@ -146,18 +155,19 @@ export default {
             const y = campaign ? lane.y : axis.y;
             if (k >= 0 && k === focus) return { y, ...shape.strong, tone: 'mint', alpha: 1 };
             if (step === 0) return k >= 0 ? { y, ...shape.plain, tone: campaign ? 'mint' : 'sage', alpha: .95 } : { y, ...shape.quiet, tone: 'dim', alpha: .8 };
-            if (done) return { y, ...shape.plain, tone: campaign ? 'mint' : 'sage', alpha: .92 };
+            if (done) return { y, ...shape.plain, tone: 'mint', alpha: .95 };      // the phase is complete: every day is lit
             if (k >= 0 && k < focus) return { y, ...shape.plain, tone: 'sage', alpha: .62 };
             return { y, ...shape.quiet, tone: 'dim', alpha: i <= current.to ? .8 : .5 };
         };
 
-        const at = current ? 1 - (current.from + current.to + 1) / 2 / totalDays : .5;
+        const lit = current && !done;      // one milestone in the light; the overview and the completed phase light the whole axis
+        const at = lit ? 1 - (current.from + current.to + 1) / 2 / totalDays : .5;
         const view = ctx.stage.view();
         return {
             backdrop: {
                 spotX: .5 + (axis.x - axis.w / 2 + axis.w * at) / view.w,
                 spotY: .5 - axis.y / view.h,
-                spotR: current ? .3 : .5, spotA: current ? .36 : .24, vignette: .55,
+                spotR: lit ? .3 : .52, spotA: lit ? .36 : done ? .34 : .24, vignette: .55,
                 ...ctx.quiet('.timeline-detail', .45),
             },
             thread: {

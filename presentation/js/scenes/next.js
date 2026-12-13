@@ -7,14 +7,20 @@
    The thread changes state. The days of the development phase pack
    tightly into a short, solid run (filled = done), and from its end
    the thread goes on as loose HOLLOW stitches (outline = planned),
-   rising gently toward an outlined "2027". Three dashed rings on the
-   way carry the plan's three stages; each step brings the next stage's
+   rising gently toward an outlined "2027" (the last stage's own phase
+   label, there from the first step). Three dashed rings on the way
+   carry the plan's three stages; each step brings the next stage's
    text and lights the path up to its ring. Hollow stitches are never
    filled: only their light changes.
 
    CSS places the past run and the three rings (a rising line on wide
    screens, a column on narrow ones); the pose reads those positions
    back and routes the stitches through them.
+
+   The outlined 2027 is drawn by a small SVG filter (the glyph minus
+   its eroded core) instead of a text stroke: Outfit's variable glyphs
+   have overlapping contours, which a stroke would trace inside the
+   digits.
    ========================================================= */
 import { esc, rich, kicker, lines } from '../lib/util.js';
 import { icon } from '../icons.js';
@@ -86,15 +92,25 @@ export default {
         const stops = f.stages.map((stage, k) => `
             <li class="next-stop${stage.highlight ? ' next-stop--launch' : ''}" data-stop="${k}">
                 <span class="next-anchor"><span class="next-ring" data-in="pop">${icon(STAGE_ICONS[k] || 'circle-dashed')}</span></span>
-                ${stage.highlight ? `<span class="next-year figure figure--outline" data-in="fade" aria-hidden="true">${esc(stage.phase)}</span>` : ''}
+                ${stage.highlight ? `<span class="next-year figure" data-in="fade">${esc(stage.phase)}</span>` : ''}
                 <div class="next-stop-text" data-step="${k}">
-                    <span class="next-phase${stage.highlight ? ' figure--outline' : ''}">${rich(stage.phase)}</span>
+                    ${stage.highlight ? '' : `<span class="next-phase">${rich(stage.phase)}</span>`}
                     <h3 class="next-stop-title">${esc(stage.title)}</h3>
                     <p class="next-stop-body">${rich(stage.body)}</p>
                 </div>
             </li>`).join('');
 
         return `
+        <svg class="next-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="next-outline" color-interpolation-filters="sRGB">
+                <feMorphology in="SourceAlpha" operator="erode" radius="2" result="core"/>
+                <feComposite in="SourceGraphic" in2="core" operator="out"/>
+            </filter>
+            <filter id="next-outline-small" color-interpolation-filters="sRGB">
+                <feMorphology in="SourceAlpha" operator="erode" radius="1" result="core"/>
+                <feComposite in="SourceGraphic" in2="core" operator="out"/>
+            </filter>
+        </svg>
         <div class="copy next-copy">
             ${kicker(f.kicker)}
             <h2 class="h1" data-in="lines">${lines(f.headline)}</h2>
@@ -123,8 +139,8 @@ export default {
         const unit = view.h / window.innerHeight;                      // world units per CSS pixel
         const world = (p) => ({ x: (p.x / window.innerWidth - .5) * view.w, y: (.5 - p.y / window.innerHeight) * view.h });
 
-        /* Fewer, larger hollow stitches on narrow screens, so their outline stays open. */
-        const planned = ctx.compact ? 10 : 24;
+        /* Fewer, longer hollow stitches on narrow screens, so their outline stays open. */
+        const planned = ctx.compact ? 6 : 24;
         const done = ctx.done = TOTAL - planned;
         const path = route(past.from, [past.to, ...rings]);
         const stretches = openStretches(path, rings, 7);

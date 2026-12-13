@@ -1,1 +1,151 @@
-/* Scene: features */
+/* Scene 07 · Features: the categories and their features at the inline start,
+   the offline / online diagram on the stage. The diagram's slots
+   (.features-stitch, .features-link, .features-phone) are read back by
+   js/scenes/features.js to place the 3D stitches and the phone. */
+.scene--features { --col: min(56vw, 920px); }
+.scene--features.layout-split { column-gap: clamp(24px, 4vw, 84px); }
+
+/* ---------- Copy ---------- */
+.features-copy { gap: clamp(10px, 1.8vh, 22px); justify-items: stretch; }
+.features-headline { font-size: clamp(1.8rem, min(3.5vw, 6.2vh), 3.7rem); }
+
+/* Five categories. The current one is marked; the connected one is teal. */
+.features-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px 2px; margin-inline: -.2em; }
+.features-tab {
+    flex: none; display: grid; align-content: center; justify-items: start; gap: .1em; text-align: start; white-space: nowrap;
+    padding: .5em .7em .55em; border-radius: var(--r-chip); color: var(--muted);
+    transition: color var(--t-fast) var(--ease-enter), background var(--t-fast) var(--ease-enter), box-shadow var(--t-fast) var(--ease-enter);
+}
+.features-tab-title { display: inline-flex; align-items: center; gap: .4em; font-family: var(--font-ar); font-weight: 700; font-size: clamp(.8rem, min(1.02vw, 1.9vh), 1.04rem); line-height: 1.45; }
+.features-tab-title .icon { width: 1.05em; height: 1.05em; color: var(--teal); }
+.features-tab-en { font-size: clamp(.64rem, min(.76vw, 1.42vh), .8rem); font-weight: 500; line-height: 1.35; opacity: .75; }
+.features-tab:hover { color: var(--text); background: rgb(243 245 244 / .05); }
+.features-tab[aria-selected='true'] { color: var(--mint); background: rgb(159 216 166 / .12); box-shadow: inset 0 0 0 1px rgb(159 216 166 / .2); }
+.features-tab--online[aria-selected='true'] { color: var(--teal); background: rgb(99 214 198 / .12); box-shadow: inset 0 0 0 1px rgb(99 214 198 / .22); }
+.features-tab[aria-selected='true'] .features-tab-en { color: var(--text); }
+
+/* The category's mode, as the report tags it, on a line of stitching. */
+.features-mode { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); }
+.features-mode-tags, .features-mode-en { display: grid; flex: none; }
+.features-mode-tags > *, .features-mode-en > * { grid-area: 1 / 1; justify-self: start; }
+.features-mode-en { display: none; font-size: var(--fs-micro); font-weight: 500; color: var(--muted); line-height: 1.4; }
+.features-mode .stitch-rule { flex: 1; width: auto; opacity: .7; transition: color var(--t-emph) var(--ease-standard); }
+.scene--features.is-online .features-mode .stitch-rule { color: rgb(99 214 198 / .34); }
+.features-tag-online { background: rgb(99 214 198 / .14); color: var(--teal); box-shadow: inset 0 0 0 1px rgb(99 214 198 / .22); }
+
+/* The features of each category share one cell, so the copy keeps its
+   height from step to step. Fewer features are set a little larger. */
+.features-panels { display: grid; }
+.features-list {
+    --features-scale: 1;
+    grid-area: 1 / 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
+    gap: clamp(10px, 2.1vh, 26px) clamp(20px, 2.8vw, 48px);
+    font-size: calc(clamp(.82rem, min(1.02vw, 1.9vh), 1.08rem) * var(--features-scale));
+}
+.features-list[data-n='4'] { --features-scale: 1.07; }
+.features-list[data-n='2'] { --features-scale: 1.2; }
+.features-item { display: grid; align-content: start; gap: .18em; }
+.features-head {
+    display: flex; align-items: center; gap: .55em; justify-self: start; text-align: start;
+    font-family: var(--font-ar); font-size: 1.17em; font-weight: 700; line-height: 1.5; color: var(--text);
+    transition: color var(--t-fast) var(--ease-enter);
+}
+.features-head .icon { width: 1.15em; height: 1.15em; color: var(--accent); transition: color var(--t-fast) var(--ease-enter); }
+.features-list--online .features-head .icon { color: var(--teal); }
+.features-item:hover .features-head .icon, .features-item.is-open .features-head .icon { color: var(--mint); }
+.features-item.is-open .features-head { color: var(--mint); }
+.features-list--online .features-item:hover .features-head .icon, .features-list--online .features-item.is-open .features-head .icon, .features-list--online .features-item.is-open .features-head { color: var(--teal); }
+.features-body { padding-inline-start: calc(1.17em * 1.7); line-height: 1.62; color: var(--muted); text-wrap: pretty; }
+
+/* ---------- The diagram ---------- */
+/* Everything is sized from the phone's height, and that from the slot. */
+.features-stage { display: grid; place-items: center; container-type: size; }
+.features-diagram {
+    --ph: min(54vh, 46vw - 164px);         /* the phone's height (fallback without container units) */
+    --u: calc(var(--ph) / 60);             /* one stitch thickness */
+    --dash: calc(var(--u) * 9);            /* a stitch in focus */
+    --inset: calc(var(--u) * 2.6);
+    display: grid; justify-items: start;
+}
+@supports (width: 1cqw) {
+    .features-diagram { --ph: min(72cqh, 164cqw - 172px); }
+}
+/* The device: a thin outline around the phone and everything that runs on it. */
+.features-device {
+    display: flex; align-items: center; gap: var(--inset); padding: var(--inset);
+    border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: box-shadow var(--t-emph) var(--ease-standard);
+}
+.features-phone { position: relative; flex: none; display: grid; height: var(--ph); aspect-ratio: 479 / 1000; }
+.features-shot { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--ph) * .06); box-shadow: 0 0 0 calc(var(--ph) * .012) #0E1211, 0 24px 48px -22px rgb(0 0 0 / .6); }
+.features-rail { display: grid; justify-items: start; gap: var(--u); }
+.features-zone {
+    display: inline-flex; align-items: center; gap: .45em; white-space: nowrap;
+    font-size: var(--fs-small); font-weight: 700; line-height: 1.4; color: var(--accent);
+    transition: color var(--t-emph) var(--ease-standard), opacity var(--t-emph) var(--ease-standard);
+}
+.features-zone .icon { width: 1.3em; height: 1.3em; }
+.features-zone--online { color: var(--teal); opacity: .62; }
+.scene--features.is-online .features-zone--offline { opacity: .55; }
+.scene--features.is-online .features-zone--online { opacity: 1; }
+
+.features-clusters { display: grid; justify-items: start; }
+.features-cluster {
+    display: grid; justify-items: start; row-gap: calc(var(--u) * 1.1);
+    padding-block: calc(var(--u) * 2); border-radius: 10px;
+    transition: background var(--t-fast) var(--ease-enter);
+}
+.features-cluster:hover { background: rgb(243 245 244 / .05); }
+.features-stitch { display: block; width: var(--dash); height: var(--u); }
+
+/* The way out of the device: it starts inside the outline and crosses it. */
+.features-link { width: 2px; height: calc(var(--u) * 5.2); margin-top: calc(var(--u) * -1.6); margin-inline-start: calc(var(--inset) + var(--dash) * .31 - 1px); }
+.features-net { display: flex; align-items: center; gap: calc(var(--u) * 2.2); margin-inline-start: var(--inset); }
+
+/* Without WebGL the slots are the diagram. */
+.no-webgl .features-stitch::before { content: ''; display: block; width: 62%; height: 80%; border-radius: var(--r-pill); background: var(--accent); opacity: .36; transition: width var(--t-emph) var(--ease-standard), opacity var(--t-emph) var(--ease-standard), background var(--t-emph) var(--ease-standard); }
+.no-webgl .features-cluster--online .features-stitch::before { background: var(--teal); opacity: .5; }
+.no-webgl .features-cluster[aria-current='true'] .features-stitch::before { width: 100%; height: 100%; background: var(--mint); opacity: 1; }
+.no-webgl .features-cluster--online[aria-current='true'] .features-stitch::before { background: var(--teal); }
+.no-webgl .features-link { background: repeating-linear-gradient(to bottom, var(--teal) 0 5px, transparent 5px 10px); opacity: .3; transition: opacity var(--t-emph) var(--ease-standard); }
+.no-webgl .scene--features.is-online .features-link { opacity: .9; }
+
+/* ---------- Small screens: the diagram above, one feature body at a time ---------- */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+    .scene--features.layout-split { grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(6px, 1.4vh, 14px); }
+    .features-copy { gap: clamp(6px, 1.1vh, 12px); }
+    .features-headline { font-size: clamp(1.45rem, min(6.6vw, 4.2vh), 2.2rem); }
+
+    .features-tabs { flex-wrap: wrap; gap: 4px; margin-inline: 0; }
+    .features-tab { padding: .38em .72em; background: rgb(243 245 244 / .045); }
+    .features-tab-title { font-size: clamp(.76rem, min(3.3vw, 1.85vh), .92rem); }
+    .features-tab-en { display: none; }
+    .features-mode-en { display: grid; }
+
+    /* Titles in two columns; the selected feature's body below them. */
+    .features-list { gap: 5px; font-size: clamp(.8rem, min(3.45vw, 1.95vh), .96rem); }
+    .features-list[data-n] { --features-scale: 1; }
+    .features-item { display: contents; }
+    .features-head {
+        justify-self: stretch; min-height: 2.9em; padding: .3em .6em; gap: .45em; border-radius: var(--r-chip);
+        font-size: .93em; line-height: 1.35; background: rgb(243 245 244 / .045);
+        transition: color var(--t-fast) var(--ease-enter), background var(--t-fast) var(--ease-enter);
+    }
+    .features-item.is-open .features-head { background: rgb(159 216 166 / .13); }
+    .features-list--online .features-item.is-open .features-head { background: rgb(99 214 198 / .13); }
+    .features-body { grid-column: 1 / -1; grid-row: calc(var(--features-rows) + 1); padding: .35em .2em 0; line-height: 1.58; }
+    .features-body > span { display: block; opacity: 0; visibility: hidden; transition: opacity var(--t-medium) var(--ease-enter), visibility 0s linear var(--t-medium); }
+    .features-item.is-open .features-body > span { opacity: 1; visibility: visible; transition: opacity var(--t-slow) var(--ease-enter) .08s; }
+
+    /* The categories stand side by side inside the device. */
+    .features-diagram { --ph: min(18.5vh, 42vw); --u: calc(var(--ph) / 30); --dash: calc(var(--u) * 5.6); --inset: calc(var(--u) * 2.2); justify-items: end; }
+    @supports (width: 1cqw) {
+        .features-diagram { --ph: min(62cqh, 60cqw); }
+    }
+    .features-phone { order: -1; }
+    .features-rail { gap: calc(var(--u) * 1.4); }
+    .features-clusters { grid-auto-flow: column; align-items: start; column-gap: calc(var(--u) * 1.6); }
+    .features-cluster { row-gap: var(--u); padding-block: calc(var(--u) * 1.2); }
+    .features-link { height: calc(var(--u) * 4.6); margin-top: calc(var(--u) * -1.4); margin-inline: 0 calc(var(--inset) + var(--dash) * .69 - 1px); }
+    .features-net { flex-direction: row-reverse; margin-inline: 0 var(--inset); }
+}

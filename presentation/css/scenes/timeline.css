@@ -17,7 +17,7 @@
     --lane-c: clamp(22px, 3.4vh, 30px);    /* campaign lane */
     --lane-p: clamp(32px, 5vh, 44px);      /* product lane: the axis itself */
     position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) var(--mark) auto;
+    grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) var(--mark) auto auto;
 }
 .timeline-lane { position: relative; grid-column: 1; }
 .timeline-lane--campaign { grid-row: 2; }
@@ -65,12 +65,23 @@
 .timeline-marker.is-current { color: var(--mint); }
 .timeline-marker.is-current button { color: #0D190E; background: var(--mint); font-weight: 700; }
 
-.timeline-months { grid-column: 1; grid-row: 5; position: relative; height: 2.4em; margin-top: clamp(2px, .6vh, 8px); font-size: var(--fs-small); }
+/* The date ruler: the day of the month each milestone begins on, centred on that day. */
+.timeline-days { grid-column: 1; grid-row: 5; position: relative; height: 1.7em; font-size: var(--fs-micro); }
+.timeline-day {
+    position: absolute; top: 0; inset-inline-start: var(--at); translate: 50% 0;
+    font-weight: 500; line-height: 1.7; color: rgb(158 163 160 / .78);
+    transition: color var(--t-medium) var(--ease-standard);
+}
+.timeline-day.is-current { color: var(--mint); font-weight: 700; }
+
+.timeline-months { grid-column: 1; grid-row: 6; position: relative; height: 2.4em; margin-top: clamp(2px, .6vh, 8px); font-size: var(--fs-small); }
 .timeline-month {
     position: absolute; top: 0; inset-inline-start: var(--from); width: calc(var(--span) - 8px);
     padding-top: .5em; border-top: 1px solid var(--line-strong);
     font-family: var(--font-ar); font-weight: 500; color: var(--muted); line-height: 1.5; white-space: nowrap;
 }
+
+.timeline-month:last-child { width: var(--span); }      /* the last month runs to the end of the axis */
 
 /* ---------- The detail block: the index on the overview, one milestone per step ---------- */
 .timeline-detail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -113,16 +124,22 @@
 }
 .scene--timeline[data-at='0'] .timeline-span, .timeline-span.is-passed { color: var(--accent); }
 .timeline-span.is-current { color: var(--mint); height: 9px; }
+/* The last milestone: every day of the phase is lit. */
+.scene--timeline.is-complete .timeline-lane--product .timeline-fallback::before {
+    background: repeating-linear-gradient(to left, transparent 0 .3%, var(--accent) .3% .9%, transparent .9% 1.1905%);
+}
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px), (max-aspect-ratio: 4/5) {
     .scene--timeline { align-content: start; row-gap: clamp(10px, 1.8vh, 18px); }
     .timeline-title { font-size: calc(var(--fs-h1) * .8); }
-    .timeline-chart { --mark: 20px; --lane-c: 24px; --lane-p: 34px; grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) calc(var(--mark) * 2 - 4px) auto; }
+    .timeline-chart { --mark: 20px; --lane-c: 24px; --lane-p: 34px; grid-template-rows: var(--mark) var(--lane-c) var(--lane-p) calc(var(--mark) * 2 - 4px) auto auto; }
+    .timeline-days { display: none; }      /* a day is too narrow for its number here: the dates are in the list and the detail */
     /* A day is a few pixels wide here: neighbouring numbers alternate between two rows. */
     .timeline-marker { height: calc(var(--mark) * 2 - 4px); }
     .timeline-marker--campaign { height: var(--mark); }
     .timeline-marker::before { margin-inline: 1px; }
+    .timeline-lane--product .timeline-lane-label { bottom: calc(50% + 12px); }      /* clear of the upright stitches in focus */
     .timeline-marker button { min-width: 18px; height: 16px; padding: 0 3px; }
     .timeline-marker:nth-child(even):not(.timeline-marker--campaign) button { margin-top: 15px; }
 

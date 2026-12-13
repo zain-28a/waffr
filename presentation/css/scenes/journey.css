@@ -47,12 +47,13 @@
     padding-top: .55em; border-top: 1px solid var(--line-strong);
     font-family: var(--font-ar); font-weight: 500; color: var(--muted); line-height: 1.5; text-align: start; white-space: nowrap;
 }
+.journey-month:last-child { width: var(--span); }      /* the last month runs to the end of the row */
 .journey-key { justify-self: center; display: inline-flex; align-items: center; gap: .7em; font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
 .journey-key i { width: 14px; height: 5px; border-radius: 5px; background: var(--mint); flex: none; }
 
 /* Without WebGL the slots draw their own seven stitches. */
 .no-webgl .journey-slot {
-    background: repeating-linear-gradient(to left, transparent 0 2.2%, var(--mint) 2.2% 12.1%, transparent 12.1% 14.2857%) center / 100% 5px no-repeat;
+    background: repeating-linear-gradient(to left, transparent 0 1.6%, var(--mint) 1.6% 12.7%, transparent 12.7% 14.2857%) center / 100% 6px no-repeat;
 }
 
 /* ---------- Narrow screens: the row folds into a calendar, a row a week ---------- */
@@ -78,7 +79,7 @@
 
     /* Month names sit beside the week in which each month begins. */
     .journey-months { position: absolute; inset-block: 0; inset-inline-end: 0; width: 5.6em; height: auto; }
-    .journey-month {
+    .journey-month, .journey-month:last-child {
         inset-inline-start: 0; width: auto; top: calc(var(--week) / var(--journey-weeks) * 100%);
         height: calc(100% / var(--journey-weeks)); display: flex; align-items: center; gap: .5em;
         padding: 0; border: 0;
