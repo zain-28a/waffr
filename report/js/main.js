@@ -6,6 +6,8 @@
    ========================================================= */
 import { createLiquidGlass, detectEngine } from './liquid-glass.js';
 
+const isEn = document.documentElement.lang === 'en';
+const rtl = !isEn;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const $ = (s, r = document) => r.querySelector(s);
@@ -44,17 +46,18 @@ $$('.reveal').forEach((el) => revealIO.observe(el));
 $$('.weeks i').forEach((el, n) => el.style.setProperty('--n', n));
 
 /* ---------- Counters ---------- */
+const fmt = (el, n) => ('sep' in el.dataset ? n.toLocaleString('en-US') : String(n));
 function countUp(el) {
     if (el.dataset.done) return;
     el.dataset.done = '1';
     const end = Number(el.dataset.count);
-    if (reduceMotion.matches || !Number.isFinite(end)) { el.textContent = String(end); return; }
+    if (reduceMotion.matches || !Number.isFinite(end)) { el.textContent = fmt(el, end); return; }
     const dur = 650; // financial count-up (VISUAL_IDENTITY section 11)
     const t0 = performance.now();
     const step = (now) => {
         const t = Math.min(1, (now - t0) / dur);
         const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = String(Math.round(end * eased));
+        el.textContent = fmt(el, Math.round(end * eased));
         if (t < 1) requestAnimationFrame(step);
     };
     el.textContent = '0';
@@ -169,7 +172,7 @@ function placeThumb(seg) {
     const sr = seg.getBoundingClientRect();
     const br = btn.getBoundingClientRect();
     thumb.style.width = `${br.width}px`;
-    thumb.style.translate = `${(br.right - sr.right).toFixed(1)}px 0`;
+    thumb.style.translate = rtl ? `${(br.right - sr.right).toFixed(1)}px 0` : `${(br.left - sr.left).toFixed(1)}px 0`;
 }
 function setupSeg(seg, onChange) {
     const tabs = $$('[role="tab"]', seg);
@@ -184,7 +187,7 @@ function setupSeg(seg, onChange) {
         t.addEventListener('click', () => select(t));
         t.addEventListener('keydown', (e) => {
             // RTL: the right arrow moves to the previous tab
-            const dir = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+            const dir = (rtl ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 })[e.key];
             if (!dir) return;
             e.preventDefault();
             select(tabs[(i + dir + tabs.length) % tabs.length], true);
@@ -219,7 +222,7 @@ function show() {
     const cur = shots[front];
     if (cur.getAttribute('src') === src) return;
     const next = shots[1 - front];
-    const label = `شاشة ${names[screen]} بالوضع ${mode === 'd' ? 'الداكن' : 'الفاتح'}`;
+    const label = isEn ? `${names[screen]} screen in ${mode === 'd' ? 'dark' : 'light'} mode` : `شاشة ${names[screen]} بالوضع ${mode === 'd' ? 'الداكن' : 'الفاتح'}`;
     const swap = () => {
         next.alt = label;
         next.removeAttribute('aria-hidden');
@@ -287,3 +290,10 @@ if (finePointer.matches) {
         el.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
     }, { passive: true });
 }
+
+/* ---------- Language switch: keep the reader's place ---------- */
+$$('[data-lang-switch]').forEach((a) => a.addEventListener('click', () => {
+    const cur = $('.nav-links a.is-active');
+    const base = a.getAttribute('href').split('#')[0];
+    a.setAttribute('href', cur ? base + cur.getAttribute('href') : base);
+}));
