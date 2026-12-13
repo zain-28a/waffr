@@ -16,19 +16,32 @@
     pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-radius: var(--r-chip); transition: opacity var(--t-medium) var(--ease-standard); }
-.brand img { width: clamp(28px, 3.6vh, 36px); height: auto; filter: drop-shadow(0 6px 12px rgb(0 0 0 / .35)); }
-.brand .wordmark { font-size: clamp(1.35rem, 3.1vh, 1.85rem); padding-top: .12em; }
+.brand, .position {
+    /* Floating capsules in the app header's glass (frosted: they carry text).
+       Fallback look until liquid-glass.js adds refraction, tint and rim. */
+    min-height: 46px; border-radius: 23px;
+    background: rgb(28 30 29 / .5);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+    transition: translate var(--t-emph) var(--ease-standard), visibility 0s linear 0s;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; padding: 0 16px 0 14px; }
+.brand img { width: clamp(26px, 3.4vh, 32px); height: auto; }
+.brand .wordmark { font-size: clamp(1.3rem, 3vh, 1.7rem); padding-top: .12em; transition: color var(--t-fast) var(--ease-enter); }
 .brand:hover .wordmark { color: var(--mint); }
-/* On the opening and closing scenes the brand is the subject itself. */
-[data-scene-current='opening'] .brand, [data-scene-current='closing'] .brand { opacity: 0; pointer-events: none; }
+/* On the opening and closing scenes the brand is the subject itself: the
+   capsule slides out of view (moved, not faded, so the glass stays intact). */
+[data-scene-current='opening'] .brand, [data-scene-current='closing'] .brand { translate: 0 -220%; visibility: hidden; transition: translate var(--t-emph) var(--ease-standard), visibility 0s linear var(--t-emph); }
 
-.position { display: inline-flex; align-items: baseline; gap: 14px; font-size: var(--fs-small); color: var(--muted); transition: opacity var(--t-medium) var(--ease-standard); }
+.position { display: inline-flex; align-items: center; gap: 12px; padding: 0 18px; font-size: var(--fs-small); color: var(--muted); }
 .position-title { font-weight: 700; color: var(--text); }
 .position-count { font-weight: 500; letter-spacing: .04em; color: var(--muted); }
 .position-count b { font-weight: 700; color: var(--accent); }
 .position-count i { font-style: normal; margin-inline: .35em; opacity: .5; }
-[data-scene-current='opening'] .position-title { opacity: 0; }
+[data-scene-current='opening'] .position-title { display: none; }
+[data-theme='light'] .brand .wordmark, [data-theme='light'] .position-count b { color: var(--mint); }
+[data-theme='light'] .position-title { color: #F3F5F4; }
+[data-theme='light'] .position, [data-theme='light'] .position-count { color: #9EA3A0; }
 
 /* ---------- Dock ---------- */
 .dock {
@@ -131,13 +144,14 @@
     transition: background var(--t-fast) var(--ease-enter);
 }
 .index-list button:hover, .index-list button:focus-visible { background: rgb(243 245 244 / .07); }
+.index-list button:focus-visible { outline-offset: -2px; }
 .index-list .num { font-size: var(--fs-small); font-weight: 600; color: var(--muted); }
 .index-list b { font-family: var(--font-ar); font-size: var(--fs-h3); font-weight: 700; line-height: 1.35; }
-.index-list .en { grid-column: 2; font-size: var(--fs-micro); color: var(--muted); letter-spacing: .06em; }
+.index-list .en { grid-column: 2; justify-self: start; font-size: var(--fs-micro); color: var(--muted); letter-spacing: .06em; }
 .index-list [aria-current='true'] b { color: var(--mint); }
 .index-list [aria-current='true'] .num { color: var(--mint); }
 .index-keys { margin-top: clamp(10px, 1.8vh, 18px); padding-top: clamp(10px, 1.8vh, 16px); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5em 1.6em; }
-.index-keys kbd { font-family: 'Outfit', sans-serif; font-weight: 600; color: var(--text); padding: .1em .5em; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-strong); margin-inline-end: .5em; }
+.index-keys kbd { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: 'Outfit', sans-serif; font-weight: 600; color: var(--text); padding: .1em .5em; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-strong); margin-inline-end: .5em; }
 
 /* ---------- Loader ---------- */
 .loader {

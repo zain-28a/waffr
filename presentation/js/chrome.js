@@ -19,7 +19,7 @@ export class Chrome {
             dock: $('#dock'), ticks: $('#ticks'), prev: $('#nav-prev'), next: $('#nav-next'),
             title: $('#position-title'), current: $('#position-current'), total: $('#position-total'),
             hint: $('#hint'), index: $('#index'), sheet: $('#index-sheet'), list: $('#index-list'),
-            open: $('#index-open'), close: $('#index-close'), keys: $('#index-keys'), announcer: $('#announcer'),
+            open: $('#index-open'), close: $('#index-close'), position: $('.position'), keys: $('#index-keys'), announcer: $('#announcer'),
         };
         this.glass = [];
         this.#build();
@@ -78,13 +78,30 @@ export class Chrome {
        layers over a blur (see js/lib/liquid-glass.js). */
     applyGlass() {
         const surface = '28 30 29';
+        // The dock: the signature liquid look (clear center, bent rim), icons only.
         this.glass.push(createLiquidGlass(this.el.dock, {
-            preset: 'liquid', tint: surface, opacity: .34, blur: 5, refraction: 26, thickness: 20, specular: .5, saturation: 1.4, chroma: .04, lift: false,
+            preset: 'liquid', tint: surface, opacity: .26, blur: 2.4, refraction: 34, thickness: 22, specular: .5, saturation: 1.4, chroma: .05, lift: false,
         }));
+        // Text-bearing glass is frosted, like the app's header and sheets.
+        const header = { preset: 'frosted', tint: surface, opacity: .34, blur: 12, refraction: 26, thickness: 16, specular: .45, saturation: 1.4, chroma: .03 };
+        this.glass.push(createLiquidGlass(this.el.open, header));
+        this.glass.push(createLiquidGlass(this.el.position, { ...header, lift: false, interaction: .3 }));
         this.glass.push(createLiquidGlass(this.el.sheet, {
             preset: 'frosted', tint: surface, opacity: .8, blur: 22, refraction: 18, thickness: 22, specular: .4, saturation: 1.5, lift: false,
         }));
         return this.glass.map((g) => g.mode);
+    }
+
+    /* Scenes may mark one small floating control with data-glass="liquid|frosted|crystal":
+       it gets the same material (called once the scenes are mounted). */
+    applySceneGlass(root) {
+        root.querySelectorAll('[data-glass]').forEach((node) => {
+            const preset = node.dataset.glass || 'frosted';
+            const base = preset === 'frosted'
+                ? { opacity: .36, blur: 12, refraction: 24, thickness: 14, specular: .45 }
+                : { opacity: .24, blur: 2.4, refraction: 30, thickness: 16, specular: .5 };
+            this.glass.push(createLiquidGlass(node, { preset, tint: '28 30 29', saturation: 1.4, chroma: .04, ...base }));
+        });
     }
 
     update({ index, step, steps }) {
