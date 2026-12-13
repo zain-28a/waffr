@@ -4,7 +4,7 @@
    features filter, screen showcase, gentle parallax/tilt and
    liquid glass on the floating controls. No dependencies.
    ========================================================= */
-import { createLiquidGlass } from './liquid-glass.js';
+import { createLiquidGlass, detectEngine } from './liquid-glass.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -15,16 +15,23 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Chromium refracts the live backdrop; Safari and Firefox get the module's
 // fallback (blur + tint + rim + specular), so nothing ever renders empty.
 const glass = [];
+// Chromium refracts the live page through backdrop-filter. Safari, iOS and Firefox can't,
+// so there the skill's 'dom' mode refracts a registered copy of the ambient light layer
+// (the backdrop behind every floating control) instead of falling back to plain blur.
+// ?glass=dom forces that path in Chromium for testing.
+const forceDom = new URLSearchParams(location.search).get('glass') === 'dom';
+const useDom = forceDom || detectEngine() !== 'chromium';
+const domOpts = useDom ? { mode: 'dom', source: '.ambient' } : {};
 function mountGlass() {
     const dark = '28 30 29';
     const nav = $('.nav');
     // Liquid preset: refraction carries the effect; a thin dark tint keeps the links readable
-    if (nav) glass.push(createLiquidGlass(nav, { preset: 'liquid', tint: dark, opacity: 0.32, blur: 2, refraction: 40, thickness: 20, lift: false }));
+    if (nav) glass.push(createLiquidGlass(nav, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.32, blur: 2, refraction: 40, thickness: 20, lift: false }));
     const top = $('.to-top');
-    if (top) glass.push(createLiquidGlass(top, { preset: 'liquid', tint: dark, opacity: 0.16, refraction: 30, thickness: 16 }));
+    if (top) glass.push(createLiquidGlass(top, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.16, refraction: 30, thickness: 16 }));
     const chip = $('.hero-chip');
-    if (chip) glass.push(createLiquidGlass(chip, { preset: 'liquid', tint: dark, opacity: 0.2, refraction: 34, thickness: 16, lift: false }));
-    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { preset: 'liquid', tint: '255 255 255', opacity: 0.04, refraction: 30, thickness: 14, lift: false })));
+    if (chip) glass.push(createLiquidGlass(chip, { ...domOpts, preset: 'liquid', tint: dark, opacity: 0.2, refraction: 34, thickness: 16, lift: false }));
+    $$('.seg').forEach((seg) => glass.push(createLiquidGlass(seg, { ...domOpts, preset: 'liquid', tint: '255 255 255', opacity: 0.04, refraction: 30, thickness: 14, lift: false })));
 }
 try { mountGlass(); } catch (err) { console.warn('[report] glass unavailable, CSS fallback kept', err); }
 
@@ -127,6 +134,10 @@ function onScroll() {
                 a.style.setProperty('--ax', `${(Math.sin(t * 0.9 + ph) * 16).toFixed(2)}vw`);
                 a.style.setProperty('--ay', `${(Math.cos(t * 0.7 + ph) * 18).toFixed(2)}vh`);
                 a.style.setProperty('--as', (1 + Math.sin(t * 1.3 + ph) * 0.18).toFixed(3));
+            });
+            if (useDom) glass.forEach((g) => {
+                if (g.mode !== 'dom' || !g.clone) return;
+                [...g.clone.children].forEach((c, i) => { if (ambs[i]) c.style.cssText = ambs[i].style.cssText; });
             });
             parallaxEls.forEach((el) => {
                 const k = Number(el.dataset.parallax) || 0.05;
