@@ -516,17 +516,18 @@ class _AreaChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    // Stacked faint strokes stand in for a blur, which is costly on a path.
+    for (final width in const [20.0, 14.0, 8.0]) {
+      canvas.drawPath(
+        line,
+        stroke
+          ..strokeWidth = width
+          ..color = color.withValues(alpha: 0.04),
+      );
+    }
     canvas.drawPath(
       line,
       stroke
-        ..strokeWidth = 7
-        ..color = color.withValues(alpha: 0.26)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-    );
-    canvas.drawPath(
-      line,
-      stroke
-        ..maskFilter = null
         ..strokeWidth = 2.5
         ..color = color,
     );
@@ -604,9 +605,9 @@ class _ChartTooltip extends StatelessWidget {
       width: _width,
       height: _height,
       child: IgnorePointer(
-        child: LiquidGlass(
+        child: StillGlass(
           radius: BorderRadius.circular(16),
-          preset: GlassPreset.frosted.withOpacity(0.6),
+          color: colors.surface.withValues(alpha: 0.94),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Column(

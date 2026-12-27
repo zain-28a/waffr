@@ -65,7 +65,7 @@ class GlassContainer extends StatelessWidget {
     this.borderRadius = 20,
     this.radius,
     this.colorType = GlassColorType.accent,
-    this.tintOpacity = 0.8,
+    this.tintOpacity = 0.92,
   });
 
   /// Maps [colorType] to the matching token on the active palette.
@@ -102,8 +102,6 @@ class GlassContainer extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        padding: padding,
-        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: liquidGlassFill(
             baseColor.withValues(alpha: tintOpacity.clamp(0.0, 1.0)),
@@ -121,18 +119,18 @@ class GlassContainer extends StatelessWidget {
                 ]
               : [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.07),
-                    blurRadius: 22,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
+                    color: Colors.black.withValues(alpha: 0.09),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
                   ),
                 ],
         ),
-        child: child,
+        // A rounded-rectangle clip is cheaper than the path clip that
+        // Container's own clipBehavior uses.
+        child: ClipRRect(
+          borderRadius: shape,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
 

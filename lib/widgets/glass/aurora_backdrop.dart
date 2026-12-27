@@ -12,7 +12,7 @@ import 'package:waffr/core/theme/app_palette.dart';
 
 /// Fills its box with the page background and the drifting lights.
 ///
-/// The drift is redrawn about fifteen times a second, not every frame: the
+/// The drift is redrawn about eight times a second, not every frame: the
 /// lights are large and slow, so this looks the same and leaves an idle
 /// screen nearly free. It stops with reduced motion, on hidden tabs and
 /// while the app is in the background.
@@ -29,7 +29,7 @@ class AuroraBackdrop extends StatefulWidget {
 
 class _AuroraBackdropState extends State<AuroraBackdrop>
     with WidgetsBindingObserver {
-  static const Duration _step = Duration(milliseconds: 66);
+  static const Duration _step = Duration(milliseconds: 120);
 
   /// Seconds of drift so far; the painter repaints when it changes.
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
@@ -57,7 +57,7 @@ class _AuroraBackdropState extends State<AuroraBackdrop>
         AppMotion.enabled(context) &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
     if (run) {
-      _timer ??= Timer.periodic(_step, (_) => _time.value += 0.066);
+      _timer ??= Timer.periodic(_step, (_) => _time.value += 0.12);
     } else {
       _timer?.cancel();
       _timer = null;
@@ -125,8 +125,10 @@ class _AuroraPainter extends CustomPainter {
       );
       final radius = size.shortestSide * scale;
       final color = colors[i % colors.length];
+      final light = Rect.fromCircle(center: center, radius: radius);
+      // Only the part of the page the light reaches is filled.
       canvas.drawRect(
-        rect,
+        light.intersect(rect),
         Paint()
           ..shader = RadialGradient(
             colors: [
@@ -135,7 +137,7 @@ class _AuroraPainter extends CustomPainter {
               color.withValues(alpha: 0),
             ],
             stops: const [0, 0.45, 1],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+          ).createShader(light),
       );
     }
   }

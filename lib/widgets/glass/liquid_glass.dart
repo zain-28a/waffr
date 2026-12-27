@@ -1,6 +1,7 @@
 // Liquid glass: the one glass material for floating chrome (header, bottom
-// bar, selectors, sheets). It bends what is behind it along its rounded
-// edge, blurs and saturates it, and catches light along its rim.
+// bar, selectors). It bends what is behind it along its rounded edge, blurs
+// and saturates it, and catches light along its rim. Sheets and chart labels
+// use [StillGlass], the same light over a plain color.
 //
 // Layers, back to front: the lens (shaders/liquid_glass.frag, Impeller
 // only), which displaces the backdrop in a band along the outline; blur and
@@ -76,7 +77,7 @@ class GlassPreset {
     specular: 0.85,
   );
 
-  /// Readability first: sheets and anything with body text on it.
+  /// Readability first: surfaces with body text on them.
   static const frosted = GlassPreset(
     blur: 22,
     refraction: 26,
@@ -84,16 +85,6 @@ class GlassPreset {
     opacity: 0.72,
     saturation: 1.5,
     specular: 0.5,
-  );
-
-  /// A copy with a different surface [opacity].
-  GlassPreset withOpacity(double opacity) => GlassPreset(
-    blur: blur,
-    refraction: refraction,
-    thickness: thickness,
-    opacity: opacity,
-    saturation: saturation,
-    specular: specular,
   );
 }
 
@@ -307,13 +298,7 @@ class _LiquidGlassState extends State<LiquidGlass>
       glass = DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: widget.radius,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          boxShadow: _glassShadow(isDark),
         ),
         child: glass,
       );
@@ -321,6 +306,74 @@ class _LiquidGlassState extends State<LiquidGlass>
     return glass;
   }
 }
+
+/// The still version of [LiquidGlass]: the same rim light and sheen over a
+/// plain [color], with no backdrop blur and no lens, so it costs about as
+/// much as an ordinary card. For large or moving surfaces (sheets, chart
+/// labels); the header, bottom bar and period picker keep the live glass.
+class StillGlass extends StatelessWidget {
+  /// Foreground content.
+  final Widget child;
+
+  /// Corner radius.
+  final BorderRadius radius;
+
+  /// Surface color.
+  final Color color;
+
+  /// Sides on which the glass continues past the widget (no bezel there).
+  final EdgeInsets bleed;
+
+  /// Draws a soft drop shadow.
+  final bool shadow;
+
+  /// Where the light comes from; rim and sheen follow it.
+  final Alignment light;
+
+  /// Creates a [StillGlass].
+  const StillGlass({
+    super.key,
+    required this.child,
+    required this.radius,
+    required this.color,
+    this.bleed = EdgeInsets.zero,
+    this.shadow = true,
+    this.light = const Alignment(-0.6, -1),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: shadow ? _glassShadow(isDark) : null,
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: CustomPaint(
+          foregroundPainter: _GlassLightPainter(
+            radius: radius,
+            bleed: bleed,
+            light: light,
+            specular: GlassPreset.frosted.specular,
+            isDark: isDark,
+          ),
+          child: ColoredBox(color: color, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// The soft drop shadow that lifts floating glass.
+List<BoxShadow> _glassShadow(bool isDark) => [
+  BoxShadow(
+    color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+    blurRadius: 26,
+    offset: const Offset(0, 10),
+  ),
+];
 
 /// Clips to the glass shape and filters the backdrop behind [child].
 class _GlassLens extends SingleChildRenderObjectWidget {

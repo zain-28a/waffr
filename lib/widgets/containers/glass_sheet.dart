@@ -1,9 +1,9 @@
 // Shared bottom-sheet toolkit: open a glass sheet, lay out its body, and reuse
 // the same field / chrome helpers so new sheets look and behave the same.
 //
-// The sheet is frosted liquid glass: the page stays visible, blurred, through
-// it, and its top edge bends what is behind. The modal barrier is a light
-// flat dim ([kSheetBarrierColor]); only the sheet's own area is blurred.
+// The sheet looks like frosted glass but is an opaque surface: nothing behind
+// it is blurred, so it slides and scrolls cheaply. The modal barrier is a
+// light flat dim ([kSheetBarrierColor]).
 // On Android the sheet follows the back gesture before it is released.
 //
 // The field, amount, transition and button pieces live in the sheet_*.dart
@@ -41,7 +41,7 @@ const BorderRadius _sheetRadius = BorderRadius.vertical(
   top: Radius.circular(34),
 );
 
-/// The sheet's frosted glass. It hangs off the bottom of the screen, so
+/// The sheet's frosted surface. It hangs off the bottom of the screen, so
 /// only its top edge and corners are optical. [GlassSheetBody] and
 /// [GlassSheetFixedBody] already use it; sheets with their own layout wrap
 /// their content in it directly.
@@ -55,10 +55,17 @@ class GlassSheetSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return LiquidGlass(
+    final palette = AppPalette.of(context);
+    // What a frosted pane over the dimmed page averages out to, mixed once
+    // here instead of blurring the page on every frame.
+    final behind = Color.alphaBlend(kSheetBarrierColor, palette.background);
+    return StillGlass(
       radius: _sheetRadius,
       bleed: const EdgeInsets.only(bottom: 96),
-      preset: GlassPreset.frosted.withOpacity(isDark ? 0.8 : 0.78),
+      color: Color.alphaBlend(
+        palette.surface.withValues(alpha: isDark ? 0.8 : 0.78),
+        behind,
+      ),
       shadow: false,
       light: const Alignment(-0.3, -1),
       child: child,
