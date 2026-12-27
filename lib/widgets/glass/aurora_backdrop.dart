@@ -12,7 +12,7 @@ import 'package:waffr/core/theme/app_palette.dart';
 
 /// Fills its box with the page background and the drifting lights.
 ///
-/// The drift is redrawn about eight times a second, not every frame: the
+/// The drift is redrawn about five times a second, not every frame: the
 /// lights are large and slow, so this looks the same and leaves an idle
 /// screen nearly free. It stops with reduced motion, on hidden tabs and
 /// while the app is in the background.
@@ -29,7 +29,7 @@ class AuroraBackdrop extends StatefulWidget {
 
 class _AuroraBackdropState extends State<AuroraBackdrop>
     with WidgetsBindingObserver {
-  static const Duration _step = Duration(milliseconds: 120);
+  static const Duration _step = Duration(milliseconds: 200);
 
   /// Seconds of drift so far; the painter repaints when it changes.
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
@@ -57,7 +57,7 @@ class _AuroraBackdropState extends State<AuroraBackdrop>
         AppMotion.enabled(context) &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
     if (run) {
-      _timer ??= Timer.periodic(_step, (_) => _time.value += 0.12);
+      _timer ??= Timer.periodic(_step, (_) => _time.value += 0.2);
     } else {
       _timer?.cancel();
       _timer = null;

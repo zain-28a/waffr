@@ -1,14 +1,14 @@
 # lib/widgets/glass
 
 The glass material and the light it bends. Glass is for chrome that floats
-over content (header, bottom bar, selectors). Sheets and chart labels use the
-still version, with no live blur, and content cards stay solid so money is
-always read on a plain surface.
+over content (header, bottom bar, selectors). Sheets, chart labels and content
+cards use the solid `GlassContainer`, so money is always read on a plain
+surface.
 
 | File | Contents |
 | --- | --- |
-| `liquid_glass.dart` | `LiquidGlass` (the one live glass surface), `StillGlass` (its rim light and sheen over a plain color, no blur or lens), `GlassPreset` (`crystal`, `liquid`, `frosted`), `LiquidGlassScope` (pause refraction under a fading subtree), `LiquidGlassShader` (loads the lens program once). |
-| `aurora_backdrop.dart` | `AuroraBackdrop` (slow soft green lights behind a page, redrawn about eight times a second) and `AuroraPage` (a page body on that backdrop). |
+| `liquid_glass.dart` | `LiquidGlass` (the one live glass surface), `GlassPreset` (`crystal`, `liquid`, `frosted`), `LiquidGlassScope` (pause refraction under a fading subtree), `LiquidGlassShader` (loads the lens program once). |
+| `aurora_backdrop.dart` | `AuroraBackdrop` (slow soft green lights behind a page, redrawn about five times a second) and `AuroraPage` (a page body on that backdrop). |
 | `tilt.dart` | `TiltBuilder` (a spring-smoothed lean from touch and the accelerometer) and `TiltSettings` (the "follow the phone" switch, kept in prefs). Apply the lean as the outermost transform of the surface, outside its clip and shadow, so the whole object turns and no edge is left behind. |
 
 How the glass is built, back to front: the lens, which displaces the
@@ -46,6 +46,6 @@ Do not stack glass on glass, and do not put body text on the `liquid` or
 `crystal` presets; use `frosted` for anything with text on it.
 
 Tests: `test/widgets/containers/glass_sheet_keypad_test.dart` covers the
-sheet, which uses `StillGlass`. Flutter's test renderer has no shader filters
+sheet, which uses `GlassContainer`. Flutter's test renderer has no shader filters
 unless tests run with `--enable-impeller`, so widget tests exercise the
 fallback path.

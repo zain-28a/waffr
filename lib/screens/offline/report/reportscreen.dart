@@ -35,7 +35,6 @@ import 'package:waffr/core/utils/money.dart';
 import 'package:waffr/widgets/brand/waffr_page_header.dart';
 import 'package:waffr/widgets/button/glass_button.dart';
 import 'package:waffr/widgets/containers/glass.dart';
-import 'package:waffr/widgets/glass/liquid_glass.dart';
 import 'package:waffr/widgets/containers/pinned_period_scroll_view.dart';
 import 'package:waffr/widgets/containers/swipe_actions.dart';
 import 'package:waffr/widgets/dialogs/waffr_date_picker.dart';

@@ -115,11 +115,11 @@ device profiling was done; these remove or shrink GPU work by construction.
 
 | Surface | Before | After |
 | --- | --- | --- |
-| Bottom sheets | Live backdrop blur, saturation and lens over the sheet's area | Opaque `StillGlass` in the color the frost averaged to; same rim light |
-| Chart label | Live blur that moved with the finger | `StillGlass` |
+| Bottom sheets | Live backdrop blur, saturation and lens over the sheet's area | Opaque `GlassContainer`, the solid card surface |
+| Chart label | Live blur that moved with the finger | Opaque `GlassContainer` |
 | Chart line glow | Blurred path | Three faint strokes |
 | Content cards | 80% fill, path clip, two shadows (light theme) | 92% fill, rounded-rectangle clip, one shadow |
-| Page light field | Redrawn about 15 times a second, three full-page fills | About 8 times a second at the same drift speed, each fill limited to its light |
+| Page light field | Redrawn about 15 times a second, three full-page fills | About 5 times a second at the same drift speed, each fill limited to its light |
 
 Left as is: the streak celebration blur (by request) and the guests' blur over
 the Internet tab (it is the sign-in gate).
