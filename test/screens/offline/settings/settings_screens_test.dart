@@ -10,6 +10,8 @@ import 'package:waffr/screens/offline/settings/change_password_screen.dart';
 import 'package:waffr/screens/offline/settings/help_screen.dart';
 import 'package:waffr/screens/offline/settings/privacy_security_screen.dart';
 import 'package:waffr/screens/offline/settings/settings_screen.dart';
+import 'package:waffr/screens/offline/settings/sheets/glass_quality_sheet.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 
 import '../../../helpers/widget_harness.dart';
 
@@ -24,6 +26,25 @@ void main() {
       ),
     );
   }
+  smokeTestScreen(
+    'Glass quality sheet',
+    () => const SheetLauncher(open: showGlassQualitySheet),
+    withSampleData: false,
+    interact: (tester) async {
+      await openSheet(tester);
+      await pumpFor(tester);
+      expect(find.text('الزجاج الانكساري يستهلك بطارية أكثر.'), findsOneWidget);
+      for (final label in ['تلقائي', 'انكساري', 'ضبابي', 'معتم']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('معتم'));
+      await pumpFor(tester);
+      final quality = GlassQualityController.instance;
+      expect(quality.setting, GlassSetting.solid);
+      expect(quality.tier, GlassTier.solid);
+      expect(glassQualitySummary(quality), 'معتم');
+    },
+  );
   smokeTestScreen('PrivacySecurityScreen', () => const PrivacySecurityScreen());
   smokeTestScreen('AccountScreen', () => const AccountScreen());
   smokeTestScreen('AIPermissionsScreen', () => const AIPermissionsScreen());

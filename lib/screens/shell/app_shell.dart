@@ -7,6 +7,7 @@ import 'package:waffr/core/theme/app_icons.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +42,7 @@ import 'package:waffr/core/tutorial/tutorial_controller.dart';
 import 'package:waffr/widgets/button/glass_button.dart';
 import 'package:waffr/widgets/containers/floating_glass.dart';
 import 'package:waffr/widgets/glass/aurora_backdrop.dart';
+import 'package:waffr/widgets/glass/glass_underlay.dart';
 import 'package:waffr/widgets/glass/liquid_glass.dart';
 import 'package:waffr/screens/offline/smart/smart_analysis_screen.dart';
 import 'package:waffr/data/services/smart_settings.dart';
@@ -118,11 +120,44 @@ class _AppShellState extends State<AppShell>
   String? _goalReached;
 
   static const int _tabCount = 5;
+  static const int _profileTab = 4;
 
   /// Lazy tab cache: [_tabAt] builds a page on first visit and reuses it.
   /// Each tab uses AutomaticKeepAliveClientMixin so scroll position survives
   /// after the first visit; unopened tabs are never built.
   final List<Widget?> _builtTabs = List<Widget?>.filled(_tabCount, null);
+
+  /// How much of each tab lies under the header and under the bottom bar.
+  /// A tab starts with nothing under the header, and counts as reaching the
+  /// bar until its scroll view says otherwise.
+  final List<double> _tabUnderHeader = List<double>.filled(_tabCount, 0);
+  final List<double> _tabUnderBar = List<double>.filled(_tabCount, 1);
+
+  /// The same for what is on screen now; the glass bars listen.
+  final ValueNotifier<double> _underHeader = ValueNotifier<double>(0);
+  final ValueNotifier<double> _underBar = ValueNotifier<double>(1);
+
+  void _onTabMetrics(int index, ScrollMetrics metrics) {
+    _tabUnderHeader[index] = glassCover(metrics.extentBefore);
+    // The profile's wallet is painted down to the bottom edge, behind the
+    // bar, even at the end of the scroll.
+    if (index != _profileTab) {
+      _tabUnderBar[index] = glassCover(metrics.extentAfter);
+    }
+    _syncUnderlay();
+  }
+
+  /// Between two tabs, the one with more content under a bar decides.
+  void _syncUnderlay() {
+    final page =
+        _pageController.hasClients && _pageController.position.haveDimensions
+        ? _pageController.page ?? _tabIndex.value.toDouble()
+        : _tabIndex.value.toDouble();
+    final from = page.floor().clamp(0, _tabCount - 1);
+    final to = page.ceil().clamp(0, _tabCount - 1);
+    _underHeader.value = math.max(_tabUnderHeader[from], _tabUnderHeader[to]);
+    _underBar.value = math.max(_tabUnderBar[from], _tabUnderBar[to]);
+  }
 
   /// Creates the page for [index] once, then returns the cached widget.
   Widget _tabAt(int index) {
@@ -140,7 +175,10 @@ class _AppShellState extends State<AppShell>
     // another tab is selected. The child stays cached across switches.
     final tab = ValueListenableBuilder<int>(
       valueListenable: _tabIndex,
-      child: page,
+      child: GlassScrollWatch(
+        onMetrics: (metrics) => _onTabMetrics(index, metrics),
+        child: page,
+      ),
       builder: (context, selected, child) => TickerMode(
         enabled: selected == index,
         // Retained pages must not expose duplicate controls to screen readers
@@ -159,6 +197,7 @@ class _AppShellState extends State<AppShell>
     final tutorial = TutorialController.instance;
     tutorial.selectTab = _onTabTapped;
     _tabIndex.addListener(_reportTab);
+    _pageController.addListener(_syncUnderlay);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartTutorial());
     TransactionStore.instance.addListener(_watchGoals);
     TransactionStore.instance.ensureLoaded().then((_) => _watchGoals());
@@ -484,6 +523,8 @@ class _AppShellState extends State<AppShell>
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
     _pagerFade.dispose();
+    _underHeader.dispose();
+    _underBar.dispose();
     _tabIndex.dispose();
     super.dispose();
   }
@@ -523,9 +564,11 @@ class _AppShellState extends State<AppShell>
                 // implicit neighbor scrolling. Pages come from _tabAt.
                 child: AnimatedBuilder(
                   animation: _pagerFade,
-                  // The lens needs a settled page; blur stays while fading.
+                  // No backdrop filters inside the fading layer.
                   builder: (context, child) => LiquidGlassScope(
-                    refract: _pagerFade.value >= 1,
+                    settled:
+                        LiquidGlassScope.settledOf(context) &&
+                        _pagerFade.value >= 1,
                     child: child!,
                   ),
                   child: FadeTransition(
@@ -551,6 +594,7 @@ class _AppShellState extends State<AppShell>
               right: 0,
               child: WaffrPageHeader(
                 leadingWidth: 104,
+                underlay: _underHeader,
                 // The logo, smiling with the wallet's current mood.
                 center: const WaffrMoodLogo(size: 46),
                 leading: Row(
@@ -593,6 +637,7 @@ class _AppShellState extends State<AppShell>
                     tabCount: _tabCount,
                     pageController: _pageController,
                     onTap: _onTabTapped,
+                    underlay: _underBar,
                   ),
                 ),
               ),
@@ -630,8 +675,9 @@ class _AppShellState extends State<AppShell>
 }
 
 /// Slides the nav bar away while the keyboard is up so it never covers a
-/// field. Only this small widget depends on the keyboard inset, so the
-/// shell itself does not rebuild on every keyboard frame.
+/// field. It only slides: glass must not sit in an opacity layer. Only this
+/// small widget depends on the keyboard inset, so the shell itself does not
+/// rebuild on every keyboard frame.
 class _HideOnKeyboard extends StatelessWidget {
   final Widget child;
 
@@ -647,11 +693,7 @@ class _HideOnKeyboard extends StatelessWidget {
         offset: hidden ? const Offset(0, 1.6) : Offset.zero,
         duration: duration,
         curve: hidden ? AppMotion.exit : AppMotion.enter,
-        child: AnimatedOpacity(
-          opacity: hidden ? 0 : 1,
-          duration: duration,
-          child: child,
-        ),
+        child: child,
       ),
     );
   }
@@ -665,12 +707,14 @@ class _BottomNavBar extends StatelessWidget {
   final int tabCount;
   final PageController pageController;
   final ValueChanged<int> onTap;
+  final ValueListenable<double> underlay;
 
   const _BottomNavBar({
     required this.tabIndex,
     required this.tabCount,
     required this.pageController,
     required this.onTap,
+    required this.underlay,
   });
 
   /// Tab icons, in page order.
@@ -728,6 +772,7 @@ class _BottomNavBar extends StatelessWidget {
 
     return FloatingGlass(
       radius: _radius,
+      underlay: underlay,
       child: SizedBox(
         height: _height,
         child: LayoutBuilder(

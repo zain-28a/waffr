@@ -21,6 +21,7 @@ import 'package:waffr/data/stores/expense_preset_store.dart';
 import 'package:waffr/data/stores/recurring_expense_store.dart';
 import 'package:waffr/data/stores/shopping_list_store.dart';
 import 'package:waffr/data/stores/transaction_store.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 
 /// Gives the test an empty device and returns the cached prefs instance.
 ///
@@ -53,6 +54,7 @@ void resetStoreCaches() {
   UsageStreakService.instance.resetCache();
   UsageStreakService.clock = DateTime.now;
   SmartSettings.instance.resetCache();
+  GlassQualityController.instance.resetCache();
   SyncTombstones.instance.resetCache();
   ProfileIdentity.instance.reset();
   QuickAmounts.instance.resetCache();

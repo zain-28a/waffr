@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waffr/screens/offline/onboarding/onboarding_screen.dart';
 import 'package:waffr/screens/offline/report/expense_history_share.dart';
 import 'package:waffr/widgets/tutorial/tutorial_layer.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 import 'package:waffr/widgets/glass/liquid_glass.dart';
 import 'package:waffr/widgets/motion/tap_haptics.dart';
 import 'package:waffr/data/services/backup_service.dart';
@@ -49,6 +50,8 @@ Future<void> main() async {
   unawaited(cleanUpSharedPdfs());
   // Draw behind the system bars; pages keep their own safe areas.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  // Which glass this phone gets; the saved choice applies from frame one.
+  unawaited(GlassQualityController.instance.start());
   // Warm the glass lens shader so the first frame of chrome can refract.
   unawaited(LiquidGlassShader.ensureLoaded());
   _registerFontLicenses();
@@ -181,7 +184,10 @@ class _WafarAppState extends State<WafarApp> {
                 textDirection: TextDirection.rtl,
                 // Every tap on something tappable gets a light haptic. The
                 // first-run tutorial draws above every page and sheet.
-                child: TutorialLayer(child: TapHaptics(child: child!)),
+                child: GlassQualityScope(
+                  controller: GlassQualityController.instance,
+                  child: TutorialLayer(child: TapHaptics(child: child!)),
+                ),
               ),
             );
           },
@@ -445,7 +451,13 @@ class _AppFlowControllerState extends State<AppFlowController>
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
       transitionBuilder: (child, animation) {
-        return FadeTransition(opacity: animation, child: child);
+        // Glass draws without its backdrop filter while its page fades.
+        return AnimatedBuilder(
+          animation: animation,
+          builder: (context, child) =>
+              LiquidGlassScope(settled: animation.isCompleted, child: child!),
+          child: FadeTransition(opacity: animation, child: child),
+        );
       },
       child: KeyedSubtree(key: ValueKey<_FlowStage>(baseStage), child: page),
     );

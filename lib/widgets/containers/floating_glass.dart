@@ -1,6 +1,7 @@
 // Floating liquid-glass chrome: the refracting pill behind the bottom bar
 // and the pinned period selector, and its selection bubble.
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:waffr/core/theme/app_palette.dart';
 import 'package:waffr/widgets/glass/liquid_glass.dart';
@@ -14,16 +15,20 @@ class FloatingGlass extends StatelessWidget {
   /// Corner radius of the pill.
   final BorderRadius radius;
 
+  /// How much content is scrolled under the pill; see [LiquidGlass.underlay].
+  final ValueListenable<double>? underlay;
+
   /// Creates a [FloatingGlass].
   const FloatingGlass({
     super.key,
     required this.child,
     this.radius = const BorderRadius.all(Radius.circular(32)),
+    this.underlay,
   });
 
   @override
   Widget build(BuildContext context) {
-    return LiquidGlass(radius: radius, child: child);
+    return LiquidGlass(radius: radius, underlay: underlay, child: child);
   }
 }
 

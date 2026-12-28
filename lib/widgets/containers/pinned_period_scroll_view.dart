@@ -3,17 +3,18 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/core/theme/app_palette.dart';
 import 'package:waffr/screens/shell/app_shell_scope.dart';
 import 'package:waffr/widgets/containers/floating_glass.dart';
+import 'package:waffr/widgets/glass/glass_underlay.dart';
 
 /// Period controls remain below the shell header while cards scroll beneath
 /// their glass. The sliver reserves their initial space without duplicating
 /// either the controls or the page's scrollable.
-class PinnedPeriodScrollView extends StatelessWidget {
+class PinnedPeriodScrollView extends StatefulWidget {
   /// Period names, in order.
   final List<String> options;
 
@@ -36,9 +37,23 @@ class PinnedPeriodScrollView extends StatelessWidget {
   });
 
   @override
+  State<PinnedPeriodScrollView> createState() => _PinnedPeriodScrollViewState();
+}
+
+/// State of [PinnedPeriodScrollView]: how far the page is under the selector.
+class _PinnedPeriodScrollViewState extends State<PinnedPeriodScrollView> {
+  final ValueNotifier<double> _underSelector = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _underSelector.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final height = FloatingPeriodSelector.heightOf(context);
-    return CustomScrollView(
+    final page = CustomScrollView(
       // Content scrolls on beneath the shell's glass header.
       clipBehavior: Clip.none,
       slivers: [
@@ -49,18 +64,24 @@ class PinnedPeriodScrollView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, kCardGap),
               child: FloatingPeriodSelector(
-                options: options,
-                selected: selected,
-                onSelected: onSelected,
+                options: widget.options,
+                selected: widget.selected,
+                onSelected: widget.onSelected,
+                underlay: _underSelector,
               ),
             ),
           ),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, kFloatingNavClearance),
-          sliver: SliverToBoxAdapter(child: child),
+          sliver: SliverToBoxAdapter(child: widget.child),
         ),
       ],
+    );
+    return GlassScrollWatch(
+      onMetrics: (metrics) =>
+          _underSelector.value = glassCover(metrics.extentBefore),
+      child: page,
     );
   }
 }
@@ -102,12 +123,16 @@ class FloatingPeriodSelector extends StatefulWidget {
   /// Called with the tapped option.
   final ValueChanged<String> onSelected;
 
+  /// How much content is scrolled under the glass; null when unknown.
+  final ValueListenable<double>? underlay;
+
   /// Creates a [FloatingPeriodSelector].
   const FloatingPeriodSelector({
     super.key,
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.underlay,
   });
 
   static const _style = TextStyle(
@@ -199,6 +224,7 @@ class _FloatingPeriodSelectorState extends State<FloatingPeriodSelector> {
         .clamp(0, options.length - 1);
     return FloatingGlass(
       radius: BorderRadius.circular(height / 2),
+      underlay: widget.underlay,
       child: SizedBox(
         height: height,
         child: Padding(

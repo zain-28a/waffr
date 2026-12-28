@@ -17,6 +17,8 @@ Subfolders:
 - [button/](button/README.md)
 - [containers/](containers/README.md)
 - [dialogs/](dialogs/README.md)
+- `glass/`: glass tiers, `GlassQualityController`, `GlassGovernor`. Run it with
+  `--enable-impeller` too, which adds the refraction tests.
 - [motion/](motion/README.md)
 - [sheets/](sheets/README.md)
 - [smart/](smart/README.md)

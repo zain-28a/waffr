@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -36,6 +37,20 @@ class MainActivity : FlutterFragmentActivity() {
         }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
+            "waffr/device_signals",
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "read") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            try {
+                result.success(deviceSignals())
+            } catch (error: Exception) {
+                result.error("signals_failed", error.message, null)
+            }
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
             "waffr/share_pdf",
         ).setMethodCallHandler { call, result ->
             if (call.method != "share") {
@@ -54,6 +69,26 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("share_failed", error.message, null)
             }
         }
+    }
+
+    /**
+     * What the glass quality check needs and Flutter does not report. Android
+     * has no "reduce transparency" setting, so that one is left out.
+     */
+    private fun deviceSignals(): Map<String, Any?> {
+        val power = getSystemService(POWER_SERVICE) as? PowerManager
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val build = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+        return mapOf(
+            "power_save" to (power?.isPowerSaveMode == true),
+            "model" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "app_version" to "${info.versionName}+$build",
+        )
     }
 
     /**

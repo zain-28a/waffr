@@ -1,6 +1,7 @@
 // App settings: account, income, currencies, obligations, theme, app lock,
 // smart analysis, privacy, help, and the guest data reset.
 
+import 'package:waffr/widgets/glass/glass_quality.dart';
 import 'package:waffr/widgets/glass/tilt.dart';
 import 'package:waffr/widgets/glass/aurora_backdrop.dart';
 import 'package:waffr/core/theme/app_icons.dart';
@@ -35,6 +36,7 @@ import 'package:waffr/screens/offline/settings/help_screen.dart';
 import 'package:waffr/screens/offline/settings/privacy_security_screen.dart';
 import 'package:waffr/screens/offline/obligations/obligations_sheet.dart';
 import 'package:waffr/screens/offline/settings/sheets/currencies_sheet.dart';
+import 'package:waffr/screens/offline/settings/sheets/glass_quality_sheet.dart';
 import 'package:waffr/screens/offline/settings/sheets/monthly_income_sheet.dart';
 import 'package:waffr/widgets/brand/profile_avatar.dart';
 import 'package:waffr/widgets/brand/waffr_page_header.dart';
@@ -401,6 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     RecurringExpenseStore.instance.resetCache();
     CategoryStore.instance.resetCache();
     ExpensePresetStore.instance.resetCache();
+    GlassQualityController.instance.resetCache();
 
     if (!mounted) return;
 
@@ -569,7 +572,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ];
   }
 
-  /// Dark mode switch, the card motion and haptics switches and the
+  /// Dark mode switch, the glass quality, the card motion and haptics switches and the
   /// language note.
   List<Widget> _appearanceSection(bool isDark) {
     return [
@@ -587,6 +590,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             onTap: widget.onThemeChanged,
+          ),
+          ListenableBuilder(
+            listenable: GlassQualityController.instance,
+            builder: (context, _) => AppListTile(
+              icon: AppIcons.droplet,
+              title: 'جودة الزجاج',
+              subtitle: glassQualitySummary(GlassQualityController.instance),
+              onTap: () => showGlassQualitySheet(context),
+            ),
           ),
           // The balance card can lean with the phone; touch tilt always works.
           ListenableBuilder(

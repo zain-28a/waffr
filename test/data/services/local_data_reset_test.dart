@@ -14,6 +14,8 @@ import 'package:waffr/data/stores/currency_store.dart';
 import 'package:waffr/data/stores/shopping_list_store.dart';
 import 'package:waffr/data/stores/transaction_store.dart';
 
+import 'package:waffr/widgets/glass/glass_quality.dart';
+
 import '../../helpers/store_harness.dart';
 
 void main() {
@@ -35,6 +37,7 @@ void main() {
       eventKey: 'k',
     );
     await SmartSettings.instance.setAlerts(false);
+    await GlassQualityController.instance.setSetting(GlassSetting.solid);
     await const FlutterSecureStorage().write(
       key: AuthSession.tokenKey,
       value: 'jwt',
@@ -59,6 +62,7 @@ void main() {
     expect(CategoryStore.instance.entries, isEmpty);
     expect(NotificationService.instance.notifications, isEmpty);
     expect(SmartSettings.instance.alerts, isTrue);
+    expect(GlassQualityController.instance.setting, GlassSetting.automatic);
   });
 
   test('pending sync deletes do not outlive the wipe', () async {

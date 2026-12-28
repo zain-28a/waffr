@@ -16,6 +16,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WaffrPbkdf2") {
       Pbkdf2Channel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WaffrDeviceSignals") {
+      DeviceSignalsChannel.register(messenger: registrar.messenger())
+    }
   }
 }
 
@@ -133,5 +136,31 @@ enum Pbkdf2Channel {
       "app_version": "\(bundle["CFBundleShortVersionString"] ?? "?")+\(bundle["CFBundleVersion"] ?? "?")",
       "cpu_count": ProcessInfo.processInfo.activeProcessorCount,
     ]
+  }
+}
+
+/// The "waffr/device_signals" method channel: what the glass quality check
+/// needs and Flutter does not report.
+enum DeviceSignalsChannel {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "waffr/device_signals", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "read" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      var system = utsname()
+      uname(&system)
+      let machine = withUnsafeBytes(of: &system.machine) { buffer in
+        String(decoding: buffer.prefix(while: { $0 != 0 }), as: UTF8.self)
+      }
+      let bundle = Bundle.main.infoDictionary ?? [:]
+      result([
+        "power_save": ProcessInfo.processInfo.isLowPowerModeEnabled,
+        "reduce_transparency": UIAccessibility.isReduceTransparencyEnabled,
+        "model": machine,
+        "app_version": "\(bundle["CFBundleShortVersionString"] ?? "?")+\(bundle["CFBundleVersion"] ?? "?")",
+      ])
+    }
   }
 }

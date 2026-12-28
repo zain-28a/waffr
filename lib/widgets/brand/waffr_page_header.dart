@@ -3,6 +3,7 @@ import 'package:waffr/core/theme/app_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:waffr/core/theme/app_palette.dart';
+import 'package:waffr/widgets/glass/glass_underlay.dart';
 import 'package:waffr/widgets/glass/liquid_glass.dart';
 
 /// Fixed-height liquid-glass page header. [elevated] thickens the glass
@@ -33,6 +34,11 @@ class WaffrPageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// Pad for the status bar.
   final bool applySafeArea;
 
+  /// How much of the page is scrolled under the glass. By default nothing
+  /// ever is: pages below a header end at its edge. Only the shell's pages
+  /// pass beneath it.
+  final ValueListenable<double> underlay;
+
   /// Creates a [WaffrPageHeader].
   const WaffrPageHeader({
     super.key,
@@ -43,6 +49,7 @@ class WaffrPageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.center,
     this.elevated,
     this.applySafeArea = true,
+    this.underlay = kNothingUnderGlass,
   });
 
   @override
@@ -59,6 +66,7 @@ class WaffrPageHeader extends StatelessWidget implements PreferredSizeWidget {
         center: center,
         elevated: false,
         applySafeArea: applySafeArea,
+        underlay: underlay,
       );
     }
 
@@ -73,6 +81,7 @@ class WaffrPageHeader extends StatelessWidget implements PreferredSizeWidget {
           center: center,
           elevated: isElevated,
           applySafeArea: applySafeArea,
+          underlay: underlay,
         );
       },
     );
@@ -151,6 +160,7 @@ class _HeaderChrome extends StatelessWidget {
   final Widget? center;
   final bool elevated;
   final bool applySafeArea;
+  final ValueListenable<double> underlay;
 
   const _HeaderChrome({
     required this.title,
@@ -160,6 +170,7 @@ class _HeaderChrome extends StatelessWidget {
     required this.center,
     required this.elevated,
     required this.applySafeArea,
+    required this.underlay,
   });
 
   /// A little more frost than floating pills: titles and the status bar
@@ -191,6 +202,7 @@ class _HeaderChrome extends StatelessWidget {
       bleed: const EdgeInsets.only(top: 96),
       preset: elevated ? _raised : _resting,
       light: const Alignment(-0.4, 1),
+      underlay: underlay,
       child: SizedBox(
         width: double.infinity,
         child: applySafeArea ? SafeArea(bottom: false, child: _bar) : _bar,

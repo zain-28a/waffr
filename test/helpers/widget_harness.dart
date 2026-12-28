@@ -13,6 +13,7 @@ import 'package:waffr/data/models/savings_goal.dart';
 import 'package:waffr/data/models/transaction.dart';
 import 'package:waffr/data/stores/shopping_list_store.dart';
 import 'package:waffr/data/stores/transaction_store.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 
 import 'store_harness.dart';
 
@@ -41,7 +42,10 @@ Widget wrapInApp(
     themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
-      child: Directionality(textDirection: TextDirection.rtl, child: child!),
+      child: GlassQualityScope(
+        controller: GlassQualityController.instance,
+        child: Directionality(textDirection: TextDirection.rtl, child: child!),
+      ),
     ),
     home: home,
   );

@@ -7,8 +7,9 @@
 // saturation of the bent backdrop; a thin surface tint; rim light and
 // sheen; then the child, which is never distorted.
 //
-// Where the shader filter is unsupported (non-Impeller renderers, web) the
-// same widget still draws blur, tint and light, so glass never disappears.
+// That is the refractive tier. glass_quality.dart may pick a cheaper one for
+// the phone: frosted (plain blur, no lens) or solid (opaque, no backdrop
+// filter). All three share the shape, the tint color and the painted light.
 // How visible the bend is depends on the surface: clear under light blur
 // and a thin tint (bars, pills), faint under heavy frost and an almost
 // opaque tint (sheets).
@@ -21,6 +22,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/core/theme/app_palette.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 
 /// Optical settings of a glass surface, in logical pixels.
 @immutable
@@ -98,27 +100,29 @@ class GlassPreset {
 }
 
 /// Ancestors that fade or move their subtree through an offscreen layer
-/// (a fade-through, a hidden pager) turn [refract] off while they animate:
-/// the lens needs a settled position on screen. Blur, tint and light stay.
+/// (a fade-through, a hidden pager) turn [settled] off while they animate:
+/// a backdrop filter inside an opacity layer is costly and cannot see the
+/// page behind it, and the lens needs a settled position on screen. Tint and
+/// light stay.
 class LiquidGlassScope extends InheritedWidget {
-  /// False pauses edge refraction below this widget.
-  final bool refract;
+  /// False pauses backdrop filters below this widget.
+  final bool settled;
 
   /// Creates a [LiquidGlassScope].
   const LiquidGlassScope({
     super.key,
-    required this.refract,
+    required this.settled,
     required super.child,
   });
 
-  /// Whether refraction is allowed at [context].
-  static bool refractOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<LiquidGlassScope>()?.refract ??
+  /// Whether glass at [context] may filter its backdrop.
+  static bool settledOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LiquidGlassScope>()?.settled ??
       true;
 
   @override
   bool updateShouldNotify(LiquidGlassScope oldWidget) =>
-      oldWidget.refract != refract;
+      oldWidget.settled != settled;
 }
 
 /// Loads the lens shader once for the whole app.
@@ -128,26 +132,23 @@ class LiquidGlassShader {
   static ui.FragmentProgram? _program;
   static Future<void>? _loading;
 
-  /// Set to true in tests to force the blur-only path.
-  @visibleForTesting
-  static bool debugDisable = false;
-
   /// The compiled lens program, or null while loading or unsupported.
-  static ui.FragmentProgram? get program => debugDisable ? null : _program;
+  static ui.FragmentProgram? get program => _program;
 
-  /// True when this renderer can run a shader as a backdrop filter.
-  static bool get supported =>
-      !debugDisable && !kIsWeb && ui.ImageFilter.isShaderFilterSupported;
+  /// Builds the backdrop filter; tests replace it to make it throw.
+  @visibleForTesting
+  static ui.ImageFilter Function(ui.FragmentShader shader) buildFilter =
+      ui.ImageFilter.shader;
 
   /// Starts loading the shader; safe to call many times.
   static Future<void> ensureLoaded() {
-    if (!supported) return Future<void>.value();
+    if (!GlassQualityController.instance.canRefract) {
+      return Future<void>.value();
+    }
     return _loading ??=
         ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag')
             .then<void>((program) => _program = program)
-            .catchError((Object error) {
-              debugPrint('Liquid glass shader unavailable: $error');
-            });
+            .catchError(GlassQualityController.instance.reportShaderFailure);
   }
 }
 
@@ -179,6 +180,11 @@ class LiquidGlass extends StatefulWidget {
   /// Where the light comes from; rim and sheen follow it.
   final Alignment light;
 
+  /// How much content lies under the glass, 0..1 (see glass_underlay.dart).
+  /// At 0 there is no backdrop filter at all. Null means there always is
+  /// content.
+  final ValueListenable<double>? underlay;
+
   /// Creates a [LiquidGlass].
   const LiquidGlass({
     super.key,
@@ -189,6 +195,7 @@ class LiquidGlass extends StatefulWidget {
     this.bleed = EdgeInsets.zero,
     this.shadow = true,
     this.light = const Alignment(-0.6, -1),
+    this.underlay,
   });
 
   @override
@@ -205,16 +212,26 @@ class _LiquidGlassState extends State<LiquidGlass>
   );
 
   ui.FragmentShader? _shader;
+  bool _waiting = false;
   ModalRoute<Object?>? _route;
 
   @override
   void initState() {
     super.initState();
-    if (LiquidGlassShader.supported && LiquidGlassShader.program == null) {
+    GlassQualityController.instance.surfaceShown();
+  }
+
+  /// The lens shader for this surface; null until the program has loaded.
+  ui.FragmentShader? _lens() {
+    final program = LiquidGlassShader.program;
+    if (program != null) return _shader ??= program.fragmentShader();
+    if (!_waiting) {
+      _waiting = true;
       LiquidGlassShader.ensureLoaded().then((_) {
         if (mounted) setState(() {});
       });
     }
+    return null;
   }
 
   @override
@@ -235,7 +252,7 @@ class _LiquidGlassState extends State<LiquidGlass>
 
   /// The lens is only exact while its place on screen is settled.
   bool get _atRest {
-    if (!LiquidGlassScope.refractOf(context)) return false;
+    if (!LiquidGlassScope.settledOf(context)) return false;
     final route = _route;
     if (route == null) return true;
     final entering = route.animation?.status ?? AnimationStatus.completed;
@@ -263,6 +280,7 @@ class _LiquidGlassState extends State<LiquidGlass>
   void dispose() {
     _route?.animation?.removeStatusListener(_onRoute);
     _route?.secondaryAnimation?.removeStatusListener(_onRoute);
+    GlassQualityController.instance.surfaceHidden();
     _settle.dispose();
     _shader?.dispose();
     super.dispose();
@@ -273,22 +291,21 @@ class _LiquidGlassState extends State<LiquidGlass>
     final palette = AppPalette.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final preset = widget.preset;
-    // The closest signal Flutter has for "reduce transparency".
-    final solid = MediaQuery.highContrastOf(context);
+    final tier = GlassQualityScope.tierOf(context);
     final tint = (widget.tint ?? palette.surface).withValues(
-      alpha: solid ? 0.94 : preset.opacity.clamp(0.0, 1.0),
+      alpha: tier == GlassTier.solid ? 1 : preset.opacity.clamp(0.0, 1.0),
     );
 
-    final program = LiquidGlassShader.program;
-    if (program != null && _shader == null) {
-      _shader = program.fragmentShader();
-    }
-
+    // The tree is the same in every tier, so a change of tier never drops
+    // the state of [child] (a half-filled form in a sheet).
     Widget glass = _GlassLens(
       radius: widget.radius,
       bleed: widget.bleed,
       preset: preset,
-      shader: solid ? null : _shader,
+      tier: tier,
+      shader: tier == GlassTier.refractive ? _lens() : null,
+      filtered: LiquidGlassScope.settledOf(context),
+      underlay: widget.underlay,
       settle: _settle,
       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       child: CustomPaint(
@@ -327,7 +344,12 @@ class _GlassLens extends SingleChildRenderObjectWidget {
   final BorderRadius radius;
   final EdgeInsets bleed;
   final GlassPreset preset;
+  final GlassTier tier;
   final ui.FragmentShader? shader;
+
+  /// False while an ancestor fades or moves the glass in a layer.
+  final bool filtered;
+  final ValueListenable<double>? underlay;
   final Animation<double> settle;
   final double devicePixelRatio;
 
@@ -335,7 +357,10 @@ class _GlassLens extends SingleChildRenderObjectWidget {
     required this.radius,
     required this.bleed,
     required this.preset,
+    required this.tier,
     required this.shader,
+    required this.filtered,
+    required this.underlay,
     required this.settle,
     required this.devicePixelRatio,
     required super.child,
@@ -346,7 +371,10 @@ class _GlassLens extends SingleChildRenderObjectWidget {
     radius: radius,
     bleed: bleed,
     preset: preset,
+    tier: tier,
     shader: shader,
+    filtered: filtered,
+    underlay: underlay,
     settle: settle,
     devicePixelRatio: devicePixelRatio,
   );
@@ -357,7 +385,10 @@ class _GlassLens extends SingleChildRenderObjectWidget {
       ..radius = radius
       ..bleed = bleed
       ..preset = preset
+      ..tier = tier
       ..shader = shader
+      ..filtered = filtered
+      ..underlay = underlay
       ..settle = settle
       ..devicePixelRatio = devicePixelRatio;
   }
@@ -368,7 +399,10 @@ class _RenderGlassLens extends RenderProxyBox {
     required this._radius,
     required this._bleed,
     required this._preset,
+    required this._tier,
     required this._shader,
+    required this._filtered,
+    required this._underlay,
     required this._settle,
     required this._devicePixelRatio,
   });
@@ -412,6 +446,39 @@ class _RenderGlassLens extends RenderProxyBox {
     markNeedsPaint();
   }
 
+  GlassTier _tier;
+  set tier(GlassTier value) {
+    if (_tier == value) return;
+    _tier = value;
+    markNeedsPaint();
+  }
+
+  bool _filtered;
+  set filtered(bool value) {
+    if (_filtered == value) return;
+    _filtered = value;
+    markNeedsPaint();
+  }
+
+  ValueListenable<double>? _underlay;
+  set underlay(ValueListenable<double>? value) {
+    if (identical(_underlay, value)) return;
+    if (attached) _underlay?.removeListener(_onUnderlay);
+    _underlay = value;
+    if (attached) _underlay?.addListener(_onUnderlay);
+    _onUnderlay();
+  }
+
+  /// Share of the full effect at the last paint; it only changes over the
+  /// first few pixels of a scroll, so scrolling on repaints nothing.
+  double _paintedCover = 1;
+
+  double get _cover => _underlay?.value ?? 1;
+
+  void _onUnderlay() {
+    if (_cover != _paintedCover) markNeedsPaint();
+  }
+
   Animation<double> _settle;
   set settle(Animation<double> value) {
     if (identical(_settle, value)) return;
@@ -438,6 +505,7 @@ class _RenderGlassLens extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _settle.addListener(markNeedsPaint);
+    _underlay?.addListener(_onUnderlay);
     _attached.add(this);
     if (!_watching) {
       _watching = true;
@@ -448,6 +516,7 @@ class _RenderGlassLens extends RenderProxyBox {
   @override
   void detach() {
     _settle.removeListener(markNeedsPaint);
+    _underlay?.removeListener(_onUnderlay);
     _attached.remove(this);
     super.detach();
   }
@@ -478,23 +547,32 @@ class _RenderGlassLens extends RenderProxyBox {
     ];
   }
 
-  ui.ImageFilter _filter() {
-    final preset = _preset;
-    ui.ImageFilter filter = ui.ImageFilter.compose(
-      outer: ColorFilter.matrix(_saturation(preset.saturation)),
-      inner: ui.ImageFilter.blur(
-        sigmaX: preset.blur,
-        sigmaY: preset.blur,
-        tileMode: TileMode.mirror,
-      ),
-    );
+  /// The backdrop filter, or null when this surface needs none: solid glass,
+  /// nothing under it, or inside a fading layer.
+  ///
+  /// The blur sigma is constant. Saturation and bend ease in with [cover],
+  /// so the filter does not show as it switches on.
+  ui.ImageFilter? _filter(double cover) {
+    _paintedRect = null;
+    if (_tier == GlassTier.solid || !_filtered || cover <= 0) return null;
 
+    final preset = _preset;
+    final blur = ui.ImageFilter.blur(
+      sigmaX: preset.blur,
+      sigmaY: preset.blur,
+      tileMode: TileMode.mirror,
+    );
+    if (_tier == GlassTier.frosted) return blur;
+
+    final filter = ui.ImageFilter.compose(
+      outer: ColorFilter.matrix(
+        _saturation(1 + (preset.saturation - 1) * cover),
+      ),
+      inner: blur,
+    );
     final shader = _shader;
-    final strength = _settle.value;
-    if (shader == null || strength <= 0) {
-      _paintedRect = null;
-      return filter;
-    }
+    final strength = _settle.value * cover;
+    if (shader == null || strength <= 0) return filter;
 
     final rect = _screenRect();
     _paintedRect = rect;
@@ -508,37 +586,46 @@ class _RenderGlassLens extends RenderProxyBox {
       _radius.bottomLeft.x,
       _radius.bottomRight.x,
     ].reduce((a, b) => a > b ? a : b);
-    shader
-      ..setFloat(2, optical.left * dpr)
-      ..setFloat(3, optical.top * dpr)
-      ..setFloat(4, optical.width * dpr)
-      ..setFloat(5, optical.height * dpr)
-      ..setFloat(6, radius * dpr)
-      ..setFloat(7, preset.thickness * dpr)
-      ..setFloat(8, preset.refraction * dpr * strength);
-    // The lens bends the sharp backdrop first and the blur softens the
-    // result. The other way round the lens would stretch the blur's
-    // low-resolution image, which shows as steps along the rim.
-    filter = ui.ImageFilter.compose(
-      outer: filter,
-      inner: ui.ImageFilter.shader(shader),
-    );
-    return filter;
+    try {
+      shader
+        ..setFloat(2, optical.left * dpr)
+        ..setFloat(3, optical.top * dpr)
+        ..setFloat(4, optical.width * dpr)
+        ..setFloat(5, optical.height * dpr)
+        ..setFloat(6, radius * dpr)
+        ..setFloat(7, preset.thickness * dpr)
+        ..setFloat(8, preset.refraction * dpr * strength);
+      // The lens bends the sharp backdrop first and the blur softens the
+      // result. The other way round the lens would stretch the blur's
+      // low-resolution image, which shows as steps along the rim.
+      return ui.ImageFilter.compose(
+        outer: filter,
+        inner: LiquidGlassShader.buildFilter(shader),
+      );
+    } catch (error) {
+      _paintedRect = null;
+      GlassQualityController.instance.reportShaderFailure(error);
+      return blur;
+    }
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child == null) return;
     final bounds = offset & size;
+    final filter = _filter(_paintedCover = _cover);
     layer = context.pushClipRRect(
       needsCompositing,
       offset,
       Offset.zero & size,
       _radius.toRRect(Offset.zero & size),
       (context, offset) {
-        final backdrop = BackdropFilterLayer(filter: _filter());
+        if (filter == null) {
+          super.paint(context, offset);
+          return;
+        }
         context.pushLayer(
-          backdrop,
+          BackdropFilterLayer(filter: filter),
           super.paint,
           offset,
           childPaintBounds: bounds,

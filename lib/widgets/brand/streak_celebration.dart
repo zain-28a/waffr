@@ -9,6 +9,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 import 'package:waffr/core/theme/app_palette.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/widgets/brand/waffr_logo.dart';
@@ -163,10 +164,16 @@ class _StreakCelebrationOverlayState extends State<StreakCelebrationOverlay>
         builder: (context, _) {
           final backdrop = _backdropIn.value * (1 - _backdropOut.value);
           final content = 1 - _contentOut.value;
-          final sigma = 14 * backdrop;
+          // The full-screen blur is only for phones that take the best
+          // glass; the others get a deeper plain dim.
+          final blurred =
+              GlassQualityScope.tierOf(context) == GlassTier.refractive;
+          final sigma = blurred ? 14 * backdrop : 0.0;
 
           Widget layer = ColoredBox(
-            color: palette.background.withValues(alpha: 0.38 * backdrop),
+            color: palette.background.withValues(
+              alpha: (blurred ? 0.38 : 0.86) * backdrop,
+            ),
             child: const SizedBox.expand(),
           );
           if (sigma > 0.05) {

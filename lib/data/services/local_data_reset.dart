@@ -16,6 +16,7 @@ import 'package:waffr/data/stores/transaction_store.dart';
 import 'package:waffr/core/sync/auth_session.dart';
 import 'package:waffr/core/prefs/app_prefs.dart';
 import 'package:waffr/core/sync/sync_tombstones.dart';
+import 'package:waffr/widgets/glass/glass_quality.dart';
 
 /// Wipes Waffr data on this device only (prefs, session, store caches).
 class LocalDataReset {
@@ -42,5 +43,6 @@ class LocalDataReset {
     ExpensePresetStore.instance.resetCache();
     SyncTombstones.instance.resetCache();
     SmartSettings.instance.resetCache();
+    GlassQualityController.instance.resetCache();
   }
 }

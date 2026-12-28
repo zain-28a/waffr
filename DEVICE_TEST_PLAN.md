@@ -81,6 +81,28 @@ APK first; any compile error points at
 4. With the tutorial running, scroll to the spending card: the window
    follows smoothly.
 
+## Glass quality (release or profile build, real phones)
+
+The governor's thresholds are starting points. Check them on a mid-range
+Android phone before relying on them.
+
+1. Good phone, Settings → المظهر → جودة الزجاج on تلقائي: scroll Home and
+   Reports for a minute. The row still says "الحالي: انكساري".
+2. Mid-range phone: the same. If scrolling lags badly the glass turns
+   frosted by itself; if it only drops a frame here and there it must not.
+3. If a phone clearly lags and the glass does not change, compare the GPU
+   and raster timelines in a profile build: raster thread time can miss
+   GPU load. Then tune the constants in `glass_governor.dart`.
+4. 90 and 120 Hz phones: smooth scrolling never lowers the glass.
+5. After a step down, restart the app: the lower glass is there from the
+   first frame. Install a build with a new version: it tests again.
+6. Battery saver on and off: the glass does not change by itself.
+7. iOS Reduce Transparency, and high contrast: the glass turns solid.
+8. Each choice, light and dark: titles stay readable over busy content, and
+   the header does not flash when a scroll starts or returns to the top.
+9. Open and close the keyboard and switch far tabs: bars do not flicker.
+10. The streak celebration: blurred with refractive, a plain dim otherwise.
+
 ## iOS
 
 The iOS widgets and iOS device notifications were not changed in this
