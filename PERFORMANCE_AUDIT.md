@@ -123,3 +123,22 @@ device profiling was done; these remove or shrink GPU work by construction.
 Left as is: the streak celebration blur and the chart line glow (by request),
 and the guests' blur over
 the Internet tab (it is the sign-in gate).
+
+### Letting the screen rest
+
+A repeating animation redraws the whole screen, blurred bars included, on
+every refresh. These now leave the screen idle.
+
+| Motion | Before | After |
+| --- | --- | --- |
+| Goal vessel wave (home, savings) | Every frame for as long as the page was open (300 of 300 frames in a widget test) | About nine seconds on arrival and on a new ratio, then rests |
+| Balance card lean | Followed every sensor event, hand tremor included | Moves only past a small tremor band; repaints in its own layer |
+| Profile wallet breath | Every frame, blurring the mouth again each time | Ten steps a second (`SlowClock`) |
+| Widget refresh and comeback reminders at launch | With the first frame | Two seconds later, or at once if the app is left first |
+
+Tried and dropped: one shared backdrop copy for the header and bottom bar
+(`BackdropKey`). Under Impeller it visibly changed the bottom bar's glass.
+
+Still open: the ledger lives in SharedPreferences, so it is read whole before
+the first screen and its file is rewritten several times per save. Moving it to
+a database is a separate change with a data migration.

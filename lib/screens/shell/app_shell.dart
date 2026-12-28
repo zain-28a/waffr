@@ -98,6 +98,10 @@ class _AppShellState extends State<AppShell>
   /// Re-runs [_syncFinancialEvents] every minute while in the foreground.
   Timer? _dueTimer;
 
+  /// Pending [_startBackgroundWork]; null once it has run.
+  Timer? _backgroundWork;
+  static const Duration _backgroundDelay = Duration(seconds: 2);
+
   /// Guards [_syncFinancialEvents] against overlapping runs.
   bool _syncingEvents = false;
 
@@ -164,9 +168,18 @@ class _AppShellState extends State<AppShell>
     TransactionStore.instance.ensureLoaded().then((_) => _watchGoals());
     _startDueTimer();
     _syncFinancialEvents();
-    unawaited(HomeWidgetSync.instance.start());
+    _backgroundWork = Timer(_backgroundDelay, _startBackgroundWork);
     _listenToWidgetTaps();
     _listenToNotificationTaps();
+  }
+
+  /// Work nobody is waiting for: the home-screen widgets and the comeback
+  /// reminders. It starts once the first screen has settled, or at once if
+  /// the app is left before that.
+  void _startBackgroundWork() {
+    _backgroundWork?.cancel();
+    _backgroundWork = null;
+    unawaited(HomeWidgetSync.instance.start());
     unawaited(_syncComebackReminders());
   }
 
@@ -281,11 +294,12 @@ class _AppShellState extends State<AppShell>
     if (state == AppLifecycleState.resumed) {
       _startDueTimer();
       _syncFinancialEvents();
-      unawaited(_syncComebackReminders());
+      if (_backgroundWork == null) unawaited(_syncComebackReminders());
       ProfileIdentity.instance.reload();
     } else if (state == AppLifecycleState.paused) {
       _dueTimer?.cancel();
       _dueTimer = null;
+      if (_backgroundWork != null) _startBackgroundWork();
     }
   }
 
@@ -479,6 +493,7 @@ class _AppShellState extends State<AppShell>
     _tabIndex.removeListener(_reportTab);
     TransactionStore.instance.removeListener(_watchGoals);
     _dueTimer?.cancel();
+    _backgroundWork?.cancel();
     _widgetTaps?.cancel();
     _notificationTaps?.cancel();
     WidgetsBinding.instance.removeObserver(this);
