@@ -52,7 +52,7 @@ class _GlassQualitySheet extends StatelessWidget {
         children: [
           const GlassSheetHeader(
             title: 'جودة الزجاج',
-            subtitle: 'شكل الأشرطة والنوافذ الزجاجية.',
+            subtitle: 'شكل الأشرطة الزجاجية في التطبيق.',
           ),
           const SizedBox(height: 16),
           for (final setting in GlassSetting.values) ...[

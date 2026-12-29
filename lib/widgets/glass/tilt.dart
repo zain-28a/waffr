@@ -93,6 +93,12 @@ class _TiltBuilderState extends State<TiltBuilder>
   /// The pose the phone is usually held in; lean is measured from it, so
   /// any resting angle reads as flat and only movement tilts the card.
   Offset? _baseline;
+
+  /// The lean the card is easing to; it moves only past [_tremor].
+  Offset _held = Offset.zero;
+
+  /// About one degree of the phone, a third of a degree of the card.
+  static const double _tremor = 0.06;
   bool _touching = false;
 
   @override
@@ -144,6 +150,7 @@ class _TiltBuilderState extends State<TiltBuilder>
     _events?.cancel().catchError((Object _) {});
     _events = null;
     _baseline = null;
+    _held = Offset.zero;
     if (mounted) _sensor.value = Offset.zero;
   }
 
@@ -155,8 +162,11 @@ class _TiltBuilderState extends State<TiltBuilder>
     // over a few seconds without the card swinging back on its own.
     _baseline = baseline + (pose - baseline) * 0.006;
     final lean = (pose - baseline) * 2.6;
-    final target = Offset(lean.dx.clamp(-1.0, 1.0), lean.dy.clamp(-1.0, 1.0));
-    // Eased, so hand tremor does not reach the card.
+    // A hand is never quite still. Leans smaller than the tremor band keep
+    // the last pose, so the card rests instead of redrawing on every event.
+    if ((lean - _held).distance > _tremor) _held = lean;
+    final target = Offset(_held.dx.clamp(-1.0, 1.0), _held.dy.clamp(-1.0, 1.0));
+    // Eased, so the card glides to a new pose.
     final next = _sensor.value + (target - _sensor.value) * 0.12;
     // Ignore sensor noise so a still phone does not repaint the card.
     if ((next - _sensor.value).distanceSquared > 0.000004) {
@@ -212,16 +222,19 @@ class _TiltBuilderState extends State<TiltBuilder>
       },
       onPointerUp: (_) => _release(),
       onPointerCancel: (_) => _release(),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_x, _y, _sensor]),
-        child: widget.child,
-        builder: (context, child) {
-          final tilt = Offset(
-            (_x.value + _sensor.value.dx).clamp(-1.0, 1.0),
-            (_y.value + _sensor.value.dy).clamp(-1.0, 1.0),
-          );
-          return widget.builder(context, tilt, child);
-        },
+      // Its own layer, so a lean redraws the surface and nothing around it.
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_x, _y, _sensor]),
+          child: widget.child,
+          builder: (context, child) {
+            final tilt = Offset(
+              (_x.value + _sensor.value.dx).clamp(-1.0, 1.0),
+              (_y.value + _sensor.value.dy).clamp(-1.0, 1.0),
+            );
+            return widget.builder(context, tilt, child);
+          },
+        ),
       ),
     );
   }

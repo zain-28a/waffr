@@ -486,7 +486,7 @@ class _NotificationTile extends StatelessWidget {
         child: GlassContainer(
           colorType: GlassColorType.surface,
           borderRadius: 22,
-          tintOpacity: unread ? 0.92 : 0.78,
+          tintOpacity: unread ? 1 : 0.88,
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,5 @@
 // Progress as a filling vessel: a rounded container whose liquid rises to
-// the given share, with a slow wave on its surface.
+// the given share, with a slow wave on its surface that settles.
 
 import 'dart:math' as math;
 
@@ -8,8 +8,9 @@ import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/widgets/motion/motion.dart';
 
 /// A small vessel filled to [ratio] (0..1). [child] sits on top, centered
-/// (usually the percentage). The surface waves while the page is visible
-/// and motion is allowed; otherwise it is flat.
+/// (usually the percentage). The surface waves for a few seconds when the
+/// page appears and when [ratio] changes, then comes to rest, so an open
+/// page does not redraw forever.
 class LiquidVessel extends StatefulWidget {
   /// How full the vessel is, 0..1.
   final double ratio;
@@ -46,20 +47,40 @@ class LiquidVessel extends StatefulWidget {
 
 class _LiquidVesselState extends State<LiquidVessel>
     with SingleTickerProviderStateMixin {
-  /// One pass of the wave across the vessel.
-  late final AnimationController _wave = AnimationController(
+  /// Passes of the wave across the vessel so far.
+  late final AnimationController _wave = AnimationController.unbounded(
     vsync: this,
-    duration: const Duration(milliseconds: 3200),
   );
+
+  /// How far and how long the wave travels before it rests. It sets off at
+  /// about a pass every three seconds and slows to a stop.
+  static const double _passes = 2;
+  static const Duration _travel = Duration(seconds: 9);
+
+  bool _enabled = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (AppMotion.enabled(context)) {
-      if (!_wave.isAnimating) _wave.repeat();
-    } else {
-      _wave.stop();
-    }
+    final enabled = AppMotion.enabled(context);
+    if (enabled == _enabled) return;
+    _enabled = enabled;
+    enabled ? _stir() : _wave.stop();
+  }
+
+  @override
+  void didUpdateWidget(covariant LiquidVessel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_enabled && oldWidget.ratio != widget.ratio) _stir();
+  }
+
+  /// Sets the liquid moving from where it rests.
+  void _stir() {
+    _wave.animateTo(
+      _wave.value + _passes,
+      duration: _travel,
+      curve: Curves.easeOutSine,
+    );
   }
 
   @override

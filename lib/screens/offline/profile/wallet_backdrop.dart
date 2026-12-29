@@ -11,6 +11,7 @@ import 'package:waffr/core/insights/smart/wallet_mood.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/core/theme/app_palette.dart';
 import 'package:waffr/widgets/brand/waffr_mouth.dart';
+import 'package:waffr/widgets/motion/slow_clock.dart';
 
 /// Fills its box and hangs the wallet from the box's bottom edge. Fades in
 /// once the artwork is cached and a [form] is known.
@@ -61,10 +62,10 @@ class WalletBackdrop extends StatefulWidget {
   State<WalletBackdrop> createState() => _WalletBackdropState();
 }
 
-/// State of [WalletBackdrop]. Owns the fade-in and breathing controllers
+/// State of [WalletBackdrop]. Owns the fade-in and the breathing clock
 /// and precaches the artwork once.
 class _WalletBackdropState extends State<WalletBackdrop>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   /// The logo's own green. Dark pages use the dark accent instead.
   static const Color _ink = Color(0xFF135239);
 
@@ -80,11 +81,12 @@ class _WalletBackdropState extends State<WalletBackdrop>
     curve: AppMotion.enter,
   );
 
-  /// One slow inhale and exhale.
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 8),
-  );
+  /// Paces the breath. It moves about three pixels in four seconds, so ten
+  /// steps a second look the same as redrawing on every refresh.
+  final SlowClock _breath = SlowClock(step: const Duration(milliseconds: 100));
+
+  /// Seconds in one slow inhale and exhale.
+  static const double _breathSeconds = 8;
 
   /// The artwork finished precaching.
   bool _imageReady = false;
@@ -121,7 +123,7 @@ class _WalletBackdropState extends State<WalletBackdrop>
     if (!mounted) return;
     final reduced = AppMotion.reduced(context);
     if (!_visible) {
-      _breath.stop();
+      _breath.running = false;
       return;
     }
 
@@ -131,12 +133,8 @@ class _WalletBackdropState extends State<WalletBackdrop>
       _appear.forward();
     }
 
-    if (widget.active && AppMotion.enabled(context)) {
-      if (!_breath.isAnimating) _breath.repeat();
-    } else {
-      _breath.stop();
-      if (reduced) _breath.value = 0;
-    }
+    _breath.running = widget.active && AppMotion.enabled(context);
+    if (reduced) _breath.value = 0;
   }
 
   @override
@@ -213,7 +211,8 @@ class _WalletBackdropState extends State<WalletBackdrop>
                     child: mark,
                     builder: (context, child) {
                       // 0 at rest, 1 at the top of the breath.
-                      final t = (1 - math.cos(_breath.value * 2 * math.pi)) / 2;
+                      final phase = _breath.value / _breathSeconds;
+                      final t = (1 - math.cos(phase * 2 * math.pi)) / 2;
                       // Grow from under the mouth so the smile stays put.
                       return Transform(
                         alignment: const Alignment(

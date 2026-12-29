@@ -6,7 +6,7 @@
 | `floating_glass.dart` | `FloatingGlass` (a `LiquidGlass` pill) and `FloatingGlassHighlight` (tinted selection bubble). |
 | `amount_keypad.dart` | `AmountKeypad` (digits, delete, done and the quick amounts), `QuickAmounts` (the editable list, 10/25/50/100/200/500 by default, kept in prefs), `showQuickAmountsEditor`, and `AmountKeypadScope` / `AmountKeypadController` that let a sheet dock the keypad. |
 | `pinned_period_scroll_view.dart` | `PinnedPeriodScrollView` and `FloatingPeriodSelector` for Reports and Savings. |
-| `glass_sheet.dart` | `showGlassSheet` (frosted `LiquidGlass` sheet that follows Android's predictive back gesture and docks the amount keypad at the bottom of the screen), `GlassSheetBody`, `GlassSheetFixedBody`, `GlassSheetHeader`, `GlassSheetSurface` (the sheet glass for sheets with their own layout), `kSheetBarrierColor`. Re-exports the four `sheet_*.dart` files. |
+| `glass_sheet.dart` | `showGlassSheet` (solid `GlassContainer` sheet that follows Android's predictive back gesture and docks the amount keypad at the bottom of the screen), `GlassSheetBody`, `GlassSheetFixedBody`, `GlassSheetHeader`, `GlassSheetSurface` (the sheet surface for sheets with their own layout), `kSheetBarrierColor`. Re-exports the four `sheet_*.dart` files. |
 | `sheet_fields.dart` | `SheetFieldLabel`, `SheetInfoButton` (the (i) help), `SheetOptionTile`, `SheetTextField`, `SheetChoiceChips`, `sheetFieldColor()`. |
 | `sheet_amount_field.dart` | `SheetAmountField` (large amount typed on Waffr's own keypad, currency list, ×1-×10 multiplier), `SheetCurrencySelector`, `ThousandsInputFormatter`. |
 | `sheet_transitions.dart` | `SheetExpand` (show/hide a section) and `SheetSwap` (cross-fade on option change). |
@@ -16,8 +16,8 @@
 | `app_empty_state.dart` | `AppEmptyState`: the one "nothing here yet" block. |
 
 `glass_sheet.dart` was split; import only it and you get every sheet piece.
-The sheet barrier is a light flat dim; only glass surfaces blur what is
-behind them, and content cards stay solid. Floating chrome uses `LiquidGlass`
+The sheet barrier is a light flat dim; only floating chrome blurs what
+is behind it; sheets are opaque and content cards nearly so. Floating chrome uses `LiquidGlass`
 (`widgets/glass/`); change `FloatingGlass` and `FloatingGlassHighlight` to keep
 the navigation bar and the period selector aligned.
 

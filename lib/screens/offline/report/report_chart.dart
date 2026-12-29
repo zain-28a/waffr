@@ -568,7 +568,7 @@ class _AreaChartPainter extends CustomPainter {
       oldDelegate.surface != surface;
 }
 
-/// The glass label that floats over the point being read.
+/// The solid label that floats over the point being read.
 class _ChartTooltip extends StatelessWidget {
   /// The point it names, in the chart's coordinates.
   final Offset anchor;
@@ -604,9 +604,11 @@ class _ChartTooltip extends StatelessWidget {
       width: _width,
       height: _height,
       child: IgnorePointer(
-        child: LiquidGlass(
-          radius: BorderRadius.circular(16),
-          preset: GlassPreset.frosted.withOpacity(0.6),
+        child: GlassContainer(
+          borderRadius: 16,
+          colorType: GlassColorType.surface,
+          tintOpacity: 1,
+          padding: EdgeInsets.zero,
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Column(

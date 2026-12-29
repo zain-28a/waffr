@@ -4,6 +4,7 @@
 // edits the field, and offers quick amounts the user can change.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,6 +77,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('title'), findsOneWidget);
   }
+
+  testWidgets('the sheet does not blur the page behind it', (tester) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheetSurface), findsOneWidget);
+    expect(tester.layers.whereType<BackdropFilterLayer>(), isEmpty);
+  });
 
   testWidgets('the sheet sinks with the back gesture and returns on cancel', (
     tester,

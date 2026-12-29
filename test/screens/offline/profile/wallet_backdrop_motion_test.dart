@@ -40,9 +40,26 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      Matrix4 pose() => tester
+          .widget<Transform>(
+            find
+                .descendant(
+                  of: find.byType(WalletBackdrop),
+                  matching: find.byType(Transform),
+                )
+                .first,
+          )
+          .transform;
+      // It breathes on a slow clock, without asking for every frame.
+      expect(tester.binding.transientCallbackCount, 0);
+      final before = pose();
+      await tester.pump(const Duration(seconds: 1));
+      expect(pose(), isNot(before));
       await tester.pumpWidget(view(SmileForm.happy, active: false));
       expect(tester.binding.transientCallbackCount, 0);
+      final hidden = pose();
+      await tester.pump(const Duration(seconds: 1));
+      expect(pose(), hidden);
       for (final form in SmileForm.values) {
         await tester.pumpWidget(view(form, reduced: true));
         await tester.pumpAndSettle();

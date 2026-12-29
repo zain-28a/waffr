@@ -1,9 +1,9 @@
 // Shared bottom-sheet toolkit: open a glass sheet, lay out its body, and reuse
 // the same field / chrome helpers so new sheets look and behave the same.
 //
-// The sheet is frosted liquid glass: the page stays visible, blurred, through
-// it, and its top edge bends what is behind. The modal barrier is a light
-// flat dim ([kSheetBarrierColor]); only the sheet's own area is blurred.
+// The sheet is the app's solid card surface ([GlassContainer]): nothing behind
+// it is blurred, so it slides and scrolls cheaply. The modal barrier is a
+// light flat dim ([kSheetBarrierColor]).
 // On Android the sheet follows the back gesture before it is released.
 //
 // The field, amount, transition and button pieces live in the sheet_*.dart
@@ -16,7 +16,7 @@ import 'package:waffr/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/core/theme/app_palette.dart';
-import 'package:waffr/widgets/glass/liquid_glass.dart';
+import 'package:waffr/widgets/containers/glass.dart';
 import 'package:waffr/widgets/containers/amount_keypad.dart';
 import 'package:waffr/widgets/containers/sheet_buttons.dart';
 import 'package:waffr/widgets/motion/motion.dart';
@@ -41,8 +41,8 @@ const BorderRadius _sheetRadius = BorderRadius.vertical(
   top: Radius.circular(34),
 );
 
-/// The sheet's frosted glass. It hangs off the bottom of the screen, so
-/// only its top edge and corners are optical. [GlassSheetBody] and
+/// The sheet's surface: the same solid sheen and rim as the content cards,
+/// fully opaque. [GlassSheetBody] and
 /// [GlassSheetFixedBody] already use it; sheets with their own layout wrap
 /// their content in it directly.
 class GlassSheetSurface extends StatelessWidget {
@@ -54,13 +54,11 @@ class GlassSheetSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return LiquidGlass(
+    return GlassContainer(
       radius: _sheetRadius,
-      bleed: const EdgeInsets.only(bottom: 96),
-      preset: GlassPreset.frosted.withOpacity(isDark ? 0.8 : 0.78),
-      shadow: false,
-      light: const Alignment(-0.3, -1),
+      colorType: GlassColorType.surface,
+      tintOpacity: 1,
+      padding: EdgeInsets.zero,
       child: child,
     );
   }

@@ -1,6 +1,7 @@
 // Liquid glass: the one glass material for floating chrome (header, bottom
-// bar, selectors, sheets). It bends what is behind it along its rounded
-// edge, blurs and saturates it, and catches light along its rim.
+// bar, selectors). It bends what is behind it along its rounded edge, blurs
+// and saturates it, and catches light along its rim. Sheets and chart labels
+// use the solid card surface (GlassContainer) instead.
 //
 // Layers, back to front: the lens (shaders/liquid_glass.frag, Impeller
 // only), which displaces the backdrop in a band along the outline; blur and
@@ -78,7 +79,7 @@ class GlassPreset {
     specular: 0.85,
   );
 
-  /// Readability first: sheets and anything with body text on it.
+  /// Readability first: surfaces with body text on them.
   static const frosted = GlassPreset(
     blur: 22,
     refraction: 26,
@@ -86,16 +87,6 @@ class GlassPreset {
     opacity: 0.72,
     saturation: 1.5,
     specular: 0.5,
-  );
-
-  /// A copy with a different surface [opacity].
-  GlassPreset withOpacity(double opacity) => GlassPreset(
-    blur: blur,
-    refraction: refraction,
-    thickness: thickness,
-    opacity: opacity,
-    saturation: saturation,
-    specular: specular,
   );
 }
 

@@ -2,17 +2,16 @@
 // slowly behind the content. It gives the glass chrome something to bend
 // and keeps the pages from reading as a flat tint.
 
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:waffr/core/theme/app_motion.dart';
 import 'package:waffr/core/theme/app_palette.dart';
+import 'package:waffr/widgets/motion/slow_clock.dart';
 
 /// Fills its box with the page background and the drifting lights.
 ///
-/// The drift is redrawn about fifteen times a second, not every frame: the
+/// The drift is redrawn about five times a second, not every frame: the
 /// lights are large and slow, so this looks the same and leaves an idle
 /// screen nearly free. It stops with reduced motion, on hidden tabs and
 /// while the app is in the background.
@@ -27,47 +26,18 @@ class AuroraBackdrop extends StatefulWidget {
   State<AuroraBackdrop> createState() => _AuroraBackdropState();
 }
 
-class _AuroraBackdropState extends State<AuroraBackdrop>
-    with WidgetsBindingObserver {
-  static const Duration _step = Duration(milliseconds: 66);
-
+class _AuroraBackdropState extends State<AuroraBackdrop> {
   /// Seconds of drift so far; the painter repaints when it changes.
-  final ValueNotifier<double> _time = ValueNotifier<double>(0);
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
+  final SlowClock _time = SlowClock(step: const Duration(milliseconds: 200));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) => _sync();
-
-  void _sync() {
-    final lifecycle = SchedulerBinding.instance.lifecycleState;
-    final run =
-        mounted &&
-        AppMotion.enabled(context) &&
-        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
-    if (run) {
-      _timer ??= Timer.periodic(_step, (_) => _time.value += 0.066);
-    } else {
-      _timer?.cancel();
-      _timer = null;
-    }
+    _time.running = AppMotion.enabled(context);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
     _time.dispose();
     super.dispose();
   }
@@ -125,8 +95,10 @@ class _AuroraPainter extends CustomPainter {
       );
       final radius = size.shortestSide * scale;
       final color = colors[i % colors.length];
+      final light = Rect.fromCircle(center: center, radius: radius);
+      // Only the part of the page the light reaches is filled.
       canvas.drawRect(
-        rect,
+        light.intersect(rect),
         Paint()
           ..shader = RadialGradient(
             colors: [
@@ -135,7 +107,7 @@ class _AuroraPainter extends CustomPainter {
               color.withValues(alpha: 0),
             ],
             stops: const [0, 0.45, 1],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+          ).createShader(light),
       );
     }
   }
