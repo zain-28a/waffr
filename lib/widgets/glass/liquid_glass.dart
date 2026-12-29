@@ -13,7 +13,7 @@
 // filter). All three share the shape, the tint color and the painted light.
 // How visible the bend is depends on the surface: clear under light blur
 // and a thin tint (bars, pills), faint under heavy frost and an almost
-// opaque tint (sheets).
+// opaque tint.
 
 import 'dart:ui' as ui;
 

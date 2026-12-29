@@ -480,7 +480,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         // Version label.
                         Center(
                           child: Text(
-                            'waffr 2.15.14',
+                            'waffr 2.15.15',
                             style: TextStyle(
                               color: palette.textSecondary.withValues(
                                 alpha: 0.6,
@@ -490,15 +490,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        // Partner logos (دليل الشباب and GUIDE+): white artwork on
+                        // Partner logos (GuidePlus and دليل الشباب): white artwork on
                         // a transparent background, tinted to the theme.
                         Center(
                           child: Semantics(
-                            label: 'دليل الشباب و GUIDE+',
+                            label: 'GuidePlus و دليل الشباب',
                             image: true,
                             child: Image.asset(
                               'assets/brand/partner_logos.png',
-                              width: 140,
+                              width: 210,
                               color: palette.textSecondary.withValues(
                                 alpha: 0.7,
                               ),
