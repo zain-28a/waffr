@@ -1,17 +1,17 @@
-# waffr
+# Waffr · وفّر
 
-A new Flutter project.
+Offline-first personal and family finance app with an Arabic interface, built for Syrian users.
 
-## Getting Started
+![Waffr study page](https://raw.githubusercontent.com/zain-28a/zain-28a/main/assets/projects/waffr.png)
 
-This project is a starting point for a Flutter application.
+**[Feasibility study](https://zain-28a.github.io/waffr/)** · **[Presentation](https://zain-28a.github.io/waffr/presentation/)** · **[Report](https://zain-28a.github.io/waffr/report/)**
 
-A few resources to get you started if this is your first Flutter project:
+- Works fully offline and syncs when you sign in
+- Savings goals, spending reports and streaks
+- Own sync API with JWT auth, row-level security and encrypted notes
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+**Built with** Flutter, Dart, FastAPI, PostgreSQL
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## License
+
+All rights reserved. The app logo was not made by the author and is excluded. See [LICENSE](LICENSE).
